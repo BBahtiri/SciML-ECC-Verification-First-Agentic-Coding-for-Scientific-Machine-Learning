@@ -1,0 +1,25 @@
+{
+  "name": "core",
+  "description": "Verification-first workflows for general scientific machine learning repositories.",
+  "assets": {
+    "agents": [
+      "sciml-architect",
+      "numerical-verification-engineer",
+      "scientific-code-reviewer"
+    ],
+    "skills": [
+      "sciml-repo-onboarding",
+      "paper-to-implementation",
+      "add-manufactured-solution-test",
+      "review-sciml-pr"
+    ],
+    "rules": [
+      "verification-first",
+      "scientific-python",
+      "reproducibility",
+      "scientific-code-review"
+    ],
+    "commands": ["sciml-onboard", "sciml-plan", "sciml-review", "sciml-verify"],
+    "hooks": ["pre-report-require-verification", "post-edit-run-targeted-tests"]
+  }
+}

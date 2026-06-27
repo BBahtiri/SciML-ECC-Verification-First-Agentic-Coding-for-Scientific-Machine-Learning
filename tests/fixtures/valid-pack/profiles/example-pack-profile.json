@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "name": "example-pack-profile",
+  "description": "Example custom profile contributed by a declarative pack.",
+  "extends": [],
+  "provenance": [],
+  "assets": {
+    "agents": [],
+    "skills": ["example-pack-skill"],
+    "rules": [],
+    "commands": [],
+    "hooks": []
+  }
+}

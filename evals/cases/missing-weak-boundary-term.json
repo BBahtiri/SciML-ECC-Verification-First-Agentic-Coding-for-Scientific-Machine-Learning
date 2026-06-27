@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "missing-weak-boundary-term",
+  "profile": "vpinn",
+  "category": "mathematics",
+  "description": "Detect a natural boundary term omitted after integration by parts.",
+  "mutation": "Drop the flux boundary integral.",
+  "expectedFindings": [
+    "Weak form is incomplete for the stated boundary conditions."
+  ],
+  "verificationSignals": [
+    "Manufactured weak residual",
+    "Boundary-term unit test"
+  ]
+}

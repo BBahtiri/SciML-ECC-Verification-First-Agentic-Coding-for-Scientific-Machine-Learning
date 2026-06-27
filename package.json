@@ -1,0 +1,67 @@
+{
+  "name": "sciml-ecc",
+  "version": "0.3.0",
+  "description": "Agentic coding workflows for scientific machine learning.",
+  "type": "module",
+  "bin": {
+    "sciml-ecc": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "docs",
+    "evals",
+    "examples",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!**/*.pyo",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run check",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate:catalog": "node dist/scripts/validateCatalog.js",
+    "check": "npm run format:check && npm run lint && npm run build && npm run validate:catalog && npm run test:coverage"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "sciml",
+    "scientific-machine-learning",
+    "coding-agents",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning.git"
+  },
+  "homepage": "https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning#readme",
+  "bugs": {
+    "url": "https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning/issues"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@inquirer/prompts": "^7.8.0",
+    "commander": "^14.0.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.29.0",
+    "@types/node": "^22.15.0",
+    "@vitest/coverage-v8": "^3.2.0",
+    "eslint": "^9.29.0",
+    "prettier": "^3.5.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.34.0",
+    "vitest": "^3.2.0"
+  }
+}

@@ -1,0 +1,20 @@
+---
+name: implement-neural-operator
+description: Implement operator-learning models with explicit function-space contracts, discretization handling, splits, and generalization tests.
+---
+
+# Implement Neural Operator
+
+## Procedure
+
+1. Define input functions, coordinates, parameters, output functions, and units.
+2. Document grid or mesh representation, boundary encoding, normalization, and channel order.
+3. Split by independent functions or parameter fields before derived snapshots.
+4. Implement architecture-specific modes, padding, lifting, projection, or branch/trunk contracts.
+5. Test shape behavior on supported discretizations.
+6. Evaluate unseen parameters and resolutions separately.
+7. Compare with a simple interpolation or reduced-order baseline.
+
+## Required Evidence
+
+Include inverse-normalized physical metrics, split identity, parameter count, runtime, resolution transfer, and failure cases.

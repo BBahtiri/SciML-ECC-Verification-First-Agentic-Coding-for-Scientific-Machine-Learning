@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "name": "example-pack",
+  "version": "1.0.0",
+  "description": "Example declarative community pack.",
+  "assets": {
+    "agents": [],
+    "skills": ["example-pack-skill"],
+    "rules": [],
+    "commands": [],
+    "hooks": []
+  },
+  "profiles": ["example-pack-profile"]
+}

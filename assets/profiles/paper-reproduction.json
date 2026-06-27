@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "paper-reproduction",
+  "description": "Equation traceability, explicit deviations, controlled experiments, and benchmark evidence.",
+  "extends": ["core"],
+  "provenance": ["source-thermodynamic-constitutive"],
+  "assets": {
+    "agents": [
+      "paper-to-code-agent",
+      "experiment-reproducibility-agent",
+      "scientific-code-reviewer"
+    ],
+    "skills": [
+      "paper-to-implementation",
+      "add-experiment-configs",
+      "add-reference-comparison",
+      "write-benchmark-report"
+    ],
+    "rules": ["paper-implementation", "reproducibility", "verification-first"],
+    "commands": [
+      "sciml-implement-paper",
+      "sciml-verify",
+      "sciml-prepare-release"
+    ],
+    "hooks": []
+  }
+}

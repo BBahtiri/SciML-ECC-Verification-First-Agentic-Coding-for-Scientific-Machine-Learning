@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 2,
+  "toolkitVersion": "0.3.0",
+  "installedAt": "2026-06-27T15:10:44.401Z",
+  "updatedAt": "2026-06-27T15:10:44.401Z",
+  "profiles": [
+    "core"
+  ],
+  "customProfiles": [],
+  "harnesses": [
+    "generic",
+    "codex"
+  ],
+  "packs": [],
+  "enabledHooks": [],
+  "assets": {
+    "agents": [
+      "sciml-architect",
+      "numerical-verification-engineer",
+      "scientific-code-reviewer"
+    ],
+    "skills": [
+      "sciml-repo-onboarding",
+      "paper-to-implementation",
+      "add-manufactured-solution-test",
+      "review-sciml-pr"
+    ],
+    "rules": [
+      "verification-first",
+      "scientific-python",
+      "reproducibility",
+      "scientific-code-review"
+    ],
+    "commands": [
+      "sciml-onboard",
+      "sciml-plan",
+      "sciml-review",
+      "sciml-verify"
+    ],
+    "hooks": [
+      "pre-report-require-verification",
+      "post-edit-run-targeted-tests"
+    ]
+  },
+  "files": [
+    {
+      "path": ".codex/instructions.md",
+      "assetId": "builtin/.codex/instructions.md",
+      "installedHash": "ce961495e301aef70509aa6578c3f68d9daf526c464c7fee197b96e7bd5af0a6"
+    },
+    {
+      "path": ".sciml-ecc/agents/numerical-verification-engineer.md",
+      "assetId": "builtin/.sciml-ecc/agents/numerical-verification-engineer.md",
+      "installedHash": "fdeac9bf8e65019f13652089d2f829f7f49dc6ec899c77f1a2f1b798918e5fde"
+    },
+    {
+      "path": ".sciml-ecc/agents/scientific-code-reviewer.md",
+      "assetId": "builtin/.sciml-ecc/agents/scientific-code-reviewer.md",
+      "installedHash": "ec1682aeecc1c44cbeedf4e2166f342ea89dbb6f964838d4cc2d701e34116112"
+    },
+    {
+      "path": ".sciml-ecc/agents/sciml-architect.md",
+      "assetId": "builtin/.sciml-ecc/agents/sciml-architect.md",
+      "installedHash": "d98e3efd9e1eef73570086fc77c44b951d3b36214cfae1baefee2ad78d1e7441"
+    },
+    {
+      "path": ".sciml-ecc/commands/sciml-onboard.md",
+      "assetId": "builtin/.sciml-ecc/commands/sciml-onboard.md",
+      "installedHash": "93579d8c0785ad82fe983eefe579ec96797ed75558efd69a64c9074907c102ed"
+    },
+    {
+      "path": ".sciml-ecc/commands/sciml-plan.md",
+      "assetId": "builtin/.sciml-ecc/commands/sciml-plan.md",
+      "installedHash": "3b728559b347bbf97d69a5d3b7513185029b4a704e203d38618779610a13394a"
+    },
+    {
+      "path": ".sciml-ecc/commands/sciml-review.md",
+      "assetId": "builtin/.sciml-ecc/commands/sciml-review.md",
+      "installedHash": "fa363c72c42331aace4d3eb5f8863550802c70edcbd70a6ed1c779f3fa94935b"
+    },
+    {
+      "path": ".sciml-ecc/commands/sciml-verify.md",
+      "assetId": "builtin/.sciml-ecc/commands/sciml-verify.md",
+      "installedHash": "6acf13fde29a09b0096d2743fde4193c838f75c1b9696363ab04c053cd0f1a07"
+    },
+    {
+      "path": ".sciml-ecc/hooks/post-edit-run-targeted-tests.json",
+      "assetId": "builtin/.sciml-ecc/hooks/post-edit-run-targeted-tests.json",
+      "installedHash": "612fa5043204f7f3a5e872ad115bcf717e1f5c836a0ad8cba73092174cdab12b"
+    },
+    {
+      "path": ".sciml-ecc/hooks/pre-report-require-verification.json",
+      "assetId": "builtin/.sciml-ecc/hooks/pre-report-require-verification.json",
+      "installedHash": "97a87a82cb7b94896a6b23f688cde694c466324c91b54e77ebf67cb7c9b94d6c"
+    },
+    {
+      "path": ".sciml-ecc/rules/reproducibility.md",
+      "assetId": "builtin/.sciml-ecc/rules/reproducibility.md",
+      "installedHash": "ad226ccbc73862744a64b0aa50ceb22312e18838575062164d8bb8f0df229599"
+    },
+    {
+      "path": ".sciml-ecc/rules/scientific-code-review.md",
+      "assetId": "builtin/.sciml-ecc/rules/scientific-code-review.md",
+      "installedHash": "187c1ae66ce9da60aec6266dc388965f9a82bfb16115ef7d76d76e62dce616b1"
+    },
+    {
+      "path": ".sciml-ecc/rules/scientific-python.md",
+      "assetId": "builtin/.sciml-ecc/rules/scientific-python.md",
+      "installedHash": "926c4cca85b17b28703f5589edbf699019487f0bb41f199cac8b33baafc0f528"
+    },
+    {
+      "path": ".sciml-ecc/rules/verification-first.md",
+      "assetId": "builtin/.sciml-ecc/rules/verification-first.md",
+      "installedHash": "3fd4c51eae834af9c8d512957d23d0bd0cfaeb353b6255b4c7d87df73a2087a8"
+    },
+    {
+      "path": ".sciml-ecc/skills/add-manufactured-solution-test/SKILL.md",
+      "assetId": "builtin/.sciml-ecc/skills/add-manufactured-solution-test/SKILL.md",
+      "installedHash": "d434e1b0cee3a2a5a3edd71aa1e583f54b72b18b9ed28279381283d72ddcc497"
+    },
+    {
+      "path": ".sciml-ecc/skills/paper-to-implementation/SKILL.md",
+      "assetId": "builtin/.sciml-ecc/skills/paper-to-implementation/SKILL.md",
+      "installedHash": "7177bb9b9418f83ff00e9b3ffb2245185bed81070ce5a6e55011cda26babc277"
+    },
+    {
+      "path": ".sciml-ecc/skills/review-sciml-pr/SKILL.md",
+      "assetId": "builtin/.sciml-ecc/skills/review-sciml-pr/SKILL.md",
+      "installedHash": "b372ef0805a6676b85f84820bf86c94b52b65921e471c768ca71a6710db6d441"
+    },
+    {
+      "path": ".sciml-ecc/skills/sciml-repo-onboarding/SKILL.md",
+      "assetId": "builtin/.sciml-ecc/skills/sciml-repo-onboarding/SKILL.md",
+      "installedHash": "3e0f3433737063ce443acf0da1652630d68964d3ec0b37310a57caae651ac583"
+    }
+  ]
+}

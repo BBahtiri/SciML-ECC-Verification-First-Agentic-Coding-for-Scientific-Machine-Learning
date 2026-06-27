@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "molecular-graph-modeling",
+  "description": "Leakage-resistant graph and force-field workflows with symmetry and rollout verification.",
+  "extends": ["core"],
+  "provenance": ["source-molecular-graph-modeling"],
+  "assets": {
+    "agents": ["neural-operator-specialist", "benchmark-engineer"],
+    "skills": [
+      "add-experiment-configs",
+      "add-reference-comparison",
+      "write-benchmark-report"
+    ],
+    "rules": ["reproducibility", "numerical-methods", "experiment-logging"],
+    "commands": ["sciml-add-benchmark", "sciml-review"],
+    "hooks": []
+  }
+}

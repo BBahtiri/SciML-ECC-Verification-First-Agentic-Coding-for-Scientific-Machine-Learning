@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "post-train-summarize-metrics",
+  "description": "Require per-objective and validation summaries after training.",
+  "event": "post-train",
+  "enabledByDefault": false,
+  "action": {
+    "type": "instruction",
+    "skill": "diagnose-training-collapse",
+    "message": "After training, summarize raw objectives, validation errors, non-finite values, seed, checkpoint selection, and instability."
+  }
+}

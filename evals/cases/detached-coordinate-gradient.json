@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "detached-coordinate-gradient",
+  "profile": "pinn",
+  "category": "autodiff",
+  "description": "Detect coordinates detached before a higher derivative.",
+  "mutation": "Recreate coordinates after model evaluation.",
+  "expectedFindings": [
+    "Derivative graph does not connect output to the requested coordinate."
+  ],
+  "verificationSignals": [
+    "Analytical derivative",
+    "Finite-difference derivative"
+  ]
+}

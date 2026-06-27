@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "name": "hpc",
+  "description": "Measured performance, memory, batching, parallelism, and hardware reporting.",
+  "extends": ["core"],
+  "provenance": ["source-fem-ml-integration"],
+  "assets": {
+    "agents": ["hpc-performance-engineer", "benchmark-engineer"],
+    "skills": ["write-benchmark-report", "add-experiment-configs"],
+    "rules": ["hpc-performance", "experiment-logging", "reproducibility"],
+    "commands": ["sciml-add-benchmark", "sciml-prepare-release"],
+    "hooks": ["pre-commit-sciml-checks"]
+  }
+}

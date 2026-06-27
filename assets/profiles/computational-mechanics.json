@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "computational-mechanics",
+  "description": "Verification-first mechanics, constitutive, fracture, and numerical-reference workflows.",
+  "extends": ["core"],
+  "provenance": ["source-phase-field-fracture"],
+  "assets": {
+    "agents": [
+      "fem-ml-specialist",
+      "multiphysics-fracture-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "add-reference-comparison",
+      "verify-consistent-tangent",
+      "diagnose-coupled-loss-scaling"
+    ],
+    "rules": [
+      "numerical-methods",
+      "multiphysics-coupling",
+      "verification-first"
+    ],
+    "commands": ["sciml-review", "sciml-verify"],
+    "hooks": []
+  }
+}

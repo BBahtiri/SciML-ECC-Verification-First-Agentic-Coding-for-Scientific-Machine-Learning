@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "atomistic-multiscale",
+  "description": "Sampling, timescale, uncertainty, and cross-scale verification for atomistic workflows.",
+  "extends": ["core"],
+  "provenance": ["source-atomistic-diffusion"],
+  "assets": {
+    "agents": ["benchmark-engineer", "experiment-reproducibility-agent"],
+    "skills": [
+      "add-experiment-configs",
+      "add-reference-comparison",
+      "write-benchmark-report"
+    ],
+    "rules": ["reproducibility", "hpc-performance", "experiment-logging"],
+    "commands": ["sciml-add-benchmark", "sciml-verify"],
+    "hooks": []
+  }
+}

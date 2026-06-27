@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "vpinn",
+  "description": "Weak-form learning with explicit quadrature, test functions, and boundary terms.",
+  "extends": ["pinn"],
+  "provenance": ["source-vpinn-elasticity"],
+  "assets": {
+    "agents": [
+      "pde-coder",
+      "pinn-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "implement-vpinn-weak-form",
+      "implement-boundary-conditions",
+      "add-reference-comparison",
+      "audit-autodiff-gradients"
+    ],
+    "rules": ["numerical-methods", "verification-first"],
+    "commands": ["sciml-plan", "sciml-verify"],
+    "hooks": []
+  }
+}

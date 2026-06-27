@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "multiphysics-fracture",
+  "description": "Coupled-field scaling, fracture evolution, conservation, and reference comparison.",
+  "extends": ["computational-mechanics"],
+  "provenance": [
+    "source-hybrid-fracture-surrogate",
+    "source-phase-field-fracture"
+  ],
+  "assets": {
+    "agents": [
+      "multiphysics-fracture-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": ["diagnose-coupled-loss-scaling", "add-reference-comparison"],
+    "rules": [
+      "multiphysics-coupling",
+      "numerical-methods",
+      "verification-first"
+    ],
+    "commands": ["sciml-diagnose-training", "sciml-verify"],
+    "hooks": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "pde-sign-error",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a reversed source-term sign in a PDE residual.",
+  "mutation": "Replace -u_xx-f with -u_xx+f.",
+  "expectedFindings": [
+    "Residual sign conflicts with the zero-form equation.",
+    "Manufactured solution no longer has zero residual."
+  ],
+  "verificationSignals": [
+    "Manufactured-solution residual norm",
+    "Term-by-term equation trace"
+  ]
+}

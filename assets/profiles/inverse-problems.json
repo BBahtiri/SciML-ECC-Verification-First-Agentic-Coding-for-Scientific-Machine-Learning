@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "inverse-problems",
+  "description": "Identifiability, parameter recovery, uncertainty, and independent inverse-problem validation.",
+  "extends": ["core"],
+  "provenance": ["source-thermodynamic-constitutive"],
+  "assets": {
+    "agents": [
+      "inverse-problem-specialist",
+      "experiment-reproducibility-agent",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "paper-to-implementation",
+      "add-experiment-configs",
+      "add-reference-comparison",
+      "audit-autodiff-gradients"
+    ],
+    "rules": ["reproducibility", "experiment-logging", "numerical-methods"],
+    "commands": ["sciml-plan", "sciml-verify"],
+    "hooks": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "pinn",
+  "description": "PDE residual, boundary-condition, loss, autodiff, and training diagnostics for PINNs.",
+  "assets": {
+    "agents": [
+      "pde-coder",
+      "pinn-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "implement-pde-residual",
+      "implement-boundary-conditions",
+      "implement-pinn-loss",
+      "diagnose-training-collapse",
+      "add-manufactured-solution-test"
+    ],
+    "rules": ["verification-first", "pytorch-jax-autodiff", "reproducibility"],
+    "commands": ["sciml-plan", "sciml-review", "sciml-verify"],
+    "hooks": ["post-train-summarize-metrics"]
+  }
+}

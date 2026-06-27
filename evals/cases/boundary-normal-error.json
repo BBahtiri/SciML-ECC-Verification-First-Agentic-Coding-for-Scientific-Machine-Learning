@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "boundary-normal-error",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect an inward normal used for an outward flux condition.",
+  "mutation": "Negate the boundary normal on one segment.",
+  "expectedFindings": [
+    "Flux sign is inconsistent with the boundary convention."
+  ],
+  "verificationSignals": [
+    "Analytical boundary flux",
+    "Segment-specific maximum error"
+  ]
+}

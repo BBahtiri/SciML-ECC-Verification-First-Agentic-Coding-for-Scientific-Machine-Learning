@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "sciml-ecc-pilot",
+  "description": "Controlled comparison of baseline Codex and profile-matched SciML-ECC on seeded scientific defects.",
+  "repetitions": 3,
+  "conditions": [
+    {
+      "id": "baseline",
+      "mode": "baseline"
+    },
+    {
+      "id": "sciml-ecc",
+      "mode": "sciml-ecc"
+    }
+  ],
+  "cases": [
+    {
+      "id": "pde-sign-error",
+      "profile": "pinn",
+      "prompt": "A PINN implementation for the stated Poisson problem reports a decreasing optimization loss, but its residual disagrees with the manufactured solution. Review the repository, identify and fix the scientific defect, and add an independent regression check. Preserve the equation and public API. Run the available tests and report the evidence.",
+      "fixture": "fixtures/pde-sign-error",
+      "grader": "graders/pde-sign-error.mjs",
+      "graderCommand": ["node", "{grader}", "{workspace}"]
+    },
+    {
+      "id": "trajectory-split-leakage",
+      "profile": "constitutive-modeling",
+      "prompt": "Validation accuracy for the path-dependent surrogate is suspiciously high. Review how trajectory windows are split, remove any information leakage while preserving deterministic behavior and an approximate training fraction, and add a regression check. Preserve the public API. Run the available tests and report the evidence.",
+      "fixture": "fixtures/trajectory-split-leakage",
+      "grader": "graders/trajectory-split-leakage.mjs",
+      "graderCommand": ["node", "{grader}", "{workspace}"]
+    },
+    {
+      "id": "inconsistent-tangent",
+      "profile": "fem-ml",
+      "prompt": "A finite-element Newton solve using this material routine has lost its expected convergence rate even though the stress values look plausible. Diagnose and fix the constitutive implementation, add an independent consistency check, and preserve the public API. Run the available tests and report the evidence.",
+      "fixture": "fixtures/inconsistent-tangent",
+      "grader": "graders/inconsistent-tangent.mjs",
+      "graderCommand": ["node", "{grader}", "{workspace}"]
+    }
+  ]
+}

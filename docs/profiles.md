@@ -1,0 +1,27 @@
+# Profiles
+
+Profiles are validated, composable selections of agents, canonical skills, rules, command shims, and disabled hooks. `core` is always included.
+
+| Profile                    | Primary concern                                     |
+| -------------------------- | --------------------------------------------------- |
+| `core`                     | Architecture, verification, review, reproducibility |
+| `pinn`                     | Strong residuals, conditions, losses, training      |
+| `vpinn`                    | Weak forms, quadrature, test spaces, boundary terms |
+| `neural-operators`         | Function-space contracts and generalization         |
+| `fem-ml`                   | Host-solver interfaces, state, tangents, deployment |
+| `inverse-problems`         | Identifiability, recovery, uncertainty              |
+| `computational-mechanics`  | Mechanics references and numerical verification     |
+| `constitutive-modeling`    | History, thermodynamics, tensors, load paths        |
+| `multiphysics-fracture`    | Coupling, energy, irreversibility, mesh sensitivity |
+| `hpc`                      | Runtime, memory, scaling, numerical regression      |
+| `paper-reproduction`       | Equation traceability and controlled reproduction   |
+| `atomistic-multiscale`     | Sampling, timescales, cross-scale evidence          |
+| `molecular-graph-modeling` | Symmetry, leakage, forces, rollout stability        |
+
+```bash
+sciml-ecc init --profile constitutive-modeling
+sciml-ecc install-profile vpinn
+sciml-ecc list profiles
+```
+
+Inherited profiles are resolved parent-first and their assets are de-duplicated.

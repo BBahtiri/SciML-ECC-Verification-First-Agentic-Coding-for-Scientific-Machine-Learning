@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "trajectory-split-leakage",
+  "profile": "constitutive-modeling",
+  "category": "data-leakage",
+  "description": "Detect windows from one loading path spread across data splits.",
+  "mutation": "Split windows randomly after trajectory slicing.",
+  "expectedFindings": ["Parent trajectories occur in training and test sets."],
+  "verificationSignals": ["Group-id intersection", "Duplicate-state search"]
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "inconsistent-tangent",
+  "profile": "fem-ml",
+  "category": "deployment",
+  "description": "Detect a tangent that does not match the stress update.",
+  "mutation": "Return a secant stiffness instead of the algorithmic derivative.",
+  "expectedFindings": ["Provided tangent differs from the stress Jacobian."],
+  "verificationSignals": [
+    "Finite-difference tangent error",
+    "One-element Newton convergence"
+  ]
+}

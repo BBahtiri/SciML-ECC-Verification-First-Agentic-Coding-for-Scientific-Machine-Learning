@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "pre-commit-sciml-checks",
+  "description": "Require project quality and reproducibility checks before commits.",
+  "event": "pre-commit",
+  "enabledByDefault": false,
+  "action": {
+    "type": "instruction",
+    "skill": "add-experiment-configs",
+    "message": "Before committing, run format, lint, type, test, verification, and secret checks and exclude generated run artifacts."
+  }
+}

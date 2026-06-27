@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "post-edit-run-targeted-tests",
+  "description": "Prompt for targeted tests after scientific code changes.",
+  "event": "post-edit",
+  "enabledByDefault": false,
+  "action": {
+    "type": "instruction",
+    "skill": "review-sciml-pr",
+    "message": "After editing scientific code, run the narrowest relevant unit test and independent verification check."
+  }
+}

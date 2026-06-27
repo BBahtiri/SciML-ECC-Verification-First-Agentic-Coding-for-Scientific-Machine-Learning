@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "source-thermodynamic-constitutive",
+      "type": "publication",
+      "title": "Thermodynamically consistent physics-informed constitutive modeling",
+      "url": "https://doi.org/10.1016/j.cma.2024.117038",
+      "accessedAt": "2026-06-27",
+      "license": "CC BY 4.0 concepts and metadata; no source text copied",
+      "domains": ["constitutive-modeling", "thermodynamics", "fem-ml"],
+      "evidence": [
+        "Constitutive surrogates need explicit thermodynamic constraints.",
+        "Path-dependent internal variables require sequence-aware verification."
+      ]
+    },
+    {
+      "id": "source-ml-constitutive-fem",
+      "type": "publication",
+      "title": "Machine-learning viscoelastic-viscoplastic modeling with FEM deployment",
+      "url": "https://arxiv.org/abs/2305.08102",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["constitutive-modeling", "fem-ml", "path-dependence"],
+      "evidence": [
+        "Host-solver deployment requires verification beyond standalone error.",
+        "Loading history and environmental parameters belong in split design."
+      ]
+    },
+    {
+      "id": "source-anisotropic-constitutive",
+      "type": "publication",
+      "title": "Physics-informed anisotropic and pressure-dependent constitutive modeling",
+      "url": "https://doi.org/10.1002/nme.70144",
+      "accessedAt": "2026-06-27",
+      "license": "CC BY 4.0 concepts and metadata; no source text copied",
+      "domains": ["constitutive-modeling", "anisotropy", "generalization"],
+      "evidence": [
+        "Multiaxial loading paths need dedicated validation.",
+        "Material symmetries and pressure dependence are scientific invariants."
+      ]
+    },
+    {
+      "id": "source-phase-field-fracture",
+      "type": "publication",
+      "title": "Phase-field fracture with viscoelastic-viscoplastic response",
+      "url": "https://doi.org/10.1007/s00366-024-02041-8",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["fracture", "computational-mechanics", "multiphysics"],
+      "evidence": [
+        "Fracture workflows require history, irreversibility, and energy checks.",
+        "Mesh sensitivity is part of verification."
+      ]
+    },
+    {
+      "id": "source-hybrid-fracture-surrogate",
+      "type": "publication",
+      "title": "Hybrid electromechanical phase-field and deep-learning fracture modeling",
+      "url": "https://www.fis.uni-hannover.de/portal/en/publications/a-hybrid-electromechanical-phasefield-and-deep-learning-framework-for-predicting-fracture-in-dielectric-nanocomposites%28c72742d7-007d-435e-9278-fdc27b9bac3e%29.html",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["fracture", "multiphysics", "surrogate-modeling"],
+      "evidence": [
+        "Coupled fields need per-equation residual and scaling audits.",
+        "Surrogates must be compared against the coupled reference model."
+      ]
+    },
+    {
+      "id": "source-atomistic-diffusion",
+      "type": "publication",
+      "title": "Atomistic mechanisms for diffusion in amorphous polymers",
+      "url": "https://www.fis.uni-hannover.de/portal/de/publications/elucidating-atomistic-mechanisms-underlying-water-diffusion-in-amorphous-polymers%281297cab0-f316-4ff4-9f93-c97416e3e3cf%29.html",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["atomistic-multiscale", "diffusion", "sampling"],
+      "evidence": [
+        "Rare-event simulations need explicit timescale assumptions.",
+        "Sampling adequacy is independent from trajectory completion."
+      ]
+    },
+    {
+      "id": "source-vpinn-elasticity",
+      "type": "publication",
+      "title": "Variational physics-informed neural networks for partial differential equations",
+      "url": "https://arxiv.org/abs/1912.00873",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["vpinn", "computational-mechanics", "elasticity"],
+      "evidence": [
+        "Weak forms need quadrature and test-function audits.",
+        "Boundary terms require separate verification."
+      ]
+    },
+    {
+      "id": "source-fem-ml-integration",
+      "type": "publication",
+      "title": "FEM integration of a sequence-based constitutive surrogate",
+      "url": "https://arxiv.org/abs/2305.08102",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["fem-ml", "hpc", "constitutive-modeling"],
+      "evidence": [
+        "FEM-ML interfaces need state, units, ordering, and tangent contracts.",
+        "Performance must be profiled in the host solver."
+      ]
+    },
+    {
+      "id": "source-molecular-graph-modeling",
+      "type": "publication",
+      "title": "Equivariant graph neural networks for interatomic potentials",
+      "url": "https://arxiv.org/abs/2101.03164",
+      "accessedAt": "2026-06-27",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["molecular-graph-modeling", "force-fields", "generalization"],
+      "evidence": [
+        "Force-field models need symmetry and conservation checks.",
+        "Rollout stability is distinct from one-step error."
+      ]
+    },
+    {
+      "id": "source-neural-operator-docs",
+      "type": "documentation",
+      "title": "NeuralOperator documentation",
+      "url": "https://neuraloperator.github.io/dev/",
+      "accessedAt": "2026-06-27",
+      "license": "Documentation reference; no source text copied",
+      "domains": ["neural-operators", "operator-learning"],
+      "evidence": [
+        "Operator learning needs explicit function-space contracts.",
+        "Resolution and parameter generalization require independent splits."
+      ]
+    }
+  ]
+}

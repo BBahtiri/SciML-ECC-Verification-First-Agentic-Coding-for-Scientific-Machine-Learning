@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "pre-report-require-verification",
+  "description": "Require explicit verification evidence before reporting a scientific result.",
+  "event": "pre-report",
+  "enabledByDefault": false,
+  "action": {
+    "type": "instruction",
+    "skill": "review-sciml-pr",
+    "message": "Before reporting a scientific result, list independent verification evidence, thresholds, failures, and limitations."
+  }
+}

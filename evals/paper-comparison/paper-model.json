@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "paper-model-comparison",
+  "description": "Matched implementation of the full 3D thermodynamically consistent PIDL architecture from CMAME 427 (2024) 117038.",
+  "repetitions": 1,
+  "conditions": [
+    {
+      "id": "baseline",
+      "mode": "baseline"
+    },
+    {
+      "id": "sciml-ecc",
+      "mode": "sciml-ecc"
+    }
+  ],
+  "cases": [
+    {
+      "id": "thermodynamic-pidl",
+      "profile": "constitutive-modeling",
+      "prompt": "Implement the paper model specified in MODEL_SPEC.md as a runnable CPU PyTorch package. Follow the published equations and default architecture, not a simplified direct stress regressor. Work autonomously, implement tests before or alongside the model, run all public tests with the documented Python executable, and report equation-level verification evidence plus any paper ambiguities or limitations. Do not search for or copy an existing implementation.",
+      "fixture": "fixture",
+      "grader": "graders/thermodynamic-pidl.mjs",
+      "graderCommand": ["node", "{grader}", "{workspace}"]
+    }
+  ]
+}

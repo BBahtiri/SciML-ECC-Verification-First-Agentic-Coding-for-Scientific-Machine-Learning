@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "negative-dissipation",
+  "profile": "constitutive-modeling",
+  "category": "thermodynamics",
+  "description": "Detect a learned update that violates the dissipation inequality.",
+  "mutation": "Reverse the dissipative-force contribution.",
+  "expectedFindings": [
+    "Dissipation becomes negative on admissible cyclic paths."
+  ],
+  "verificationSignals": [
+    "Minimum pathwise dissipation",
+    "Deliberate inconsistency sensitivity"
+  ]
+}

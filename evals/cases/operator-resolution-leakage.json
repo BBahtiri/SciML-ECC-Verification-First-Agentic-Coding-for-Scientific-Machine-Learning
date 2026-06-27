@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "operator-resolution-leakage",
+  "profile": "neural-operators",
+  "category": "generalization",
+  "description": "Detect a resolution claim evaluated on resampled training functions.",
+  "mutation": "Resample training fields onto the reported test resolution.",
+  "expectedFindings": ["Function identity leaks across resolution splits."],
+  "verificationSignals": [
+    "Function-id intersection",
+    "Unseen-resolution and unseen-function matrix"
+  ]
+}

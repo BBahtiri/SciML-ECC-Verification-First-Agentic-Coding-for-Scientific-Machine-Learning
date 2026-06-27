@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "constitutive-modeling",
+  "description": "Path-dependent, thermodynamically constrained constitutive learning and deployment.",
+  "extends": ["fem-ml"],
+  "provenance": [
+    "source-thermodynamic-constitutive",
+    "source-ml-constitutive-fem",
+    "source-anisotropic-constitutive"
+  ],
+  "assets": {
+    "agents": ["constitutive-modeling-specialist", "fem-ml-specialist"],
+    "skills": [
+      "verify-thermodynamic-consistency",
+      "verify-consistent-tangent",
+      "design-path-dependent-splits"
+    ],
+    "rules": ["constitutive-modeling", "reproducibility"],
+    "commands": ["sciml-review", "sciml-verify"],
+    "hooks": []
+  }
+}

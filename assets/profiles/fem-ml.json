@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "name": "fem-ml",
+  "description": "Interfaces, deployment verification, and benchmarks for finite-element and ML hybrids.",
+  "extends": ["core"],
+  "provenance": ["source-fem-ml-integration", "source-ml-constitutive-fem"],
+  "assets": {
+    "agents": [
+      "fem-ml-specialist",
+      "numerical-verification-engineer",
+      "scientific-code-reviewer"
+    ],
+    "skills": [
+      "add-reference-comparison",
+      "verify-consistent-tangent",
+      "verify-fem-ml-deployment",
+      "write-benchmark-report"
+    ],
+    "rules": ["numerical-methods", "hpc-performance", "verification-first"],
+    "commands": ["sciml-add-benchmark", "sciml-verify"],
+    "hooks": []
+  }
+}

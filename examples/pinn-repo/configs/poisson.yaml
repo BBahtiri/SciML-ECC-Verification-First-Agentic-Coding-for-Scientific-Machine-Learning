@@ -1,0 +1,4 @@
+domain: [0.0, 1.0]
+dtype: float64
+verification_points: 9
+absolute_tolerance: 1.0e-12

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "name": "neural-operators",
+  "description": "Function-space contracts, resolution generalization, leakage controls, and operator benchmarks.",
+  "extends": ["core"],
+  "provenance": ["source-neural-operator-docs"],
+  "assets": {
+    "agents": [
+      "neural-operator-specialist",
+      "benchmark-engineer",
+      "scientific-code-reviewer"
+    ],
+    "skills": [
+      "implement-neural-operator",
+      "add-reference-comparison",
+      "add-experiment-configs",
+      "write-benchmark-report"
+    ],
+    "rules": [
+      "reproducibility",
+      "experiment-logging",
+      "plotting-and-reporting"
+    ],
+    "commands": ["sciml-plan", "sciml-review", "sciml-add-benchmark"],
+    "hooks": []
+  }
+}

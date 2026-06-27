@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "coupled-loss-domination",
+  "profile": "multiphysics-fracture",
+  "category": "coupling",
+  "description": "Detect one coupled field dominating optimization because residuals retain incompatible scales.",
+  "mutation": "Remove nondimensionalization from the electrical residual.",
+  "expectedFindings": [
+    "Weighted and raw objectives conceal incompatible physical scales."
+  ],
+  "verificationSignals": ["Per-field gradient norms", "Uncoupled-limit errors"]
+}
