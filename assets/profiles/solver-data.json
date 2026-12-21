@@ -13,7 +13,8 @@
       "generate-solver-data",
       "verify-solver-data",
       "add-manufactured-solution-test",
-      "design-path-dependent-splits"
+      "design-path-dependent-splits",
+      "run-moose-solver"
     ],
     "rules": ["reproducibility", "numerical-methods", "experiment-logging"],
     "commands": ["sciml-verify"],

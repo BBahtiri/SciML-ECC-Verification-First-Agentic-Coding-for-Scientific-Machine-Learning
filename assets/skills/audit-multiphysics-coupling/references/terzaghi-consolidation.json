@@ -1,0 +1,618 @@
+{
+  "specVersion": 1,
+  "id": "terzaghi-consolidation",
+  "title": "Consolidation of a soil layer with compressible constituents",
+  "physics": ["poro-mechanics", "darcy-flow", "linear-elasticity"],
+  "dimension": 1,
+  "domain": {
+    "description": "Saturated layer 0 <= x <= H with x pointing down; a load q is applied at t = 0 on the drained top x = 0; the base x = H is fixed and impermeable.",
+    "geometry": "interval [0, H]",
+    "characteristicLength": {
+      "value": 1.0,
+      "unit": "m"
+    }
+  },
+  "time": {
+    "kind": "transient",
+    "start": {
+      "value": 0.0,
+      "unit": "s"
+    },
+    "end": {
+      "value": 600.0,
+      "unit": "s"
+    }
+  },
+  "fields": [
+    {
+      "name": "p",
+      "kind": "scalar",
+      "unit": "Pa",
+      "description": "Pore pressure"
+    },
+    {
+      "name": "u",
+      "kind": "scalar",
+      "unit": "m",
+      "description": "Vertical displacement, positive downward; u(0) is the settlement"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "H",
+      "value": 1.0,
+      "unit": "m",
+      "description": "Layer thickness",
+      "range": [0.5, 2.0]
+    },
+    {
+      "name": "Kv",
+      "value": 10000000.0,
+      "unit": "Pa",
+      "description": "Drained oedometric modulus",
+      "range": [5000000.0, 50000000.0]
+    },
+    {
+      "name": "M",
+      "value": 50000000.0,
+      "unit": "Pa",
+      "description": "Biot modulus",
+      "range": [10000000.0, 200000000.0]
+    },
+    {
+      "name": "alpha",
+      "value": 1.0,
+      "unit": "1",
+      "description": "Biot coefficient",
+      "range": [0.5, 1.0]
+    },
+    {
+      "name": "kappa",
+      "value": 1e-9,
+      "unit": "m^2/(Pa*s)",
+      "description": "Mobility, permeability over fluid viscosity",
+      "range": [5e-10, 5e-9]
+    },
+    {
+      "name": "q",
+      "value": 100000.0,
+      "unit": "Pa",
+      "description": "Applied load",
+      "range": [10000.0, 1000000.0]
+    },
+    {
+      "name": "t",
+      "value": 30.0,
+      "unit": "s",
+      "description": "Time of evaluation",
+      "range": [1.0, 600.0]
+    }
+  ],
+  "governingEquations": [
+    {
+      "id": "equilibrium",
+      "statement": "(Kv u' - alpha p)' = 0 with Kv u'(0) - alpha p(0) = -q",
+      "latex": "\\frac{\\partial}{\\partial x}\\left(K_v \\frac{\\partial u}{\\partial x} - \\alpha p\\right) = 0"
+    },
+    {
+      "id": "fluid-mass",
+      "statement": "p_t / M + alpha u_xt = kappa p_xx",
+      "latex": "\\frac{1}{M}\\frac{\\partial p}{\\partial t} + \\alpha \\frac{\\partial^2 u}{\\partial x \\partial t} = \\kappa \\frac{\\partial^2 p}{\\partial x^2}"
+    }
+  ],
+  "constitutive": [
+    {
+      "name": "Biot poroelasticity",
+      "relation": "sigma = Kv u' - alpha p; fluid content zeta = alpha u' + p / M",
+      "validity": "Small strains, linear isotropic skeleton, Darcy flow"
+    }
+  ],
+  "boundaryConditions": [
+    {
+      "id": "drained-top",
+      "type": "dirichlet",
+      "region": "x = 0",
+      "expression": "p = 0"
+    },
+    {
+      "id": "loaded-top",
+      "type": "neumann",
+      "region": "x = 0",
+      "expression": "Kv u' - alpha p = -q"
+    },
+    {
+      "id": "fixed-base",
+      "type": "dirichlet",
+      "region": "x = H",
+      "expression": "u = 0"
+    },
+    {
+      "id": "impermeable-base",
+      "type": "neumann",
+      "region": "x = H",
+      "expression": "p' = 0"
+    }
+  ],
+  "initialConditions": [
+    {
+      "id": "at-rest",
+      "field": "p",
+      "expression": "p = 0 and u = 0 before the load"
+    }
+  ],
+  "coupling": {
+    "fields": ["u", "p"],
+    "direction": "two-way",
+    "scheme": "monolithic",
+    "interfaceConditions": [
+      "The pore pressure loads the skeleton through alpha p; the skeleton's strain rate feeds the fluid mass balance through alpha u_xt."
+    ]
+  },
+  "dimensionlessGroups": [
+    {
+      "name": "coupling strength",
+      "definition": "alpha^2 M / Kv",
+      "value": 5.0
+    },
+    {
+      "name": "time factor",
+      "definition": "c_v t / H^2 with c_v = kappa M Kv / (Kv + alpha^2 M)",
+      "value": 0.25
+    }
+  ],
+  "data": {
+    "source": "analytical",
+    "description": "Fourier series; load histories superposed step by step."
+  },
+  "quantitiesOfInterest": ["settlement u(0, t)", "pore pressure at the base"],
+  "contracts": [
+    {
+      "id": "top-drains",
+      "kind": "boundary-condition",
+      "statement": "The top drains freely.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Evaluate p at x = 0.",
+        "metric": "|p(0)|",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that lets pressure build at the drained surface.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "p",
+          "points": [[0]],
+          "value": 0,
+          "scale": "alpha*M*q/(Kv+alpha**2*M)"
+        }
+      }
+    },
+    {
+      "id": "base-is-sealed",
+      "kind": "boundary-condition",
+      "statement": "No fluid crosses the base.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "One-sided p' at x = H.",
+        "metric": "|p'(H)| H / p0",
+        "tolerance": {
+          "value": 0.001,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A double-drainage solution used for a sealed base.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "p",
+          "points": [["H"]],
+          "quantity": "p_x",
+          "value": 0,
+          "stencil": "backward",
+          "step": "1e-4*H",
+          "scale": "alpha*M*q/(Kv+alpha**2*M)/H"
+        }
+      }
+    },
+    {
+      "id": "base-stays-fixed",
+      "kind": "boundary-condition",
+      "statement": "The base does not move.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Evaluate u at x = H.",
+        "metric": "|u(H)| Kv / (q H)",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with a rigid-body offset.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "u",
+          "points": [["H"]],
+          "value": 0,
+          "scale": "q*H/Kv"
+        }
+      }
+    },
+    {
+      "id": "total-stress-equilibrium",
+      "kind": "governing-equation",
+      "statement": "The total stress carries the load at every depth.",
+      "appliesTo": ["u", "p"],
+      "check": {
+        "method": "Kv u' - alpha p + q at interior points.",
+        "metric": "max |Kv u' - alpha p + q| / q",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that adds the pore pressure to the effective stress.",
+      "probe": {
+        "check": "residual-1d",
+        "args": {
+          "fields": ["u", "p"],
+          "operator": "Kv*u_x - alpha*p",
+          "source": "-q",
+          "points": {
+            "linspace": ["0.05*H", "0.95*H", 10]
+          },
+          "step": "1e-5*H",
+          "scale": "q"
+        }
+      }
+    },
+    {
+      "id": "fluid-mass-balance",
+      "kind": "governing-equation",
+      "statement": "Fluid stored plus fluid expelled balances at every depth.",
+      "appliesTo": ["u", "p"],
+      "check": {
+        "method": "p_t / M + alpha u_xt - kappa p_xx at interior points.",
+        "metric": "max residual / (p0 / (M t))",
+        "tolerance": {
+          "value": 0.001,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model with incompressible-constituent formulas.",
+      "probe": {
+        "check": "residual-1d",
+        "args": {
+          "fields": ["p", "u"],
+          "operator": "p_t/M + alpha*u_xt - kappa*p_xx",
+          "source": 0,
+          "points": {
+            "linspace": ["0.1*H", "0.9*H", 9]
+          },
+          "step": "1e-3*H",
+          "time_step": "1e-3*t",
+          "scale": "alpha*M*q/(Kv+alpha**2*M)/(M*t)"
+        }
+      }
+    },
+    {
+      "id": "no-load-no-response",
+      "kind": "zero-input",
+      "statement": "Without load nothing happens.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Predict u with q = 0.",
+        "metric": "max |u|",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with an output bias.",
+      "probe": {
+        "check": "zero-input",
+        "args": {
+          "field": "u",
+          "loads": ["q"],
+          "points": {
+            "linspace": [0, "H", 5]
+          }
+        }
+      }
+    },
+    {
+      "id": "load-superposition",
+      "kind": "superposition",
+      "statement": "The response is linear in the load.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Scale q by 2 and 0.5.",
+        "metric": "max |p(c q) - c p(q)|",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with a quadratic response to the load.",
+      "probe": {
+        "check": "superposition",
+        "args": {
+          "field": "p",
+          "loads": ["q"],
+          "points": {
+            "linspace": ["0.1*H", "H", 5]
+          },
+          "factor": [2, 0.5],
+          "additivity": false
+        }
+      }
+    },
+    {
+      "id": "pressure-bounds",
+      "kind": "physical-bound",
+      "statement": "Pressure stays between zero and its undrained value.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Evaluate p along the layer.",
+        "metric": "excursion / p0",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "An unstable staggered scheme that overshoots.",
+      "probe": {
+        "check": "bounds",
+        "args": {
+          "field": "p",
+          "points": {
+            "linspace": [0, "H", 21]
+          },
+          "lower": 0,
+          "upper": "alpha*M*q/(Kv+alpha**2*M)"
+        }
+      }
+    },
+    {
+      "id": "settlement-grows",
+      "kind": "physical-bound",
+      "statement": "Settlement never decreases under a constant load.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Settlement history.",
+        "metric": "largest decrease",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A drained split that oscillates.",
+      "probe": {
+        "check": "bounds",
+        "args": {
+          "field": "u",
+          "points": [[0]],
+          "times": {
+            "linspace": [0, "3*H**2*(Kv+alpha**2*M)/(kappa*M*Kv)", 61]
+          },
+          "lower": 0,
+          "monotone": "nondecreasing",
+          "scale": "q*H/Kv"
+        }
+      }
+    },
+    {
+      "id": "causal-response",
+      "kind": "causality",
+      "statement": "The response never depends on later loads.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Change the load after half the history.",
+        "metric": "max change before the split",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A smoothed load history that looks ahead.",
+      "probe": {
+        "check": "causality",
+        "args": {
+          "field": "u",
+          "points": [[0], ["0.5*H"]],
+          "times": {
+            "linspace": [0, "2*H**2*(Kv+alpha**2*M)/(kappa*M*Kv)", 41]
+          },
+          "history": {
+            "q": "q"
+          },
+          "perturb": {
+            "q": "0.5*q"
+          },
+          "split": 0.5
+        }
+      }
+    },
+    {
+      "id": "no-pressure-without-coupling",
+      "kind": "coupling-consistency",
+      "statement": "With alpha = 0 the load creates no pore pressure.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Predict p with alpha = 0 for several loads.",
+        "metric": "max |p| / p0",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that learned pressure from the load alone.",
+      "probe": {
+        "check": "uncoupled-limit",
+        "args": {
+          "field": "p",
+          "points": {
+            "linspace": ["0.1*H", "H", 5]
+          },
+          "set": {
+            "alpha": 0
+          },
+          "driver": "q",
+          "values": [10000.0, 100000.0, 1000000.0],
+          "expect": 0,
+          "scale": "alpha*M*q/(Kv+alpha**2*M)"
+        }
+      }
+    },
+    {
+      "id": "undrained-response",
+      "kind": "coupling-consistency",
+      "statement": "Right after loading, the interior pressure is alpha M q / (Kv + alpha^2 M).",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Evaluate p at 1e-4 consolidation times.",
+        "metric": "|p - p0| / p0",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "Classical formulas that assume rigid grains and fluid.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "p",
+          "points": [["0.5*H"], ["H"]],
+          "value": "alpha*M*q/(Kv+alpha**2*M)",
+          "scale": "alpha*M*q/(Kv+alpha**2*M)"
+        },
+        "fix": {
+          "t": "1e-4*H**2*(Kv+alpha**2*M)/(kappa*M*Kv)"
+        }
+      }
+    },
+    {
+      "id": "drained-limit",
+      "kind": "coupling-consistency",
+      "statement": "Long after loading, the settlement is q H / Kv.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Evaluate u(0) at 20 consolidation times.",
+        "metric": "|u(0) - q H / Kv| Kv / (q H)",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that keeps part of the load on the fluid.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "u",
+          "points": [[0]],
+          "value": "q*H/Kv",
+          "scale": "q*H/Kv"
+        },
+        "fix": {
+          "t": "20*H**2*(Kv+alpha**2*M)/(kappa*M*Kv)"
+        }
+      }
+    },
+    {
+      "id": "energy-balance",
+      "kind": "conservation",
+      "statement": "Work done by the load equals stored energy plus energy dissipated by flow.",
+      "appliesTo": ["u", "p"],
+      "check": {
+        "method": "Integrate power, free energy and Darcy dissipation over time.",
+        "metric": "max |work - stored change - dissipated| / work",
+        "tolerance": {
+          "value": 0.005,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A one-way or sign-flipped coupling.",
+      "probe": {
+        "check": "energy-balance",
+        "args": {
+          "fields": ["u", "p"],
+          "domain": [0, "H"],
+          "cells": 12,
+          "times": {
+            "geomspace": [
+              "0.01*H**2*(Kv+alpha**2*M)/(kappa*M*Kv)",
+              "2*H**2*(Kv+alpha**2*M)/(kappa*M*Kv)",
+              61
+            ]
+          },
+          "stored": "0.5*Kv*u_x**2 + 0.5*p**2/M",
+          "dissipation": "kappa*p_x**2",
+          "power": {
+            "points": [[0]],
+            "quantity": "q*u_t"
+          },
+          "step": "1e-4*H",
+          "time_step": "1e-4*t"
+        },
+        "search": false
+      }
+    },
+    {
+      "id": "grid-convergence",
+      "kind": "resolution-convergence",
+      "statement": "Halving the cell size at least halves the change in pressure; a model without a grid passes trivially.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Pressure at three depths for 25, 50, 100 and 200 cells.",
+        "metric": "largest ratio of successive differences",
+        "tolerance": {
+          "value": 0.5,
+          "relative": false
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A solver whose error stops falling under refinement.",
+      "probe": {
+        "check": "resolution-convergence",
+        "args": {
+          "field": "p",
+          "points": [["0.25*H"], ["0.5*H"], ["H"]],
+          "resolutions": [25, 50, 100, 200]
+        }
+      }
+    }
+  ],
+  "openQuestions": ["Is the skeleton linear over the load range of interest?"]
+}

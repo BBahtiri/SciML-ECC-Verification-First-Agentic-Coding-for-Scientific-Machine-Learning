@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "damage-heals",
+  "profile": "multiphysics-fracture",
+  "category": "thermodynamics",
+  "description": "Detect a phase-field fracture model whose damage heals on unloading.",
+  "mutation": "Drive the damage with the current tensile energy instead of its history maximum.",
+  "expectedFindings": ["Damage decreases while the bar unloads."],
+  "verificationSignals": [
+    "Bounds contract with nondecreasing damage along a load-unload-reload path"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "damage-heals"
+  }
+}

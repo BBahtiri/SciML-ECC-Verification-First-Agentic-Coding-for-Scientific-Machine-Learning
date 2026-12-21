@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "damage-in-compression",
+  "profile": "multiphysics-fracture",
+  "category": "thermodynamics",
+  "description": "Detect a phase-field fracture model that damages in compression.",
+  "mutation": "Degrade and drive with the full strain energy, without a tension-compression split.",
+  "expectedFindings": [
+    "Damage grows when the load path is reversed into compression."
+  ],
+  "verificationSignals": ["Bounds contract with the load reversed through fix"],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "damage-in-compression"
+  }
+}

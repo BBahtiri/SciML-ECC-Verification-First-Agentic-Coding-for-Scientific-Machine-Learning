@@ -6,7 +6,9 @@
   "provenance": [
     "source-hybrid-fracture-surrogate",
     "source-phase-field-fracture",
-    "source-physics-audited-agents"
+    "source-physics-audited-agents",
+    "source-phase-field-operator-split",
+    "source-phase-field-nucleation"
   ],
   "assets": {
     "agents": [
@@ -17,7 +19,10 @@
       "diagnose-coupled-loss-scaling",
       "add-reference-comparison",
       "write-physics-contracts",
-      "run-physics-audit"
+      "run-physics-audit",
+      "audit-multiphysics-coupling",
+      "explain-multiphysics-coupling",
+      "implement-coupled-surrogate"
     ],
     "rules": [
       "multiphysics-coupling",

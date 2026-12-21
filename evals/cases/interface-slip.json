@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "interface-slip",
+  "profile": "thermo-mechanics",
+  "category": "coupling",
+  "description": "Detect a displacement field that jumps at a bonded interface.",
+  "mutation": "Add a displacement offset on one side of the interface.",
+  "expectedFindings": [
+    "The displacement is discontinuous across a perfectly bonded interface."
+  ],
+  "verificationSignals": ["Interface displacement continuity"],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "interface-slip"
+  }
+}

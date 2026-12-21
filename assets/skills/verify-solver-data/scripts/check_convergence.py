@@ -76,9 +76,10 @@ def analyse(h: Sequence[float], values: Sequence[float], expected: float, order_
 def run_backend(name: str, parameters: dict[str, float], elements: list[int], quantity: str) -> tuple[list[float], list[float]]:
     sibling = Path(__file__).resolve().parents[2] / "generate-solver-data" / "scripts"
     sys.path.insert(0, str(sibling))
-    module = {"bar-1d": "backend_bar", "fenicsx-heat-2d": "backend_fenicsx"}[name]
-    backend = __import__(module)
-    length = float(parameters.get("L", 1.0))
+    from run_sweep import load_backend
+
+    backend = load_backend(name)
+    length = float(parameters.get("L", parameters.get("H", 1.0)))
     h = [length / n for n in elements]
     values = [float(backend.solve(parameters, n)[quantity]) for n in elements]
     return h, values

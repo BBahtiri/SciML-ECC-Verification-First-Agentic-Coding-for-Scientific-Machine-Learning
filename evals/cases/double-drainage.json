@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "double-drainage",
+  "profile": "poro-mechanics",
+  "category": "coupling",
+  "description": "Detect a consolidation model that drains through a sealed base.",
+  "mutation": "Use the solution for drainage at both ends.",
+  "expectedFindings": [
+    "The pressure gradient at the sealed base is not zero.",
+    "The pressure right after loading is wrong near the base."
+  ],
+  "verificationSignals": [
+    "Zero-flux boundary contract",
+    "Undrained limit contract"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "double-drainage"
+  }
+}

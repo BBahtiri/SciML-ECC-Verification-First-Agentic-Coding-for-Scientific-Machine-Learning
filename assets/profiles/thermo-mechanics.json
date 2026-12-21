@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "name": "thermo-mechanics",
+  "description": "Coupled heat conduction and deformation: interface, energy and one-way coupling contracts, coupling schemes, multi-field surrogates and a MOOSE reference solver.",
+  "extends": ["physics-ai-core"],
+  "provenance": [
+    "source-thermomechanical-split",
+    "source-physics-audited-agents"
+  ],
+  "assets": {
+    "agents": [
+      "multiphysics-fracture-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "audit-multiphysics-coupling",
+      "explain-multiphysics-coupling",
+      "implement-coupled-surrogate",
+      "diagnose-coupled-loss-scaling",
+      "run-moose-solver"
+    ],
+    "rules": [
+      "multiphysics-coupling",
+      "numerical-methods",
+      "verification-first"
+    ],
+    "commands": ["sciml-verify"],
+    "hooks": []
+  }
+}

@@ -16,7 +16,8 @@
       "verify-consistent-tangent",
       "design-path-dependent-splits",
       "write-physics-contracts",
-      "run-physics-audit"
+      "run-physics-audit",
+      "audit-multiphysics-coupling"
     ],
     "rules": ["constitutive-modeling", "reproducibility"],
     "commands": ["sciml-review", "sciml-verify"],

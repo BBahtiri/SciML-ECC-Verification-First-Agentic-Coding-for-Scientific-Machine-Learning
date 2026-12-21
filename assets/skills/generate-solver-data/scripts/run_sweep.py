@@ -3,6 +3,7 @@
 Usage:
     python run_sweep.py --cases cases.json --backend bar-1d --elements 32 --out DATASET_DIR
     python run_sweep.py --cases cases.json --backend fenicsx-heat-2d --elements 32 --out DATASET_DIR
+    python run_sweep.py --cases cases.json --backend moose-consolidation --elements 50 --out DATASET_DIR
 
 ``cases.json`` comes from design.py. The dataset directory receives
 
@@ -31,8 +32,15 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+# The MOOSE backends live in the run-moose-solver skill.
+sys.path.append(str(Path(__file__).resolve().parents[2] / "run-moose-solver" / "scripts"))
 
-BACKENDS = {"bar-1d": "backend_bar", "fenicsx-heat-2d": "backend_fenicsx"}
+BACKENDS = {
+    "bar-1d": "backend_bar",
+    "fenicsx-heat-2d": "backend_fenicsx",
+    "moose-bilayer": "backend_moose_bilayer",
+    "moose-consolidation": "backend_moose_consolidation",
+}
 
 
 def sha256(path: Path) -> str:

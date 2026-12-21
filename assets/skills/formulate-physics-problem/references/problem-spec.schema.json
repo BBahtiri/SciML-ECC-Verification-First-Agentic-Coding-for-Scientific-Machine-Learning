@@ -510,7 +510,10 @@
                 "unit-scaling",
                 "uncoupled-limit",
                 "resolution-convergence",
-                "adapter-residual"
+                "adapter-residual",
+                "limit-value",
+                "interface-continuity",
+                "energy-balance"
               ]
             },
             "args": {
@@ -527,6 +530,13 @@
                 "minLength": 1
               },
               "description": "Parameters to search; default all parameters with a range."
+            },
+            "fix": {
+              "type": "object",
+              "description": "Parameters set before the check runs, as numbers or expressions in the other parameters, such as a time t or a negative load. Fixed parameters are not searched.",
+              "additionalProperties": {
+                "type": ["number", "string"]
+              }
             }
           }
         }

@@ -7,7 +7,8 @@
     "source-pinn-framework",
     "source-vpinn-elasticity",
     "source-causal-pinn-training",
-    "source-newmark-method"
+    "source-newmark-method",
+    "source-sequential-poromechanics-splits"
   ],
   "assets": {
     "agents": ["numerical-verification-engineer"],
@@ -15,7 +16,8 @@
       "explain-fem",
       "explain-pinn-and-vpinn",
       "explain-time-integration",
-      "add-manufactured-solution-test"
+      "add-manufactured-solution-test",
+      "explain-multiphysics-coupling"
     ],
     "rules": ["numerical-methods", "verification-first"],
     "commands": ["sciml-verify"],

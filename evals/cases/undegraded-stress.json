@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "undegraded-stress",
+  "profile": "multiphysics-fracture",
+  "category": "coupling",
+  "description": "Detect a staggered phase-field model whose stress ignores the damage.",
+  "mutation": "Compute the damage but do not degrade the stress.",
+  "expectedFindings": ["The stress exceeds the strength of the bar."],
+  "verificationSignals": ["Strength bound (9/16) sqrt(E Gc / (3 l))"],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "undegraded-stress"
+  }
+}

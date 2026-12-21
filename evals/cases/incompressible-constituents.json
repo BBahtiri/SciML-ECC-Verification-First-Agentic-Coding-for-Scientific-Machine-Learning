@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "incompressible-constituents",
+  "profile": "poro-mechanics",
+  "category": "coupling",
+  "description": "Detect a consolidation model that uses incompressible-constituent formulas for a compressible fluid.",
+  "mutation": "Drop the storage 1/M: initial pressure q / alpha and consolidation coefficient kappa Kv / alpha^2.",
+  "expectedFindings": [
+    "The fluid mass balance fails.",
+    "The undrained pressure is too high.",
+    "Work and stored plus dissipated energy do not balance."
+  ],
+  "verificationSignals": [
+    "Fluid mass balance residual",
+    "Undrained limit contract",
+    "Energy balance"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "incompressible-constituents"
+  }
+}

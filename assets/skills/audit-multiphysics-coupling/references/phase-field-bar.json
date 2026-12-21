@@ -1,0 +1,475 @@
+{
+  "specVersion": 1,
+  "id": "phase-field-bar",
+  "title": "Phase-field fracture of a bar under loading, unloading and reloading",
+  "physics": ["phase-field-fracture", "linear-elasticity"],
+  "dimension": 1,
+  "domain": {
+    "description": "Bar 0 <= x <= L clamped at x = 0 and pulled at x = L along a load-unload-reload path in pseudo-time t from 0 to 2, staying below the strength of the bar.",
+    "geometry": "interval [0, L]",
+    "characteristicLength": {
+      "value": 1.0,
+      "unit": "mm"
+    }
+  },
+  "time": {
+    "kind": "quasi-static",
+    "start": {
+      "value": 0.0,
+      "unit": "1"
+    },
+    "end": {
+      "value": 2.0,
+      "unit": "1"
+    }
+  },
+  "fields": [
+    {
+      "name": "u",
+      "kind": "scalar",
+      "unit": "mm",
+      "description": "Axial displacement"
+    },
+    {
+      "name": "d",
+      "kind": "internal-variable",
+      "unit": "1",
+      "description": "Phase-field damage, 0 intact, 1 broken"
+    },
+    {
+      "name": "sigma",
+      "kind": "scalar",
+      "unit": "MPa",
+      "description": "Axial stress (1 - d)^2 E u' in tension"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "L",
+      "value": 1.0,
+      "unit": "mm",
+      "description": "Bar length",
+      "range": [0.5, 2.0]
+    },
+    {
+      "name": "E",
+      "value": 210000.0,
+      "unit": "MPa",
+      "description": "Young's modulus",
+      "range": [100000.0, 300000.0]
+    },
+    {
+      "name": "Gc",
+      "value": 2.7,
+      "unit": "N/mm",
+      "description": "Fracture toughness",
+      "range": [1.0, 5.0]
+    },
+    {
+      "name": "l",
+      "value": 0.05,
+      "unit": "mm",
+      "description": "Phase-field length scale",
+      "range": [0.02, 0.1]
+    },
+    {
+      "name": "lam",
+      "value": 0.6,
+      "unit": "1",
+      "description": "Peak strain of the first loading over the critical strain sqrt(Gc / (3 E l))",
+      "range": [0.1, 0.66]
+    },
+    {
+      "name": "t",
+      "value": 1.0,
+      "unit": "1",
+      "description": "Pseudo-time",
+      "range": [0.0, 2.0]
+    }
+  ],
+  "governingEquations": [
+    {
+      "id": "equilibrium",
+      "statement": "((1 - d)^2 E u')' = 0 in tension",
+      "latex": "\\frac{d}{dx}\\left((1-d)^2 E \\frac{du}{dx}\\right) = 0"
+    },
+    {
+      "id": "phase-field",
+      "statement": "(Gc / l) d - Gc l d'' = 2 (1 - d) H with H the largest tensile energy so far",
+      "latex": "\\frac{G_c}{l} d - G_c l d'' = 2 (1-d) \\mathcal{H}"
+    }
+  ],
+  "constitutive": [
+    {
+      "name": "AT2 phase field with a tension-compression split",
+      "relation": "psi = (1 - d)^2 E <eps>+^2 / 2 + E <eps>-^2 / 2",
+      "validity": "Brittle fracture, small strains"
+    }
+  ],
+  "boundaryConditions": [
+    {
+      "id": "clamped",
+      "type": "dirichlet",
+      "region": "x = 0",
+      "expression": "u = 0"
+    },
+    {
+      "id": "pulled",
+      "type": "dirichlet",
+      "region": "x = L",
+      "expression": "u = lam eps_c L g(t) with g(t) = max(min(t, 2 - t), 2 t - 2.5)"
+    },
+    {
+      "id": "natural-damage",
+      "type": "neumann",
+      "region": "x = 0 and x = L",
+      "expression": "d' = 0"
+    }
+  ],
+  "initialConditions": [
+    {
+      "id": "intact",
+      "field": "d",
+      "expression": "d = 0"
+    }
+  ],
+  "coupling": {
+    "fields": ["u", "d"],
+    "direction": "two-way",
+    "scheme": "staggered",
+    "interfaceConditions": [
+      "Damage degrades the stiffness by (1 - d)^2; the tensile strain energy drives damage through the history field."
+    ]
+  },
+  "dimensionlessGroups": [
+    {
+      "name": "length ratio",
+      "definition": "L / l",
+      "value": 20.0
+    },
+    {
+      "name": "critical strain",
+      "definition": "sqrt(Gc / (3 E l))",
+      "value": 0.00926
+    }
+  ],
+  "data": {
+    "source": "analytical",
+    "description": "Homogeneous solution d = E eps^2 / (E eps^2 + Gc / l) with the history maximum, matched by the staggered finite element solver."
+  },
+  "quantitiesOfInterest": ["stress-displacement curve", "damage"],
+  "contracts": [
+    {
+      "id": "clamped-end",
+      "kind": "boundary-condition",
+      "statement": "The left end does not move.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Evaluate u at x = 0.",
+        "metric": "|u(0)| / umax",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with an offset.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "u",
+          "points": [[0]],
+          "value": 0,
+          "scale": "lam*sqrt(Gc/(3*E*l))*L"
+        }
+      }
+    },
+    {
+      "id": "imposed-displacement",
+      "kind": "boundary-condition",
+      "statement": "The right end follows the load path.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Evaluate u at x = L.",
+        "metric": "|u(L) - ubar| / umax",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that lags the load path.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "u",
+          "points": [["L"]],
+          "value": "lam*sqrt(Gc/(3*E*l))*L*max(min(t, 2 - t), 2*t - 2.5)",
+          "scale": "lam*sqrt(Gc/(3*E*l))*L"
+        }
+      }
+    },
+    {
+      "id": "force-balance",
+      "kind": "conservation",
+      "statement": "The degraded stress is the same at both ends of any piece of the bar.",
+      "appliesTo": ["u", "d"],
+      "check": {
+        "method": "sigma(b) - sigma(a) on sub-intervals.",
+        "metric": "max |sigma(b) - sigma(a)| / sigma scale",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that never degrades the stress where damage grows.",
+      "probe": {
+        "check": "flux-balance-1d",
+        "args": {
+          "fields": ["u", "d"],
+          "flux": "(1-d)**2*E*u_x",
+          "source": 0,
+          "intervals": [
+            ["0.1*L", "0.45*L"],
+            ["0.55*L", "0.9*L"]
+          ],
+          "stencil": "inside",
+          "step": "1e-4*L",
+          "scale": "E*lam*sqrt(Gc/(3*E*l))*L/L"
+        }
+      }
+    },
+    {
+      "id": "damage-bounded-and-irreversible",
+      "kind": "physical-bound",
+      "statement": "Damage stays in [0, 1] and never heals.",
+      "appliesTo": ["d"],
+      "check": {
+        "method": "Damage history along the path.",
+        "metric": "largest excursion or decrease",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that drives damage with the current energy.",
+      "probe": {
+        "check": "bounds",
+        "args": {
+          "field": "d",
+          "points": {
+            "linspace": [0, "L", 6]
+          },
+          "times": {
+            "linspace": [0, 2, 81]
+          },
+          "lower": 0,
+          "upper": 1,
+          "monotone": "nondecreasing"
+        }
+      }
+    },
+    {
+      "id": "no-damage-in-compression",
+      "kind": "physical-bound",
+      "statement": "Compression does not damage the bar.",
+      "appliesTo": ["d"],
+      "check": {
+        "method": "Damage history with the path reversed.",
+        "metric": "max d",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": false
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model without a tension-compression split.",
+      "probe": {
+        "check": "bounds",
+        "args": {
+          "field": "d",
+          "points": {
+            "linspace": [0, "L", 6]
+          },
+          "times": {
+            "linspace": [0, 2, 41]
+          },
+          "lower": 0,
+          "upper": 0
+        },
+        "fix": {
+          "lam": "-lam"
+        }
+      }
+    },
+    {
+      "id": "strength-bound",
+      "kind": "physical-bound",
+      "statement": "The stress never exceeds the AT2 strength (9/16) sqrt(E Gc / (3 l)).",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Stress history at mid-length.",
+        "metric": "excess / strength",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that computes damage but does not degrade the stress.",
+      "probe": {
+        "check": "bounds",
+        "args": {
+          "field": "sigma",
+          "points": [["0.5*L"]],
+          "times": {
+            "linspace": [0, 2, 201]
+          },
+          "upper": "9/16*sqrt(E*Gc/(3*l))"
+        }
+      }
+    },
+    {
+      "id": "damage-at-first-peak",
+      "kind": "coupling-consistency",
+      "statement": "At the first peak the damage balances the tensile energy: d = lam^2 / (lam^2 + 3).",
+      "appliesTo": ["d"],
+      "check": {
+        "method": "Evaluate d at t = 1.",
+        "metric": "|d - lam^2 / (lam^2 + 3)| / d",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model whose damage ignores the strain energy or the toughness.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "d",
+          "points": {
+            "linspace": ["0.1*L", "0.9*L", 5]
+          },
+          "value": "lam**2/(lam**2 + 3)"
+        },
+        "fix": {
+          "t": 1.0
+        }
+      }
+    },
+    {
+      "id": "no-load-no-damage",
+      "kind": "zero-input",
+      "statement": "Without displacement nothing happens.",
+      "appliesTo": ["d"],
+      "check": {
+        "method": "Predict d with lam = 0.",
+        "metric": "max d",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model with damage at rest.",
+      "probe": {
+        "check": "zero-input",
+        "args": {
+          "field": "d",
+          "loads": ["lam"],
+          "points": {
+            "linspace": [0, "L", 6]
+          }
+        },
+        "fix": {
+          "t": 1.0
+        }
+      }
+    },
+    {
+      "id": "energy-balance",
+      "kind": "conservation",
+      "statement": "Work done at the pulled end equals elastic energy plus fracture energy.",
+      "appliesTo": ["u", "d"],
+      "check": {
+        "method": "Integrate the end power and compare with the energies.",
+        "metric": "max imbalance / largest term",
+        "tolerance": {
+          "value": 0.0001,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A staggered model whose stress ignores damage.",
+      "probe": {
+        "check": "energy-balance",
+        "args": {
+          "fields": ["u", "d"],
+          "domain": [0, "L"],
+          "cells": 10,
+          "times": {
+            "linspace": [0.0025, 1.9975, 400]
+          },
+          "stored": "0.5*(1-d)**2*E*u_x**2 + Gc/(2*l)*(d**2 + l**2*d_x**2)",
+          "power": {
+            "points": [["L"]],
+            "quantity": "(1-d)**2*E*u_x*u_t",
+            "stencil": "backward"
+          },
+          "step": "1e-4*L",
+          "time_step": "1e-4"
+        },
+        "vary": ["E", "Gc", "l", "lam"]
+      }
+    },
+    {
+      "id": "causal-damage",
+      "kind": "causality",
+      "statement": "Damage never depends on later displacements.",
+      "appliesTo": ["d"],
+      "check": {
+        "method": "Change the path after half of it.",
+        "metric": "max change before the split",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that smooths the path symmetrically in time.",
+      "probe": {
+        "check": "causality",
+        "args": {
+          "field": "d",
+          "points": [["0.5*L"]],
+          "times": {
+            "linspace": [0, 2, 81]
+          },
+          "history": {
+            "ubar": "lam*sqrt(Gc/(3*E*l))*L*max(min(t, 2 - t), 2*t - 2.5)"
+          },
+          "perturb": {
+            "ubar": "0.5*lam*sqrt(Gc/(3*E*l))*L"
+          },
+          "split": 0.5
+        }
+      }
+    }
+  ],
+  "openQuestions": [
+    "Is a homogeneous bar enough, or is a notched specimen needed to test localisation?"
+  ]
+}
