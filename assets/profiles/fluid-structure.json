@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "name": "fluid-structure",
+  "description": "Fluid-structure coupling: interface traction and kinematics, impedance and energy contracts, the added-mass effect in partitioned schemes, and MOOSE as a reference solver.",
+  "extends": ["physics-ai-core"],
+  "provenance": [
+    "source-added-mass-partitioned-fsi",
+    "source-aitken-relaxation-fsi"
+  ],
+  "assets": {
+    "agents": [
+      "multiphysics-fracture-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "audit-multiphysics-coupling",
+      "explain-multiphysics-coupling",
+      "implement-coupled-surrogate",
+      "run-moose-solver",
+      "generate-solver-data",
+      "verify-solver-data"
+    ],
+    "rules": [
+      "multiphysics-coupling",
+      "numerical-methods",
+      "verification-first"
+    ],
+    "commands": ["sciml-verify"],
+    "hooks": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "traction-sign-error",
+  "profile": "fluid-structure",
+  "category": "coupling",
+  "description": "Detect a fluid-structure model in which the fluid's pressure pulls the structure instead of pushing it.",
+  "mutation": "Set the bar's interface stress to +p instead of -p.",
+  "expectedFindings": [
+    "The interface traction sigma(a) + p(a) is not zero.",
+    "The bar gains energy the fluid's pressure did not supply."
+  ],
+  "verificationSignals": [
+    "Interface-traction contract",
+    "Energy balance of the bar against the work of the interface pressure"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "traction-sign-error"
+  }
+}

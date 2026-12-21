@@ -1,11 +1,16 @@
 """Check the MOOSE runs against the exact solutions and the coupling contracts.
 
-For the thermo-elastic bilayer and Terzaghi consolidation:
+For the thermo-elastic bilayer, Terzaghi consolidation, the acoustic-elastic
+bar and the phase-field bar:
 
 1. compare MOOSE with the exact solutions of audit-multiphysics-coupling
    (temperature, displacement and stress of the bilayer; pressure and
-   settlement of the column at three times and near the drained limit);
-2. audit the MOOSE results on every contract of the two worked specs at the
+   settlement of the column at three times and near the drained limit; the
+   bar's stress and the fluid's pressure at five times, against the traced
+   waves and against the pure-Python finite element solver on the same grid;
+   damage, stress and displacement of the phase-field bar along its whole
+   load path, unloading and reloading included);
+2. audit the MOOSE results on every contract of the four worked specs at the
    nominal parameters (``--budget`` adds the search), with the adapters of
    this skill.
 
@@ -14,7 +19,7 @@ nodal values (see audit-multiphysics-coupling, references/coupling-checks.md);
 they are reported and do not decide the result.
 
 Usage:
-    python check_moose.py [--budget N] [--cells N] [--require]
+    python check_moose.py [--budget N] [--cells N] [--problems NAME ...] [--require]
 
 Prints a JSON report. Exits 0 when every check passes, 1 when one fails.
 Without MOOSE it reports "skipped" and exits 0, or 2 with --require.
@@ -44,6 +49,15 @@ import moose_problems as mp  # noqa: E402
 INTERPOLANT_LIMITED = {
     "terzaghi-consolidation": ("base-is-sealed", "total-stress-equilibrium", "fluid-mass-balance"),
     "thermoelastic-bilayer": ("equilibrium-layer-1", "equilibrium-layer-2", "interface-heat-flux", "interface-traction"),
+    # The bar's end stress is one element's value, half an element away.
+    "acoustic-elastic-bar": ("free-end",),
+    "phase-field-bar": (),
+}
+ADAPTERS = {
+    "thermoelastic-bilayer": "adapter_bilayer",
+    "terzaghi-consolidation": "adapter_consolidation",
+    "acoustic-elastic-bar": "adapter_acoustic",
+    "phase-field-bar": "adapter_phase_field",
 }
 
 
@@ -91,12 +105,73 @@ def compare_consolidation(cp: Any, cells: int) -> dict[str, Any]:
             "passed": all(errors[k] <= limits[k] for k in errors)}
 
 
+def compare_acoustic(cp: Any, per_pulse: int = 80) -> dict[str, Any]:
+    """Stress inside the bar and pressure along the fluid at five times, relative
+    to the transmitted peak 4/3 P, against the traced waves; and the nodal
+    states of every step against the pure-Python solver on the same grid."""
+    import adapter_acoustic
+
+    p = dict(cp.ACOUSTIC_ELASTIC)
+    a, L = p["a"], p["L"]
+    inside = [a * i / 10 for i in range(1, 10)]
+    fluid = [a + (L - a) * i / 10 for i in range(11)]
+    scale = 4.0 / 3.0 * p["P"]
+    exact = cp.AcousticElasticBar()
+    errors: dict[str, float] = {}
+    for t in (1.5e-3, 2.0e-3, 2.5e-3, 3.5e-3, 5.0e-3):
+        at = {**p, "t": t}
+        moose = adapter_acoustic.snapshot(at, inside + fluid, per_pulse)
+        reference = exact.snapshot(at, inside + fluid)
+        stress = relative(moose["sigma"][: len(inside)], reference["sigma"][: len(inside)], scale)
+        pressure = relative(moose["p"][len(inside):], reference["p"][len(inside):], scale)
+        errors[f"waves at t={t}"] = max(stress, pressure)
+    # The same discretisation in pure Python: linear elements, consistent mass,
+    # Newmark's average acceleration, the same grid and step.
+    grid = 40
+    moose = adapter_acoustic.solution(p, grid, 0.0)
+    python = cp.AcousticElasticFE(per_pulse=grid).run(p, grid, 0.0)
+    ns = python["ns"]
+    steps = min(len(python["times"]), len(moose["times"]))
+    gap_p = max(abs(x - y) for k in range(steps) for x, y in zip(python["states"][k][ns + 1:], moose["p"][k]))
+    gap_u = max(abs(x - y) for k in range(steps) for x, y in zip(python["states"][k][: ns + 1], moose["u"][k]))
+    impedance = math.sqrt(mp.p_wave_modulus(p) * p["rho_s"])
+    errors["pressure against the Python solver"] = gap_p / p["P"]
+    errors["displacement against the Python solver"] = gap_u / (p["P"] * p["tp"] / impedance)
+    limits = {key: (1e-2 if key.startswith("waves") else 1e-3) for key in errors}
+    return {"elements_per_pulse": per_pulse, "python_comparison_elements_per_pulse": grid,
+            "time_steps": len(moose["times"]) - 1, "errors": errors, "limits": limits,
+            "passed": all(errors[k] <= limits[k] for k in errors)}
+
+
+def compare_phase_field(cp: Any, elements: int = 20) -> dict[str, Any]:
+    """The homogeneous bar along its load path: loading, unloading with the
+    damage held, reloading past the first peak."""
+    import adapter_phase_field
+
+    p = {k: v for k, v in cp.PHASE_FIELD.items() if k != "t"}
+    fields = adapter_phase_field.trajectory(p, elements)
+    strains = [cp.peak_displacement(p) * cp.load_path(t) / p["L"] for t in fields["times"]]
+    damage, stress = cp.exact_homogeneous(p, strains)
+    peak = cp.peak_displacement(p)
+    first_peak = min(range(len(fields["times"])), key=lambda k: abs(fields["times"][k] - 1.0))
+    errors = {
+        "damage": max(abs(x - d) for row, d in zip(fields["d"], damage) for x in row),
+        "stress": max(abs(x - s) for row, s in zip(fields["sigma"], stress) for x in row) / cp.peak_stress(p),
+        "displacement": max(abs(x - e * xi) for row, e in zip(fields["u"], strains) for x, xi in zip(row, fields["x"])) / peak,
+        "damage held while unloading": max(abs(fields["d"][k][0] - fields["d"][first_peak][0])
+                                           for k, t in enumerate(fields["times"]) if 1.0 <= t <= 1.75),
+    }
+    limits = {key: 1e-8 for key in errors}
+    return {"elements": elements, "load_steps": len(fields["times"]) - 1, "errors": errors, "limits": limits,
+            "passed": all(errors[k] <= limits[k] for k in errors)}
+
+
 def audit(problem: str, budget: int) -> dict[str, Any]:
     import importlib
 
     from physics_contracts import Model, audit_contract, nominal_and_ranges
 
-    adapter = importlib.import_module("adapter_bilayer" if problem == "thermoelastic-bilayer" else "adapter_consolidation")
+    adapter = importlib.import_module(ADAPTERS[problem])
     spec = json.loads((SKILLS / "audit-multiphysics-coupling" / "references" / f"{problem}.json").read_text())
     nominal, ranges = nominal_and_ranges(spec)
     model = Model(predict=adapter.predict)
@@ -114,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check MOOSE against exact solutions and contracts")
     parser.add_argument("--budget", type=int, default=0)
     parser.add_argument("--cells", type=int, default=50)
+    parser.add_argument("--problems", nargs="+", choices=mp.PROBLEMS, default=list(mp.PROBLEMS))
     parser.add_argument("--require", action="store_true", help="exit 2 when MOOSE is missing")
     args = parser.parse_args(argv)
     if not mp.available():
@@ -121,10 +197,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if args.require else 0
     import coupled_problems as cp
 
+    comparisons = {
+        "thermoelastic-bilayer": lambda: compare_bilayer(cp, args.cells),
+        "terzaghi-consolidation": lambda: compare_consolidation(cp, args.cells),
+        "acoustic-elastic-bar": lambda: compare_acoustic(cp),
+        "phase-field-bar": lambda: compare_phase_field(cp),
+    }
     report: dict[str, Any] = {"moose": mp.version(), "exact": {}, "contracts": {}}
-    report["exact"]["thermoelastic-bilayer"] = compare_bilayer(cp, args.cells)
-    report["exact"]["terzaghi-consolidation"] = compare_consolidation(cp, args.cells)
-    for problem in mp.PROBLEMS:
+    for problem in args.problems:
+        report["exact"][problem] = comparisons[problem]()
         report["contracts"][problem] = audit(problem, args.budget)
     passed = all(v["passed"] for v in report["exact"].values()) and all(v["passed"] for v in report["contracts"].values())
     report["status"] = "passed" if passed else "failed"

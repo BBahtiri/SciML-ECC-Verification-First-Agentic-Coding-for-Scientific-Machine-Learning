@@ -22,7 +22,8 @@
       "run-physics-audit",
       "audit-multiphysics-coupling",
       "explain-multiphysics-coupling",
-      "implement-coupled-surrogate"
+      "implement-coupled-surrogate",
+      "run-moose-solver"
     ],
     "rules": [
       "multiphysics-coupling",

@@ -10,6 +10,7 @@ const expectedProfiles = [
   'computational-mechanics',
   'constitutive-modeling',
   'fem-ml',
+  'fluid-structure',
   'hpc',
   'inverse-problems',
   'math-tutor',
@@ -97,6 +98,18 @@ describe('expanded domain profiles', () => {
       )
     },
   )
+
+  it('gives fluid-structure the coupling audit and the MOOSE reference solver', async () => {
+    const selection = await resolveProfiles(['fluid-structure'], assetsPath)
+
+    expect(selection.assets.skills).toEqual(
+      expect.arrayContaining([
+        'audit-multiphysics-coupling',
+        'explain-multiphysics-coupling',
+        'run-moose-solver',
+      ]),
+    )
+  })
 
   it('resolves inherited profiles into one de-duplicated asset graph', async () => {
     const selection = await resolveProfiles(

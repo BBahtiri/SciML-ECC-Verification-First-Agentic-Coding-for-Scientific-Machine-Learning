@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "young-modulus-waves",
+  "profile": "fluid-structure",
+  "category": "coupling",
+  "description": "Detect a wave model of a laterally confined bar that uses Young's modulus instead of the confined modulus.",
+  "mutation": "Use E for the bar's wave speed and impedance where uniaxial strain needs E (1 - nu) / ((1 + nu)(1 - 2 nu)).",
+  "expectedFindings": [
+    "The transmitted pulse arrives late and with the wrong height.",
+    "The bar's energy does not match the work done on it."
+  ],
+  "verificationSignals": [
+    "Transmitted-stress contract at a fixed time",
+    "Energy balance of the bar"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "young-modulus-waves"
+  }
+}

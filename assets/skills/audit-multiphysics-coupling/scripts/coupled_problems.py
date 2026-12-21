@@ -1,4 +1,4 @@
-"""Three coupled reference problems with exact solutions, solvers and broken models.
+"""Four coupled reference problems with exact solutions, solvers and broken models.
 
 Pure Python. Each model exposes ``predict(case)`` in the adapter format of
 run-physics-audit (``references/adapter.md`` there):
@@ -24,6 +24,15 @@ run-physics-audit (``references/adapter.md`` there):
   inequality. Solved by finite elements with a staggered scheme iterated to
   convergence; ``exact_homogeneous`` gives the closed-form answer it must
   match.
+* ``AcousticElasticBar``: two-way fluid-structure interaction. An elastic bar
+  on ``0 <= x <= a`` (free at x = 0) touches an acoustic fluid column on
+  ``a <= x <= L``; a pressure pulse ``P sin^2(pi t / tp)`` enters at x = L.
+  The interface carries the traction (``sigma = -p``) and the motion
+  (``rho_f v_t = -p_x``). Exact, by tracing the transmitted and reflected
+  waves.
+* ``AcousticElasticFE``: the same problem by monolithic finite elements and
+  Newmark's average acceleration, with a fixed number of elements per pulse
+  length in each medium.
 
 Transient models take the time either as the parameter ``t`` (one snapshot)
 or as ``case["times"]`` with optional load histories in ``case["loads"]``
@@ -610,6 +619,315 @@ class UndegradedStress(PhaseFieldBar):
 
 
 # --------------------------------------------------------------------------
+# 4. Fluid-structure: a pressure pulse from an acoustic fluid into an elastic bar
+# --------------------------------------------------------------------------
+
+ACOUSTIC_ELASTIC: Params = {
+    "a": 1.0,
+    "L": 3.0,
+    "rho_s": 4000.0,
+    "E_s": 1.875e9,
+    "nu_s": 0.25,
+    "rho_f": 1000.0,
+    "c_f": 1500.0,
+    "P": 1.0e5,
+    "tp": 4.0e-4,
+    "t": 2.0e-3,
+}
+
+
+def p_wave_modulus(p: Params) -> float:
+    """Modulus of the laterally confined bar, E (1 - nu) / ((1 + nu)(1 - 2 nu))."""
+    E, nu = p["E_s"], p["nu_s"]
+    return E * (1 - nu) / ((1 + nu) * (1 - 2 * nu))
+
+
+def inlet_pressure(p: Params, t: float) -> float:
+    """The driving pulse: P sin^2(pi t / tp) for 0 < t < tp, zero otherwise."""
+    if t <= 0.0 or t >= p["tp"]:
+        return 0.0
+    return p["P"] * math.sin(math.pi * t / p["tp"]) ** 2
+
+
+def inlet_impulse(p: Params, t: float) -> float:
+    """The integral of the inlet pressure from 0 to t."""
+    tp = p["tp"]
+    tau = min(max(t, 0.0), tp)
+    return p["P"] * (tau / 2 - tp / (4 * math.pi) * math.sin(2 * math.pi * tau / tp))
+
+
+def acoustic_horizon(p: Params, modulus: float) -> float:
+    """Long enough for two passes through both media and back."""
+    return 2.0 * ((p["L"] - p["a"]) / p["c_f"] + p["a"] / math.sqrt(modulus / p["rho_s"])) + p["tp"]
+
+
+class AcousticElasticBar:
+    """Exact solution by tracing every wave and its reflections.
+
+    The bar 0 <= x <= a is elastic (density rho_s, laterally confined modulus
+    M = p_wave_modulus), free at x = 0; the fluid a <= x <= L is acoustic
+    (density rho_f, sound speed c_f), driven by the pressure pulse at x = L.
+    In both media rho v_t = s_x and s_t = M v_x with the normal stress
+    s = sigma in the bar and s = -p in the fluid, so a wave of stress s moves
+    with speed c and velocity v = -s / Z (rightward) or s / Z (leftward),
+    Z = rho c. At x = a the bar's stress equals ``kappa`` times the fluid's and
+    its velocity ``mu`` times the fluid's (both 1 for a perfect interface); the
+    reflection and transmission coefficients follow from those two conditions.
+    The bar's fields (u, v, sigma) and the fluid's (p) are each defined on
+    their own medium; outside it a model returns the value at the interface.
+    """
+
+    kappa = 1.0
+    mu = 1.0
+    one_way = False
+
+    def __init__(self) -> None:
+        self.cache: dict[tuple, tuple[float, list[list[tuple[float, float, float, float]]], list[tuple[float, float]]]] = {}
+
+    def solid_modulus(self, p: Params) -> float:
+        return p_wave_modulus(p)
+
+    def media(self, p: Params) -> list[tuple[float, float]]:
+        """(speed, impedance) of the bar and of the fluid."""
+        M = self.solid_modulus(p)
+        return [(math.sqrt(M / p["rho_s"]), math.sqrt(M * p["rho_s"])), (p["c_f"], p["rho_f"] * p["c_f"])]
+
+    def scatter(self, medium: int, direction: int, amplitude: float, Z1: float, Z2: float) -> list[tuple[int, int, float]]:
+        """The waves (medium, direction, amplitude) a wave starts when it reaches the end of its medium."""
+        if medium == 0 and direction < 0:  # free end: s = 0
+            return [(0, 1, -amplitude)]
+        if medium == 1 and direction > 0:  # prescribed pressure: the outgoing wave is inverted
+            return [(1, -1, -amplitude)]
+        k, m = self.kappa, self.mu
+        if medium == 1:  # a fluid wave reaches the bar
+            if self.one_way:
+                return [(1, 1, amplitude), (0, -1, 2.0 * amplitude)]
+            return [(1, 1, (m * Z1 - k * Z2) / (m * Z1 + k * Z2) * amplitude),
+                    (0, -1, 2.0 * k * m * Z1 / (m * Z1 + k * Z2) * amplitude)]
+        if self.one_way:  # a bar wave reaches the interface
+            return [(0, -1, -amplitude)]
+        return [(0, -1, (k * Z2 - m * Z1) / (k * Z2 + m * Z1) * amplitude),
+                (1, 1, 2.0 * Z2 / (k * Z2 + m * Z1) * amplitude)]
+
+    def waves(self, p: Params, until: float) -> tuple[list[list[tuple[float, float, float, float]]], list[tuple[float, float]]]:
+        """Per medium, the waves (direction, amplitude, origin, start) that start before ``until``."""
+        key = tuple(sorted((k, v) for k, v in p.items() if k != "t"))
+        if key in self.cache and self.cache[key][0] >= until:
+            return self.cache[key][1], self.cache[key][2]
+        media = self.media(p)
+        horizon = max(until, acoustic_horizon(p, self.solid_modulus(p)))
+        a, L = p["a"], p["L"]
+        (c1, Z1), (c2, Z2) = media
+        ends = {(0, -1): 0.0, (0, 1): a, (1, -1): a, (1, 1): L}
+        found: list[list[tuple[float, float, float, float]]] = [[], []]
+        pending = [(1, -1, 1.0, L, 0.0)]  # the source: s = -p_in(t - (L - x) / c_f)
+        while pending:
+            medium, direction, amplitude, origin, start = pending.pop()
+            found[medium].append((float(direction), amplitude, origin, start))
+            end = ends[(medium, direction)]
+            hit = start + abs(end - origin) / (c1 if medium == 0 else c2)
+            if hit > horizon:
+                continue
+            for child, sense, size in self.scatter(medium, direction, amplitude, Z1, Z2):
+                if abs(size) > 1e-12:
+                    pending.append((child, sense, size, end, hit))
+        self.cache[key] = (horizon, found, media)
+        return found, media
+
+    def medium_state(self, p: Params, medium: int, x: float, t: float) -> tuple[float, float, float]:
+        """Stress s, velocity v and displacement u in one medium at (x, t)."""
+        found, media = self.waves(p, t)
+        c, Z = media[medium]
+        tp = p["tp"]
+        s = v = u = 0.0
+        for direction, amplitude, origin, start in found[medium]:
+            tau = t - start - abs(x - origin) / c
+            if tau <= 0.0:
+                continue
+            if tau < tp:
+                stress = -amplitude * inlet_pressure(p, tau)
+                s += stress
+                v -= direction * stress / Z
+            u += direction * amplitude * inlet_impulse(p, tau) / Z
+        return s, v, u
+
+    def snapshot(self, p: Params, xs: list[float]) -> dict[str, list[float]]:
+        a, L, t = p["a"], p["L"], p["t"]
+        out: dict[str, list[float]] = {"p": [], "u": [], "v": [], "sigma": []}
+        for x in xs:
+            s_fluid, _, _ = self.medium_state(p, 1, min(max(x, a), L), t)
+            s, v, u = self.medium_state(p, 0, min(max(x, 0.0), a), t)
+            out["p"].append(-s_fluid)
+            out["sigma"].append(s)
+            out["v"].append(v)
+            out["u"].append(u)
+        return out
+
+    def history(self, p: Params, xs: list[float], times: list[float], loads: dict[str, list[float]]) -> dict[str, list[Any]]:
+        if loads:
+            raise ValueError("the acoustic-elastic bar is driven by its pulse only; load histories are not supported")
+        rows: dict[str, list[Any]] = {"p": [], "u": [], "v": [], "sigma": []}
+        for t in times:
+            values = self.snapshot({**p, "t": t}, xs)
+            for name in rows:
+                rows[name].append(values[name])
+        return rows
+
+    def predict(self, case: dict[str, Any]) -> dict[str, list[Any]]:
+        return transient_predict(self, case)
+
+
+class AcousticElasticFE(AcousticElasticBar):
+    """Linear finite elements, monolithic: displacement in the bar, pressure in the fluid.
+
+    Bar: int rho_s u_tt w + int M u_x w_x + p(a) w(a) = 0. Fluid:
+    int p_tt q / c_f^2 + int p_x q_x - rho_f u_tt(a) q(a) = 0 with p = p_in at
+    x = L. Consistent mass, Newmark's average acceleration (beta 1/4, gamma 1/2),
+    time step ``courant`` times the smaller element transit time. Each medium
+    gets ``per_pulse`` elements over the length its wave covers during the
+    pulse, c tp, unless a case sets that number as its ``resolution``.
+    """
+
+    def __init__(self, per_pulse: int = 40, courant: float = 0.5) -> None:
+        super().__init__()
+        self.per_pulse, self.courant = per_pulse, courant
+        self.runs: dict[tuple, dict[str, Any]] = {}
+
+    def coefficients(self, dt: float) -> tuple[float, float, float]:
+        """Newmark with beta = 1/4: X_new solves (c0 M + K) X_new = F + M (c0 X + c1 V + c2 A)."""
+        beta = 0.25
+        return 1.0 / (beta * dt * dt), 1.0 / (beta * dt), 1.0 / (2 * beta) - 1.0
+
+    def velocity(self, v: float, acc: float, acc_new: float, dt: float) -> float:
+        return v + dt * 0.5 * (acc + acc_new)
+
+    def run(self, p: Params, per_pulse: int, until: float) -> dict[str, Any]:
+        key = (per_pulse, *sorted((k, v) for k, v in p.items() if k != "t"))
+        if key in self.runs and self.runs[key]["times"][-1] >= until:
+            return self.runs[key]
+        a, L, rho_f, c_f = p["a"], p["L"], p["rho_f"], p["c_f"]
+        M, rho_s = self.solid_modulus(p), p["rho_s"]
+        c_s = math.sqrt(M / rho_s)
+        ns = max(2, math.ceil(a * per_pulse / (c_s * p["tp"])))
+        nf = max(2, math.ceil((L - a) * per_pulse / (c_f * p["tp"])))
+        hs, hf = a / ns, (L - a) / nf
+        dt = self.courant * min(hs / c_s, hf / c_f)
+        horizon = max(until, acoustic_horizon(p, M))
+        steps = int(math.ceil(horizon / dt))
+        n = ns + nf + 2
+        m_lo, m_di, m_up = [0.0] * n, [0.0] * n, [0.0] * n
+        k_lo, k_di, k_up = [0.0] * n, [0.0] * n, [0.0] * n
+        for e in range(ns + nf):
+            solid = e < ns
+            i = e if solid else e + 1  # the fluid's first node is node ns + 1
+            mass = rho_s * hs / 6 if solid else hf / (6 * c_f * c_f)
+            stiff = M / hs if solid else 1.0 / hf
+            m_di[i] += 2 * mass
+            m_di[i + 1] += 2 * mass
+            m_up[i] += mass
+            m_lo[i + 1] += mass
+            k_di[i] += stiff
+            k_di[i + 1] += stiff
+            k_up[i] -= stiff
+            k_lo[i + 1] -= stiff
+        k_up[ns] += 1.0  # the fluid pressure loads the bar's end
+        m_lo[ns + 1] -= rho_f  # the bar's acceleration drives the fluid's pressure gradient
+        c0, c1, c2 = self.coefficients(dt)
+        lo = [c0 * x + y for x, y in zip(m_lo, k_lo)]
+        di = [c0 * x + y for x, y in zip(m_di, k_di)]
+        up = [c0 * x + y for x, y in zip(m_up, k_up)]
+        last = n - 1
+        coupling = up[last - 1]
+        up[last - 1], lo[last], di[last] = 0.0, 0.0, 1.0
+        X, V, A = [0.0] * n, [0.0] * n, [0.0] * n
+        times, states, rates = [0.0], [list(X)], [list(V)]
+        for step in range(1, steps + 1):
+            t = step * dt
+            Y = [c0 * x + c1 * v + c2 * acc for x, v, acc in zip(X, V, A)]
+            rhs = [m_di[i] * Y[i] + (m_lo[i] * Y[i - 1] if i > 0 else 0.0) + (m_up[i] * Y[i + 1] if i < last else 0.0)
+                   for i in range(n)]
+            pin = inlet_pressure(p, t)
+            rhs[last] = pin
+            rhs[last - 1] -= coupling * pin
+            X_new = thomas(lo, di, up, rhs)
+            A_new = [c0 * (xn - x) - c1 * v - c2 * acc for xn, x, v, acc in zip(X_new, X, V, A)]
+            V = [self.velocity(v, acc, an, dt) for v, acc, an in zip(V, A, A_new)]
+            X, A = X_new, A_new
+            times.append(t)
+            states.append(list(X))
+            rates.append(list(V))
+        result = {"times": times, "states": states, "rates": rates, "ns": ns, "nf": nf, "hs": hs, "hf": hf, "M": M}
+        self.runs[key] = result
+        return result
+
+    def snapshot(self, p: Params, xs: list[float], per_pulse: int | None = None) -> dict[str, list[float]]:
+        a, L, t = p["a"], p["L"], p["t"]
+        run = self.run(p, per_pulse or self.per_pulse, t)
+        times, ns, nf, hs, hf, M = run["times"], run["ns"], run["nf"], run["hs"], run["hf"], run["M"]
+        k = min(max(int(t / times[1]), 0), len(times) - 2) if t > 0 else 0
+        w = 0.0 if t <= 0 else (t - times[k]) / (times[k + 1] - times[k])
+        X = [(1 - w) * x0 + w * x1 for x0, x1 in zip(run["states"][k], run["states"][k + 1])]
+        V = [(1 - w) * x0 + w * x1 for x0, x1 in zip(run["rates"][k], run["rates"][k + 1])]
+        solid_nodes = [i * hs for i in range(ns + 1)]
+        fluid_nodes = [a + j * hf for j in range(nf + 1)]
+        u, v, pressure = X[: ns + 1], V[: ns + 1], X[ns + 1 :]
+        element = [M * (u[i + 1] - u[i]) / hs for i in range(ns)]
+        sigma = [element[0]] + [0.5 * (element[i - 1] + element[i]) for i in range(1, ns)] + [element[-1]]
+        out: dict[str, list[float]] = {"p": [], "u": [], "v": [], "sigma": []}
+        for x in xs:
+            xs_ = min(max(x, 0.0), a)
+            out["p"].append(interpolate(fluid_nodes, pressure, min(max(x, a), L)))
+            out["u"].append(interpolate(solid_nodes, u, xs_))
+            out["v"].append(interpolate(solid_nodes, v, xs_))
+            out["sigma"].append(interpolate(solid_nodes, sigma, xs_))
+        return out
+
+    def predict(self, case: dict[str, Any]) -> dict[str, list[Any]]:
+        if "times" in case:
+            return transient_predict(self, case)
+        xs = [point[0] for point in case["points"]]
+        return self.snapshot(case["parameters"], xs, int(case["resolution"]) if "resolution" in case else None)
+
+
+class RigidWallFluid(AcousticElasticBar):
+    """One-way coupling: the fluid reflects off the bar as off a rigid wall, and the
+    bar is loaded by that wall pressure but never pushes back."""
+
+    one_way = True
+
+
+class TractionSignError(AcousticElasticBar):
+    """The fluid pressure pulls the bar instead of pushing it: sigma = +p at the interface."""
+
+    kappa = -1.0
+
+
+class DensityInKinematics(AcousticElasticBar):
+    """The kinematic condition p_x = -rho u_tt uses the bar's density instead of the fluid's."""
+
+    def media(self, p: Params) -> list[tuple[float, float]]:
+        self.mu = p["rho_f"] / p["rho_s"]
+        return super().media(p)
+
+
+class YoungModulusWaves(AcousticElasticBar):
+    """Uses Young's modulus where the laterally confined bar needs E (1 - nu) / ((1 + nu)(1 - 2 nu))."""
+
+    def solid_modulus(self, p: Params) -> float:
+        return p["E_s"]
+
+
+class BackwardEulerFE(AcousticElasticFE):
+    """First-order implicit Euler in time instead of Newmark: numerical damping."""
+
+    def coefficients(self, dt: float) -> tuple[float, float, float]:
+        return 1.0 / (dt * dt), 1.0 / dt, 0.0
+
+    def velocity(self, v: float, acc: float, acc_new: float, dt: float) -> float:
+        return v + dt * acc_new
+
+
+# --------------------------------------------------------------------------
 # Registry
 # --------------------------------------------------------------------------
 
@@ -617,4 +935,5 @@ PROBLEMS = {
     "thermoelastic-bilayer": {"nominal": BILAYER, "reference": ThermoelasticBilayer},
     "terzaghi-consolidation": {"nominal": CONSOLIDATION, "reference": Consolidation},
     "phase-field-bar": {"nominal": PHASE_FIELD, "reference": PhaseFieldBar},
+    "acoustic-elastic-bar": {"nominal": ACOUSTIC_ELASTIC, "reference": AcousticElasticBar},
 }

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "rigid-wall-fluid",
+  "profile": "fluid-structure",
+  "category": "coupling",
+  "description": "Detect a one-way fluid-structure model in which the fluid sees the structure as a rigid wall.",
+  "mutation": "Reflect the fluid's pressure wave off the interface as off a rigid wall and load the bar with that wall pressure, without letting the bar's motion act back on the fluid.",
+  "expectedFindings": [
+    "The fluid's pressure gradient at the interface ignores the bar's acceleration.",
+    "The transmitted stress and the reflected pressure miss the impedance coefficients."
+  ],
+  "verificationSignals": [
+    "Interface contract p_x = -rho_f u_tt at x = a",
+    "Transmitted-stress and reflected-pressure contracts from the impedance ratio"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "rigid-wall-fluid"
+  }
+}

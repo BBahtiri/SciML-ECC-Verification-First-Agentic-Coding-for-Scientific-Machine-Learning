@@ -1,4 +1,4 @@
-"""Run the scripts shipped with the Phase 3 multiphysics skills and check their reports."""
+"""Run the scripts shipped with the multiphysics skills (Phases 3 and 4) and check their reports."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ COUPLING = SKILLS / "audit-multiphysics-coupling"
 AUDIT = SKILLS / "run-physics-audit" / "scripts"
 MOOSE = SKILLS / "run-moose-solver" / "scripts"
 VALIDATOR = SKILLS / "formulate-physics-problem" / "scripts" / "validate_spec.py"
-SPECS = ("thermoelastic-bilayer", "terzaghi-consolidation", "phase-field-bar")
+SPECS = ("thermoelastic-bilayer", "terzaghi-consolidation", "phase-field-bar", "acoustic-elastic-bar")
 
 
 def run(script: Path, *args: str, env: dict[str, str] | None = None, timeout: float = 600) -> tuple[int, dict]:
@@ -49,13 +49,27 @@ def load_module(path: Path, name: str) -> ModuleType:
 # Coupling audit
 
 
-def test_three_coupled_problems_pass_and_every_coupling_defect_is_caught() -> None:
+def test_four_coupled_problems_pass_and_every_coupling_defect_is_caught() -> None:
     code, report = run(COUPLING / "scripts" / "selftest.py")
     summary = report["summary"]
     assert code == 0 and report["passed"]
-    assert summary["reference_contracts"] == summary["reference_contracts_passed"] == 40
-    assert summary["defects"] == summary["defects_caught"] == 10
-    assert summary["solver_checks"] == summary["solver_checks_ok"] == 6
+    assert summary["reference_contracts"] == summary["reference_contracts_passed"] == 52
+    assert summary["defects"] == summary["defects_caught"] == 15
+    assert summary["solver_checks"] == summary["solver_checks_ok"] == 8
+
+
+def test_waves_cross_the_fluid_structure_interface_with_the_textbook_coefficients(problems: ModuleType) -> None:
+    p = dict(problems.ACOUSTIC_ELASTIC)
+    exact = problems.AcousticElasticBar()
+    (c_s, z_s), (c_f, z_f) = exact.media(p)
+    a, L, P, tp = p["a"], p["L"], p["P"], p["tp"]
+    arrival = (L - a) / c_f
+    transmitted = exact.snapshot({**p, "t": arrival + 0.5 * tp + 0.5 * a / c_s}, [a / 2])["sigma"][0]
+    reflected = exact.snapshot({**p, "t": 1.5 * arrival + 0.5 * tp}, [(a + L) / 2])["p"][0]
+    assert transmitted == pytest.approx(-2 * z_s / (z_s + z_f) * P, rel=1e-9)  # -4/3 P
+    assert reflected == pytest.approx((z_s - z_f) / (z_s + z_f) * P, rel=1e-9)  # P / 3
+    with pytest.raises(ValueError):
+        exact.predict({"parameters": p, "points": [[0.5]], "times": [1e-3], "loads": {"P": [1.0]}})
 
 
 @pytest.mark.parametrize("name", SPECS)
@@ -99,7 +113,20 @@ def test_non_finite_outputs_fail_instead_of_passing() -> None:
 def test_coupling_derivation_checks_and_mutations() -> None:
     code, report = run(SKILLS / "explain-multiphysics-coupling" / "scripts" / "check_derivation.py")
     assert code == 0 and report["passed"]
-    assert len(report["checks"]) >= 9 and all(m["detected"] for m in report["mutations"])
+    assert len(report["checks"]) == 16 and all(m["detected"] for m in report["mutations"])
+    assert {"small-step-claimed-to-cure-added-mass", "added-mass-dropped"} <= {m["name"] for m in report["mutations"]}
+
+
+def test_added_mass_case_shows_why_partitioned_fsi_diverges() -> None:
+    code, report = run(SKILLS / "explain-multiphysics-coupling" / "scripts" / "added_mass_case.py")
+    checks = {c["name"]: c for c in report["checks"]}
+    assert code == 0 and report["passed"] and report["problem"]["added_mass_ratio"] == 2.0
+    for factor in checks["sweep-factor-matches-theory"]["factors"].values():
+        assert factor["measured"] == pytest.approx(factor["predicted"], rel=1e-12)
+    small = checks["smaller-step-makes-it-worse"]
+    assert abs(small["factor_dt_over_10"]) > abs(small["factor_dt"]) > 1
+    assert checks["aitken-converges-for-heavy-fluid"]["sweeps"] <= 5
+    assert all(m["detected"] for m in report["mutations"])
 
 
 def test_coupling_reference_case_shows_split_stability() -> None:
@@ -209,9 +236,75 @@ def test_moose_csv_is_parsed_into_depth_and_downward_displacement(moose: ModuleT
     assert fields["u"][0] == [3.0, 1.0, 0.0]  # settlement at the top, positive downward
 
 
+def test_moose_acoustic_input_matches_the_python_solver_grid(moose: ModuleType, problems: ModuleType) -> None:
+    p = {k: v for k, v in problems.ACOUSTIC_ELASTIC.items() if k != "t"}
+    text = moose.write_input("acoustic-elastic-bar", p, 40)
+    assert blocks_balance(text)
+    for needed in ("AcousticInertia", "StructureAcousticInterface", "InertialForce", "NewmarkBeta", "CartesianMeshGenerator",
+                   "SideSetsBetweenSubdomainsGenerator", "NodalValueSampler", "ElementValueSampler", "time_data = true"):
+        assert needed in text, needed
+    assert f"D = {p['rho_f']!r}" in text and f"prop_values = {1 / p['c_f'] ** 2!r}" in text
+    assert f"youngs_modulus = {p['E_s']!r}" in text and f"poissons_ratio = {p['nu_s']!r}" in text
+    assert "type = PointValue" not in text  # one PointValue per node made a run take minutes
+    run = problems.AcousticElasticFE(per_pulse=40).run(dict(problems.ACOUSTIC_ELASTIC), 40, 0.0)
+    grid = moose.acoustic_grid(p, 40)
+    assert (grid["ns"], grid["nf"]) == (run["ns"], run["nf"])
+    assert grid["dt"] == pytest.approx(run["times"][1], rel=1e-14) and grid["steps"] == len(run["times"]) - 1
+    assert f"ix = '{run['ns']} {run['nf']}'" in text
+    # The laterally confined modulus that a one-dimensional MOOSE mesh gives.
+    assert moose.p_wave_modulus(p) == pytest.approx(problems.p_wave_modulus(p), rel=1e-15) == 2.25e9
+
+
+def test_moose_phase_field_input_and_sub_stepped_histories(moose: ModuleType, problems: ModuleType) -> None:
+    p = {k: v for k, v in problems.PHASE_FIELD.items() if k != "t"}
+    text = moose.write_input("phase-field-bar", p, 20)
+    assert blocks_balance(text)
+    for needed in ("ComputeLinearElasticPFFractureStress", "strain_spectral", "use_current_history_variable = true",
+                   "AllenCahn", "ACInterface", "PhaseFieldFractureMechanicsOffDiag", "solve_type = PJFNK",
+                   "num_steps = 800", f"C_ijkl = '0 {p['E'] / 2!r}'"):
+        assert needed in text, needed
+    peak = problems.peak_displacement(p)
+    assert f"symbol_values = '{peak!r}'" in text
+    # One history entry per 0.025 of the load path: each is cut into steps of at most 0.005 peak.
+    history = [(0.025 * k, peak * problems.load_path(0.025 * k)) for k in range(81)]
+    markers, ubars = moose.load_steps(peak, history)
+    assert markers[0] == 1 and all(b > a for a, b in zip(markers, markers[1:]))
+    steps = [0] + markers
+    changes = [abs(b - a) / (b_step - a_step) for (a, b), (a_step, b_step)
+               in zip(zip([0.0] + ubars, ubars), zip(steps, steps[1:]))]
+    assert max(changes) <= 2 * moose.PF_STEP * peak * (1 + 1e-9)
+    text = moose.write_input("phase-field-bar", p, 20, load_history=history)
+    assert "PiecewiseLinear" in text and f"num_steps = {markers[-1]}" in text
+    assert moose.load_steps(0.0, [(0.0, 0.0), (1.0, 0.0)])[0] == [1, 2]  # no load, one step each
+
+
+def test_moose_samplers_are_parsed_per_time(moose: ModuleType, tmp_path: Path) -> None:
+    def write(name: str, header: list[str], rows: list[list[float]]) -> None:
+        with open(tmp_path / name, "w", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(header)
+            writer.writerows(rows)
+
+    for name in ("bar", "bar_stress"):
+        write(f"phase_field_{name}_time.csv", ["time", "timestep"], [[0, 0], [1, 1], [2, 2], [3, 3]])
+    for k in range(4):
+        write(f"phase_field_bar_{k:04d}.csv", ["c", "disp_x", "id", "x", "y", "z"],
+              [[0.1 * k, 0.0, 0, 0.0, 0, 0], [0.1 * k, 0.5 * k, 1, 1.0, 0, 0]])
+        write(f"phase_field_bar_stress_{k:04d}.csv", ["id", "stress_xx", "x", "y", "z"], [[0, 10.0 * k, 0.5, 0, 0]])
+    # Two history entries reached at MOOSE steps 1 and 3 (the second cut into two sub-steps).
+    peak = 0.5 / (2 * moose.PF_STEP)
+    fields = moose.parse_phase_field(tmp_path, "phase_field", peak, [(0.4, 0.5), (0.8, 1.5)])
+    assert fields["times"] == [0.4, 0.8] and fields["x"] == [0.0, 1.0]
+    assert fields["d"] == [[0.1, 0.1], [0.30000000000000004, 0.30000000000000004]]
+    assert fields["sigma"] == [[10.0], [30.0]]
+    (tmp_path / "phase_field_bar_0003.csv").unlink()
+    with pytest.raises(RuntimeError):
+        moose.read_samples(tmp_path, "phase_field", "bar")
+
+
 def test_moose_backends_are_registered_for_data_generation() -> None:
     sweep = load_module(SKILLS / "generate-solver-data" / "scripts" / "run_sweep.py", "run_sweep_for_moose")
-    for name in ("moose-bilayer", "moose-consolidation"):
+    for name in ("moose-bilayer", "moose-consolidation", "moose-acoustic", "moose-phase-field"):
         backend = sweep.load_backend(name)
         assert backend.NAME == name and backend.REQUIRED
 
@@ -229,5 +322,5 @@ def test_moose_check_skips_cleanly_without_moose(moose: ModuleType) -> None:
 def test_moose_matches_exact_solutions_and_passes_the_contracts(moose: ModuleType) -> None:
     if not moose.available():
         pytest.skip("MOOSE not installed: set MOOSE_EXECUTABLE or put moose-opt on the PATH")
-    code, report = run(MOOSE / "check_moose.py", "--require", timeout=1800)  # about six minutes
+    code, report = run(MOOSE / "check_moose.py", "--require", timeout=3600)  # about twelve minutes
     assert code == 0 and report["status"] == "passed", json.dumps(report, indent=2)

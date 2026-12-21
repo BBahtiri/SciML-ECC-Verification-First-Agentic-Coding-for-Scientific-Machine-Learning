@@ -3,24 +3,27 @@
 The self-test checks four things, with the physics_contracts library of the
 sibling run-physics-audit skill:
 
-1. Gate: each of the three coupled reference problems (thermo-elastic
-   bilayer, Terzaghi consolidation, phase-field bar) passes every contract
-   of its spec, with the search for violating inputs.
+1. Gate: each of the four coupled reference problems (thermo-elastic
+   bilayer, Terzaghi consolidation, phase-field bar, acoustic-elastic bar)
+   passes every contract of its spec, with the search for violating inputs.
 2. Defects: each broken model in ``BROKEN`` fails the contracts listed for
    it. Every defect is a coupling defect (a smeared interface, a sign error
    in the coupling term, a leak from one field into another, the wrong
-   storage law, damage that heals).
+   storage law, damage that heals, a fluid that sees a rigid wall, the
+   wrong wave speed, a dissipative time step).
 3. Solvers: the finite difference consolidation solver and the finite
-   element phase-field solver match the exact solutions, and a drained split
-   converges for a coupling strength below one and diverges above it.
-4. Solver audit: the monolithic solver passes the contracts a discrete
+   element phase-field and fluid-structure solvers match the exact
+   solutions, and a drained split converges for a coupling strength below
+   one and diverges above it.
+4. Solver audit: the monolithic solvers pass the contracts a discrete
    solver can be audited on, and the unstable drained split fails them.
 
 Usage:
     python selftest.py [--budget N]
 
 Prints a JSON report and exits 0 only when every expectation holds. Runs in
-well under a minute on one CPU core.
+about a minute on one CPU core; the finite element fluid-structure solver is
+searched with SOLVER_BUDGET samples per contract, since each sample is a run.
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ from physics_contracts import Model, audit_contract, nominal_and_ranges  # noqa:
 
 REFERENCES = HERE.parent / "references"
 BUDGET = 32
+SOLVER_BUDGET = 4
 
 # (defect id, problem, broken model, contracts it must fail)
 BROKEN: list[tuple[str, str, str, tuple[str, ...]]] = [
@@ -54,6 +58,11 @@ BROKEN: list[tuple[str, str, str, tuple[str, ...]]] = [
     ("damage-heals", "phase-field-bar", "DamageHealing", ("damage-bounded-and-irreversible",)),
     ("damage-in-compression", "phase-field-bar", "DamageInCompression", ("no-damage-in-compression",)),
     ("undegraded-stress", "phase-field-bar", "UndegradedStress", ("strength-bound",)),
+    ("rigid-wall-fluid", "acoustic-elastic-bar", "RigidWallFluid", ("interface-kinematics", "transmitted-stress", "reflected-pressure")),
+    ("traction-sign-error", "acoustic-elastic-bar", "TractionSignError", ("interface-traction", "energy-balance")),
+    ("density-in-kinematics", "acoustic-elastic-bar", "DensityInKinematics", ("interface-kinematics", "transmitted-stress")),
+    ("young-modulus-waves", "acoustic-elastic-bar", "YoungModulusWaves", ("transmitted-stress", "energy-balance")),
+    ("backward-euler-damping", "acoustic-elastic-bar", "BackwardEulerFE", ("transmitted-stress", "energy-balance")),
 ]
 
 # Pointwise derivative contracts differentiate the solver's piecewise-linear
@@ -64,6 +73,9 @@ INTERPOLANT_LIMITED = {
     "base-is-sealed": "one-sided p_x over the last cell of a linear interpolant is first order",
     "total-stress-equilibrium": "the probe points sit on cell nodes, where p_x of the interpolant jumps",
     "fluid-mass-balance": "p_xx of a piecewise-linear interpolant is zero inside every cell",
+}
+FSI_INTERPOLANT_LIMITED = {
+    "free-end": "linear elements give one stress per element; at x = 0 the solver returns the first element's, not the traction-free end",
 }
 
 
@@ -121,6 +133,31 @@ def phase_field_error() -> float:
     return max(abs(d_exact - value) for d_exact, d in zip(exact, ds) for value in d)
 
 
+def fsi_errors(per_pulse: int = 40) -> dict[str, float]:
+    """Largest stress and pressure errors of the FE solver, relative to the transmitted peak, at five times.
+
+    Stress inside the bar only: at its ends the solver returns one element's
+    stress, half an element away, which is first order in the element size.
+    """
+    params = dict(cp.ACOUSTIC_ELASTIC)
+    a, L = params["a"], params["L"]
+    inside = [a * i / 10 for i in range(1, 10)]
+    fluid = [a + (L - a) * i / 10 for i in range(11)]
+    scale = 4.0 / 3.0 * params["P"]
+    solver, exact = cp.AcousticElasticFE(per_pulse=per_pulse), cp.AcousticElasticBar()
+    errors = {}
+    for t in (1.5e-3, 2.0e-3, 2.5e-3, 3.5e-3, 5.0e-3):
+        at = {**params, "t": t}
+        stress = relative_error(solver.snapshot(at, inside)["sigma"], exact.snapshot(at, inside)["sigma"], scale)
+        pressure = relative_error(solver.snapshot(at, fluid)["p"], exact.snapshot(at, fluid)["p"], scale)
+        errors[f"t={t}"] = max(stress, pressure)
+    return errors
+
+
+def solver_budget(model_object: Any, budget: int) -> int:
+    return min(budget, SOLVER_BUDGET) if isinstance(model_object, cp.AcousticElasticFE) else budget
+
+
 def expect(report: list[dict[str, Any]], name: str, ok: bool, detail: Any) -> None:
     report.append({"check": name, "ok": bool(ok), "detail": detail})
 
@@ -137,7 +174,8 @@ def run(budget: int = BUDGET) -> dict[str, Any]:
 
     defects = []
     for defect, problem, model_name, targets in BROKEN:
-        results = audit(getattr(cp, model_name)(), load_spec(problem), budget, targets)
+        broken = getattr(cp, model_name)()
+        results = audit(broken, load_spec(problem), solver_budget(broken, budget), targets)
         missed = [r["id"] for r in results if r["status"] != "failed"]
         defects.append({"defect": defect, "problem": problem, "targets": list(targets),
                         "caught": not missed and len(results) == len(targets),
@@ -152,6 +190,8 @@ def run(budget: int = BUDGET) -> dict[str, Any]:
     expect(checks, "drained-split-diverges-above-one", min(strong.values()) > 1.0, strong)
     damage = phase_field_error()
     expect(checks, "phase-field-matches-homogeneous", damage < 1e-6, damage)
+    waves = fsi_errors(80)
+    expect(checks, "fe-fluid-structure-matches-waves", max(waves.values()) < 1e-2, waves)
 
     spec = load_spec("terzaghi-consolidation")
     auditable = tuple(c["id"] for c in spec["contracts"] if c["id"] not in INTERPOLANT_LIMITED)
@@ -161,6 +201,11 @@ def run(budget: int = BUDGET) -> dict[str, Any]:
     split = audit(cp.ConsolidationFD(scheme="drained-split"), spec, budget, ("energy-balance", "grid-convergence"))
     expect(checks, "drained-split-fails-energy-and-convergence", all(r["status"] == "failed" for r in split),
            [brief(r) for r in split])
+    spec = load_spec("acoustic-elastic-bar")
+    auditable = tuple(c["id"] for c in spec["contracts"] if c["id"] not in FSI_INTERPOLANT_LIMITED)
+    fe = audit(cp.AcousticElasticFE(), spec, solver_budget(cp.AcousticElasticFE(), budget), auditable)
+    expect(checks, "fe-fluid-structure-passes-solver-contracts", all(r["status"] == "passed" for r in fe),
+           [brief(r) for r in fe if r["status"] != "passed"])
 
     passed = (all(not g["not_passed"] for g in gate.values())
               and all(d["caught"] for d in defects) and all(c["ok"] for c in checks))
@@ -169,7 +214,7 @@ def run(budget: int = BUDGET) -> dict[str, Any]:
         "gate": gate,
         "defects": defects,
         "solver_checks": checks,
-        "interpolant_limited": INTERPOLANT_LIMITED,
+        "interpolant_limited": {"terzaghi-consolidation": INTERPOLANT_LIMITED, "acoustic-elastic-bar": FSI_INTERPOLANT_LIMITED},
         "summary": {
             "reference_contracts": sum(g["contracts"] for g in gate.values()),
             "reference_contracts_passed": sum(g["passed"] for g in gate.values()),

@@ -1,6 +1,6 @@
 # Multiphysics Coupling, Derived
 
-This explainer follows the eight-part structure used by every SciML-ECC explainer. The running example is one-dimensional Biot consolidation: a saturated layer that carries a load partly with its skeleton and partly with its pore fluid. It is the smallest problem where the two fields push on each other both ways, and the classic test for coupling schemes. The same questions apply to thermo-mechanics (temperature and displacement) and phase-field fracture (damage and displacement).
+This explainer follows the eight-part structure used by every SciML-ECC explainer. The running example is one-dimensional Biot consolidation: a saturated layer that carries a load partly with its skeleton and partly with its pore fluid. It is the smallest problem where the two fields push on each other both ways, and the classic test for coupling schemes. The same questions apply to thermo-mechanics (temperature and displacement) and phase-field fracture (damage and displacement). A second model problem, after the eight parts, covers fluid-structure coupling, where split solvers fail for a different reason: the added mass of the fluid.
 
 ## 1. Strong Form
 
@@ -133,9 +133,39 @@ Search the person's repository and cite file and line for each:
 | Incompressible formulas with a finite `M`         | Initial pressure too high                           | `incompressible-undrained-pressure` mutation                |
 | One sweep per step reported as converged          | Results depend on the time step and the sweep order | sweep count in the reference case, energy balance           |
 | Energy balance not checked                        | Splits that create energy go unnoticed              | `energy-balance` contract in `audit-multiphysics-coupling`  |
+| Partitioned FSI with a heavy fluid                | Sweeps diverge, and worse with smaller steps        | `small-step-claimed-to-cure-added-mass` mutation            |
+| Fluid load ignored in the structure solve         | Period too short, wrong response amplitude          | `added-mass-dropped` mutation                               |
+
+## Second Model Problem: the Added-Mass Effect
+
+**Strong form.** A piston of mass `m_s` on a spring `k` closes a rigid tube of area `A`. The tube holds an incompressible, inviscid fluid of density `rho_f` over a length `L_f`, and a pressure step `P0` acts at the far end. The fluid moves as one slug with the piston, so the pressure on the piston is `P0 - rho_f L_f x_tt`:
+
+$$
+m_s\, \ddot x + k x = A \big(P_0 - \rho_f L_f\, \ddot x\big) \quad\Longrightarrow\quad (m_s + m_a)\, \ddot x + k x = A P_0, \qquad m_a = \rho_f A L_f
+$$
+
+The fluid adds the mass `m_a` of the column to the structure. The exact response is `x = (A P0 / k)(1 - cos(w t))` with `w = sqrt(k / (m_s + m_a))`.
+
+**Sweep factor.** A Dirichlet-Neumann split gives the fluid the piston's acceleration and gives the piston the fluid's load, and sweeps. With Newmark's average acceleration (`beta = 1/4`) the piston's acceleration is `(A p - k x_pred) / (m_s + beta dt^2 k)`. An error `e` in the acceleration sent to the fluid comes back as
+
+$$
+e^{(k+1)} = -\frac{m_a}{m_s + \beta\, \Delta t^2 k}\; e^{(k)}
+$$
+
+As `dt -> 0` the factor tends to `-m_a / m_s`. So the sweeps diverge when the fluid column is heavier than the structure, and a smaller time step makes them diverge faster, the opposite of what most people expect (Causin, Gerbeau and Nobile 2005). A light structure in a dense fluid, such as a blood vessel wall in blood or a thin panel in water, is the hard case.
+
+**Relaxation.** Relaxing the update, `a^(k+1) = a^k + omega (a~ - a^k)`, gives the factor `1 - omega (m_eff + m_a) / m_eff` with `m_eff = m_s + beta dt^2 k`. It converges for `0 < omega < 2 m_eff / (m_eff + m_a)`, and `omega = m_eff / (m_eff + m_a)` converges in one sweep. Aitken's dynamic factor estimates that optimum from the last two residuals, and for a linear sweep it is exact after one estimate (Küttler and Wall 2008). An explicitly staggered scheme, one sweep per step with the last acceleration, has no such cure: it is unstable whenever `m_a > m_s + beta dt^2 k`, so refining the step cannot save it.
+
+**Symbolic check.** `scripts/check_derivation.py` also derives the added mass of the column, the sweep factor, that the sweeps' fixed point is the monolithic step, the convergence condition `m_a < m_s + beta dt^2 k`, the relaxation bound and optimum, that Aitken's factor is exact for a linear sweep, and the coupled frequency. Two more mutations must be detected: a smaller step claimed to cure the added mass, and the fluid load dropped from the structure.
+
+**Reference case.** `scripts/added_mass_case.py` takes `m_s = 10 kg`, `k = 1e5 N/m`, `A = 0.01 m^2`, `rho_f = 1000 kg/m^3` and `L_f = 2 m`, so `m_a / m_s = 2`. The monolithic step converges at order 2.0 and conserves energy to `3e-15`. The measured sweep factors match the formula to 15 digits: `-1.9985` at the case's step and `-1.99999` at a tenth of it. With `L_f = 0.5 m` (`m_a / m_s = 1/2`) the sweeps reach the monolithic answer in 45 sweeps; at `m_a / m_s = 2` they diverge. Aitken's relaxation converges in 3 sweeps, and the optimal fixed factor `0.3335` in one. The explicitly staggered scheme grows to `1.7e6` times the static displacement at `m_a / m_s = 2` and stays bounded at `1/2`. A relaxation of `0.80`, above the bound `0.667`, is caught.
+
+**Map to code.** In a partitioned FSI code, find which side takes the Dirichlet data and which the Neumann data, whether the fluid load is evaluated at the new or the old structure state, the relaxation (fixed or Aitken, its first value and its bounds), the sweep tolerance, and the added-mass ratio of the person's problem. A monolithic or a Robin-Robin coupling avoids the problem altogether.
+
+`audit-multiphysics-coupling` audits a wave version of the same interface as a model: a pressure pulse in a fluid column that crosses into an elastic bar, with exact transmitted and reflected amplitudes, an interface-traction and an interface-kinematics contract, and an energy balance.
 
 ## Three Depths
 
 - **Intuition:** the load first squeezes the water, then the water leaks out and the skeleton takes over. A split solver passes the load back and forth between the two; if the water's answer is more than the skeleton's question, every pass grows.
 - **Engineer:** sections 1 to 6 as written, with the reference case run and its numbers quoted.
-- **Researcher:** contraction of the fixed-stress iteration in energy norms and optimal stabilisation, undrained and fixed-strain splits, Biot systems as saddle-point problems and inf-sup stable pressure-displacement pairs, splits for thermo-poro-mechanics and for alternate minimisation in phase-field fracture.
+- **Researcher:** contraction of the fixed-stress iteration in energy norms and optimal stabilisation, undrained and fixed-strain splits, Biot systems as saddle-point problems and inf-sup stable pressure-displacement pairs, splits for thermo-poro-mechanics and for alternate minimisation in phase-field fracture, added-mass instability of partitioned fluid-structure schemes and Robin-Robin or quasi-Newton couplings that remove it.

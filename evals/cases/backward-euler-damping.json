@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "backward-euler-damping",
+  "profile": "fluid-structure",
+  "category": "conservation",
+  "description": "Detect a fluid-structure solver whose time stepping damps the waves.",
+  "mutation": "Replace Newmark's average acceleration by first-order implicit Euler.",
+  "expectedFindings": [
+    "The bar's stored energy falls short of the work done on it.",
+    "The transmitted stress peak is too low."
+  ],
+  "verificationSignals": [
+    "Energy balance of the bar against the work of the interface pressure",
+    "Transmitted-stress contract"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "backward-euler-damping"
+  }
+}

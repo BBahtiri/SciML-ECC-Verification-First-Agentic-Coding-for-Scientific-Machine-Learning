@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "density-in-kinematics",
+  "profile": "fluid-structure",
+  "category": "coupling",
+  "description": "Detect a fluid-structure model that uses the structure's density in the fluid's kinematic interface condition.",
+  "mutation": "Write the interface condition as p_x = -rho_s u_tt instead of -rho_f u_tt.",
+  "expectedFindings": [
+    "The fluid's pressure gradient at the interface is off by the density ratio.",
+    "The transmitted stress misses the impedance coefficient."
+  ],
+  "verificationSignals": [
+    "Interface contract p_x = -rho_f u_tt at x = a",
+    "Transmitted-stress contract"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "density-in-kinematics"
+  }
+}

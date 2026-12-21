@@ -1,0 +1,577 @@
+{
+  "specVersion": 1,
+  "id": "acoustic-elastic-bar",
+  "title": "A pressure pulse passing from an acoustic fluid into an elastic bar",
+  "physics": ["fluid-structure-interaction", "linear-elasticity"],
+  "dimension": 1,
+  "domain": {
+    "description": "Elastic bar 0 <= x <= a, laterally confined and free at x = 0, in contact at x = a with an acoustic fluid a <= x <= L that is driven by a pressure pulse at x = L.",
+    "geometry": "interval [0, L] with the fluid-solid interface at x = a",
+    "characteristicLength": {
+      "value": 1.0,
+      "unit": "m"
+    }
+  },
+  "time": {
+    "kind": "transient",
+    "start": {
+      "value": 0.0,
+      "unit": "s"
+    },
+    "end": {
+      "value": 0.006,
+      "unit": "s"
+    }
+  },
+  "fields": [
+    {
+      "name": "p",
+      "kind": "scalar",
+      "unit": "Pa",
+      "description": "Fluid pressure on [a, L]"
+    },
+    {
+      "name": "u",
+      "kind": "scalar",
+      "unit": "m",
+      "description": "Displacement of the bar on [0, a]"
+    },
+    {
+      "name": "v",
+      "kind": "scalar",
+      "unit": "m/s",
+      "description": "Velocity of the bar, u_t"
+    },
+    {
+      "name": "sigma",
+      "kind": "scalar",
+      "unit": "Pa",
+      "description": "Axial stress of the bar, M u_x"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "a",
+      "value": 1.0,
+      "unit": "m",
+      "description": "Length of the bar",
+      "range": [0.6, 1.5]
+    },
+    {
+      "name": "L",
+      "value": 3.0,
+      "unit": "m",
+      "description": "Total length; the fluid fills a <= x <= L",
+      "range": [2.5, 4.0]
+    },
+    {
+      "name": "rho_s",
+      "value": 4000.0,
+      "unit": "kg/m^3",
+      "description": "Density of the bar",
+      "range": [2500.0, 8000.0]
+    },
+    {
+      "name": "E_s",
+      "value": 1875000000.0,
+      "unit": "Pa",
+      "description": "Young's modulus of the bar",
+      "range": [1000000000.0, 4000000000.0]
+    },
+    {
+      "name": "nu_s",
+      "value": 0.25,
+      "unit": "1",
+      "description": "Poisson's ratio of the bar",
+      "range": [0.0, 0.35]
+    },
+    {
+      "name": "rho_f",
+      "value": 1000.0,
+      "unit": "kg/m^3",
+      "description": "Density of the fluid",
+      "range": [800.0, 1200.0]
+    },
+    {
+      "name": "c_f",
+      "value": 1500.0,
+      "unit": "m/s",
+      "description": "Speed of sound in the fluid",
+      "range": [1200.0, 1600.0]
+    },
+    {
+      "name": "P",
+      "value": 100000.0,
+      "unit": "Pa",
+      "description": "Height of the pressure pulse",
+      "range": [10000.0, 1000000.0]
+    },
+    {
+      "name": "tp",
+      "value": 0.0004,
+      "unit": "s",
+      "description": "Duration of the pulse",
+      "range": [0.0002, 0.0006]
+    },
+    {
+      "name": "t",
+      "value": 0.002,
+      "unit": "s",
+      "description": "Time of evaluation",
+      "range": [0.0005, 0.005]
+    }
+  ],
+  "governingEquations": [
+    {
+      "id": "elastodynamics",
+      "statement": "rho_s u_tt = (M u_x)_x on 0 < x < a with M = E_s (1 - nu_s) / ((1 + nu_s)(1 - 2 nu_s))",
+      "latex": "\\rho_s \\frac{\\partial^2 u}{\\partial t^2} = \\frac{\\partial}{\\partial x}\\left(M \\frac{\\partial u}{\\partial x}\\right)"
+    },
+    {
+      "id": "acoustics",
+      "statement": "p_tt / c_f^2 = p_xx on a < x < L",
+      "latex": "\\frac{1}{c_f^2}\\frac{\\partial^2 p}{\\partial t^2} = \\frac{\\partial^2 p}{\\partial x^2}"
+    }
+  ],
+  "constitutive": [
+    {
+      "name": "Laterally confined linear elasticity",
+      "relation": "sigma = M u_x, M = E_s (1 - nu_s) / ((1 + nu_s)(1 - 2 nu_s))",
+      "validity": "Small strains; no lateral strain, as in a one-dimensional mesh"
+    },
+    {
+      "name": "Linear acoustics",
+      "relation": "p_t = -rho_f c_f^2 v_x, rho_f v_t = -p_x",
+      "validity": "Small pressure changes; no cavitation; inviscid"
+    }
+  ],
+  "boundaryConditions": [
+    {
+      "id": "traction-free-end",
+      "type": "neumann",
+      "region": "x = 0",
+      "expression": "sigma = 0"
+    },
+    {
+      "id": "pressure-pulse",
+      "type": "dirichlet",
+      "region": "x = L",
+      "expression": "p = P sin^2(pi t / tp) for 0 < t < tp, else 0"
+    },
+    {
+      "id": "fluid-structure-interface",
+      "type": "interface",
+      "region": "x = a",
+      "expression": "sigma = -p (traction) and p_x = -rho_f u_tt (the fluid moves with the bar)"
+    }
+  ],
+  "initialConditions": [
+    {
+      "id": "at-rest",
+      "field": "u",
+      "expression": "u = v = 0 and p = 0 at t = 0"
+    }
+  ],
+  "coupling": {
+    "fields": ["u", "p"],
+    "direction": "two-way",
+    "scheme": "monolithic",
+    "interfaceConditions": [
+      "The fluid's pressure is the bar's end load: sigma(a) = -p(a).",
+      "The fluid's normal acceleration is the bar's: p_x(a) = -rho_f u_tt(a)."
+    ]
+  },
+  "dimensionlessGroups": [
+    {
+      "name": "impedance ratio",
+      "definition": "Z_s / Z_f with Z_s = sqrt(M rho_s), Z_f = rho_f c_f",
+      "value": 2.0
+    },
+    {
+      "name": "stress transmission",
+      "definition": "2 Z_s / (Z_s + Z_f)",
+      "value": 1.3333333333333333
+    },
+    {
+      "name": "pressure reflection",
+      "definition": "(Z_s - Z_f) / (Z_s + Z_f)",
+      "value": 0.3333333333333333
+    }
+  ],
+  "data": {
+    "source": "analytical",
+    "description": "Every wave traced through its reflections at the free end, the interface and the driven end; exact for the sin^2 pulse."
+  },
+  "quantitiesOfInterest": [
+    "peak stress transmitted into the bar",
+    "pressure reflected into the fluid"
+  ],
+  "contracts": [
+    {
+      "id": "inlet-pressure",
+      "kind": "boundary-condition",
+      "statement": "The fluid is driven by the prescribed pressure pulse at x = L.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Evaluate p at x = L during the pulse.",
+        "metric": "|p(L) - p_in(t)| / P",
+        "tolerance": {
+          "value": 0.01,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that smooths or delays the driving pulse.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "p",
+          "points": [["L"]],
+          "value": "P*sin(pi*min(t,tp)/tp)**2",
+          "scale": "P"
+        }
+      }
+    },
+    {
+      "id": "free-end",
+      "kind": "boundary-condition",
+      "statement": "The bar's end x = 0 carries no stress.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Evaluate sigma at x = 0.",
+        "metric": "|sigma(0)| / P",
+        "tolerance": {
+          "value": 0.01,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that clamps or loads the free end.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "sigma",
+          "points": [[0]],
+          "value": 0,
+          "scale": "P"
+        }
+      }
+    },
+    {
+      "id": "interface-traction",
+      "kind": "coupling-consistency",
+      "statement": "The fluid's pressure is the bar's end load: sigma(a) = -p(a).",
+      "appliesTo": ["sigma", "p"],
+      "check": {
+        "method": "One-sided values on both sides of x = a while the pulse crosses it.",
+        "metric": "|sigma(a-) + p(a+)| / P",
+        "tolerance": {
+          "value": 0.01,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A sign error that lets the pressure pull the bar.",
+      "probe": {
+        "check": "interface-continuity",
+        "args": {
+          "fields": ["sigma", "p"],
+          "at": ["a"],
+          "left": "sigma",
+          "right": "-p",
+          "step": "1e-3*a",
+          "scale": "P"
+        },
+        "fix": {
+          "t": "(L-a)/c_f + 0.5*tp"
+        }
+      }
+    },
+    {
+      "id": "interface-kinematics",
+      "kind": "coupling-consistency",
+      "statement": "The fluid moves with the bar: p_x(a) = -rho_f u_tt(a).",
+      "appliesTo": ["p", "v"],
+      "check": {
+        "method": "One-sided p_x in the fluid against rho_f v_t in the bar, while the pulse crosses x = a.",
+        "metric": "|p_x + rho_f v_t| / (pi P / (c_f tp))",
+        "tolerance": {
+          "value": 0.01,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A one-way model that treats the bar as a rigid wall, or the wrong density in the coupling.",
+      "probe": {
+        "check": "interface-continuity",
+        "args": {
+          "fields": ["v", "p"],
+          "at": ["a"],
+          "left": "-rho_f*v_t",
+          "right": "p_x",
+          "step": "1e-4*(L-a)",
+          "time_step": "1e-3*tp",
+          "scale": "pi*P/(c_f*tp)"
+        },
+        "fix": {
+          "t": "(L-a)/c_f + 0.25*tp"
+        }
+      }
+    },
+    {
+      "id": "quiet-before-arrival",
+      "kind": "physical-bound",
+      "statement": "No part of the bar moves before the wave can reach it.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Stress near the free end while the front is still at x = 0.3 a.",
+        "metric": "max |sigma| / P",
+        "tolerance": {
+          "value": 0.01,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A non-causal surrogate, or a wave speed that is too high.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "sigma",
+          "points": {
+            "linspace": [0, "0.2*a", 5]
+          },
+          "value": 0,
+          "scale": "P"
+        },
+        "fix": {
+          "t": "(L-a)/c_f + 0.7*a/sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))/rho_s)"
+        }
+      }
+    },
+    {
+      "id": "transmitted-stress",
+      "kind": "coupling-consistency",
+      "statement": "The bar carries the pulse scaled by 2 Z_s / (Z_s + Z_f), as compression.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Stress at x = a/2 when the transmitted peak passes it.",
+        "metric": "|sigma + T P| / (T P)",
+        "tolerance": {
+          "value": 0.02,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "One-way coupling, the wrong impedance or a dissipative time step.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "sigma",
+          "points": [["0.5*a"]],
+          "value": "-2*sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))*rho_s)/(sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))*rho_s)+rho_f*c_f)*P",
+          "scale": "2*sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))*rho_s)/(sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))*rho_s)+rho_f*c_f)*P"
+        },
+        "fix": {
+          "t": "(L-a)/c_f + 0.5*a/sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))/rho_s) + 0.5*tp"
+        }
+      }
+    },
+    {
+      "id": "reflected-pressure",
+      "kind": "coupling-consistency",
+      "statement": "The fluid carries back the pulse scaled by (Z_s - Z_f) / (Z_s + Z_f).",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Pressure midway in the fluid when the reflected peak passes it.",
+        "metric": "|p - R P| / P",
+        "tolerance": {
+          "value": 0.02,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A rigid-wall model (R = 1) or the wrong impedance.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "p",
+          "points": [["0.5*(a+L)"]],
+          "value": "(sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))*rho_s)-rho_f*c_f)/(sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))*rho_s)+rho_f*c_f)*P",
+          "scale": "P"
+        },
+        "fix": {
+          "t": "1.5*(L-a)/c_f + 0.5*tp"
+        }
+      }
+    },
+    {
+      "id": "matched-impedance",
+      "kind": "coupling-consistency",
+      "statement": "A bar with the fluid's impedance reflects nothing.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Pressure midway in the fluid when a reflection would pass, with E_s chosen so that Z_s = Z_f.",
+        "metric": "|p| / P",
+        "tolerance": {
+          "value": 0.02,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "Wrong interface conditions that reflect even between matched media.",
+      "probe": {
+        "check": "limit-value",
+        "args": {
+          "field": "p",
+          "points": [["0.5*(a+L)"]],
+          "value": 0,
+          "scale": "P"
+        },
+        "fix": {
+          "E_s": "(rho_f*c_f)**2/rho_s*(1+nu_s)*(1-2*nu_s)/(1-nu_s)",
+          "t": "1.5*(L-a)/c_f + 0.5*tp"
+        }
+      }
+    },
+    {
+      "id": "load-superposition",
+      "kind": "superposition",
+      "statement": "The response scales with the height of the pulse.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Scale P by 2, -1 and 0.5.",
+        "metric": "max |sigma(f P) - f sigma(P)| / max |sigma|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A nonlinear surrogate of a linear problem.",
+      "probe": {
+        "check": "superposition",
+        "args": {
+          "field": "sigma",
+          "points": {
+            "linspace": [0, "a", 6]
+          },
+          "loads": ["P"],
+          "additivity": false,
+          "factor": [2.0, -1.0, 0.5]
+        },
+        "fix": {
+          "t": "(L-a)/c_f + 0.5*a/sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))/rho_s) + 0.5*tp"
+        }
+      }
+    },
+    {
+      "id": "no-pulse-no-response",
+      "kind": "zero-input",
+      "statement": "Without the pulse nothing moves.",
+      "appliesTo": ["p"],
+      "check": {
+        "method": "Set P = 0.",
+        "metric": "max |p|",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with a bias.",
+      "probe": {
+        "check": "zero-input",
+        "args": {
+          "field": "p",
+          "points": {
+            "linspace": ["a", "L", 6]
+          },
+          "loads": ["P"]
+        },
+        "fix": {
+          "t": "1.5*(L-a)/c_f + 0.5*tp"
+        }
+      }
+    },
+    {
+      "id": "energy-balance",
+      "kind": "conservation",
+      "statement": "The bar's energy changes only by the work of the fluid's pressure on its end.",
+      "appliesTo": ["v", "sigma", "p"],
+      "check": {
+        "method": "Integrate the interface power -p v and the bar's kinetic and strain energy over two passes of the wave.",
+        "metric": "max |work - stored change| / max(work, stored change)",
+        "tolerance": {
+          "value": 0.01,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A dissipative time step, or a pressure that acts on the bar with the wrong sign.",
+      "probe": {
+        "check": "energy-balance",
+        "args": {
+          "fields": ["v", "sigma", "p"],
+          "domain": [0, "a"],
+          "cells": 10,
+          "times": {
+            "linspace": [
+              0,
+              "(L-a)/c_f + 2*a/sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))/rho_s) + tp",
+              201
+            ]
+          },
+          "stored": "0.5*rho_s*v**2 + 0.5*sigma**2/(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s)))",
+          "power": {
+            "points": [["a"]],
+            "quantity": "-p*v"
+          }
+        },
+        "search": false
+      }
+    },
+    {
+      "id": "grid-convergence",
+      "kind": "resolution-convergence",
+      "statement": "Halving the element size at least halves the change in the transmitted stress; a model without a grid passes trivially.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Stress near x = a/2 at the transmitted peak for 10, 20, 40 and 80 elements per pulse length c tp.",
+        "metric": "largest ratio of successive differences",
+        "tolerance": {
+          "value": 0.5,
+          "relative": false
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A solver whose error stops falling under refinement.",
+      "probe": {
+        "check": "resolution-convergence",
+        "args": {
+          "field": "sigma",
+          "points": [["0.5*a"], ["0.4*a"]],
+          "resolutions": [10, 20, 40, 80]
+        },
+        "fix": {
+          "t": "(L-a)/c_f + 0.5*a/sqrt(E_s*(1-nu_s)/((1+nu_s)*(1-2*nu_s))/rho_s) + 0.5*tp"
+        },
+        "search": false
+      }
+    }
+  ],
+  "openQuestions": [
+    "Does the fluid stay above its vapour pressure in the rarefaction that the free end sends back?"
+  ]
+}
