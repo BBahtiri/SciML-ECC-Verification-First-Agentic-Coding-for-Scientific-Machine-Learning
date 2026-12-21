@@ -212,6 +212,106 @@
         "Two parameters set how acceleration varies over a step.",
         "Stability and accuracy follow from the amplification matrix of the oscillator."
       ]
+    },
+    {
+      "id": "source-conformal-prediction",
+      "type": "publication",
+      "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+      "url": "https://arxiv.org/abs/2107.07511",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["uncertainty-quantification", "conformal-prediction"],
+      "evidence": [
+        "Split conformal prediction gives finite-sample marginal coverage for exchangeable calibration and test data.",
+        "Dividing scores by a spread estimate gives intervals whose width adapts to the input."
+      ]
+    },
+    {
+      "id": "source-grid-convergence-index",
+      "type": "publication",
+      "title": "Quantification of Uncertainty in Computational Fluid Dynamics",
+      "url": "https://doi.org/10.1146/annurev.fluid.29.1.123",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["verification", "grid-convergence"],
+      "evidence": [
+        "Richardson extrapolation with a safety factor gives a grid convergence index as an error band.",
+        "The observed order of accuracy from three grids is compared with the formal order."
+      ]
+    },
+    {
+      "id": "source-fourier-neural-operator",
+      "type": "publication",
+      "title": "Fourier Neural Operator for Parametric Partial Differential Equations",
+      "url": "https://arxiv.org/abs/2010.08895",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators", "method-choice"],
+      "evidence": [
+        "Operators learned in Fourier space map coefficient or initial fields to solution fields on regular grids."
+      ]
+    },
+    {
+      "id": "source-mesh-graph-networks",
+      "type": "publication",
+      "title": "Learning Mesh-Based Simulation with Graph Networks",
+      "url": "https://arxiv.org/abs/2010.03409",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["graph-networks", "method-choice"],
+      "evidence": [
+        "Message passing on the simulation mesh learns mesh-based dynamics on meshes that differ between cases.",
+        "Autoregressive rollouts need checks for long-horizon drift."
+      ]
+    },
+    {
+      "id": "source-deepxde",
+      "type": "publication",
+      "title": "DeepXDE: A deep learning library for solving differential equations",
+      "url": "https://arxiv.org/abs/1907.04502",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "framework-mapping"],
+      "evidence": [
+        "One library sets up physics-informed networks for forward and inverse problems from a geometry, equation and boundary conditions."
+      ]
+    },
+    {
+      "id": "source-nvidia-agent-skills",
+      "type": "repository",
+      "title": "NVIDIA agent skills",
+      "url": "https://github.com/NVIDIA/skills",
+      "accessedAt": "2026-12-21",
+      "license": "Skill names and install commands only; no skill text copied",
+      "domains": ["agent-skills", "framework-mapping"],
+      "evidence": [
+        "NVIDIA publishes agent skills for PhysicsNeMo, Warp and Newton, including physicsnemo-discover.",
+        "The skills install with npx skills add nvidia/skills."
+      ]
+    },
+    {
+      "id": "source-physicsnemo-docs",
+      "type": "documentation",
+      "title": "NVIDIA PhysicsNeMo documentation",
+      "url": "https://docs.nvidia.com/physicsnemo/index.html",
+      "accessedAt": "2026-12-21",
+      "license": "Model names and import paths only; no documentation text copied",
+      "domains": ["framework-mapping", "neural-operators", "graph-networks"],
+      "evidence": [
+        "PhysicsNeMo 2.3.0 ships FullyConnected, FNO, AFNO and MeshGraphNet models under physicsnemo.models."
+      ]
+    },
+    {
+      "id": "source-fenicsx-docs",
+      "type": "documentation",
+      "title": "DOLFINx Python documentation",
+      "url": "https://docs.fenicsproject.org/dolfinx/main/python/",
+      "accessedAt": "2026-12-21",
+      "license": "API names only; no documentation text copied",
+      "domains": ["finite-elements", "solver-data"],
+      "evidence": [
+        "DOLFINx 0.11 solves linear variational problems with dolfinx.fem.petsc.LinearProblem, which takes a PETSc options prefix."
+      ]
     }
   ]
 }

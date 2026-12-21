@@ -20,24 +20,42 @@
     "contracts"
   ],
   "properties": {
-    "specVersion": { "const": 1 },
-    "id": { "$ref": "#/$defs/slug" },
-    "title": { "type": "string", "minLength": 1 },
+    "specVersion": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/slug"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
     "physics": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "$ref": "#/$defs/physicsFamily" }
+      "items": {
+        "$ref": "#/$defs/physicsFamily"
+      }
     },
-    "dimension": { "enum": [1, 2, 3] },
+    "dimension": {
+      "enum": [1, 2, 3]
+    },
     "domain": {
       "type": "object",
       "additionalProperties": false,
       "required": ["description", "characteristicLength"],
       "properties": {
-        "description": { "type": "string", "minLength": 1 },
-        "geometry": { "type": "string" },
-        "characteristicLength": { "$ref": "#/$defs/quantity" }
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "geometry": {
+          "type": "string"
+        },
+        "characteristicLength": {
+          "$ref": "#/$defs/quantity"
+        }
       }
     },
     "time": {
@@ -45,9 +63,15 @@
       "additionalProperties": false,
       "required": ["kind"],
       "properties": {
-        "kind": { "enum": ["steady", "transient", "quasi-static"] },
-        "start": { "$ref": "#/$defs/quantity" },
-        "end": { "$ref": "#/$defs/quantity" }
+        "kind": {
+          "enum": ["steady", "transient", "quasi-static"]
+        },
+        "start": {
+          "$ref": "#/$defs/quantity"
+        },
+        "end": {
+          "$ref": "#/$defs/quantity"
+        }
       }
     },
     "fields": {
@@ -58,12 +82,20 @@
         "additionalProperties": false,
         "required": ["name", "kind", "unit", "description"],
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
           "kind": {
             "enum": ["scalar", "vector", "tensor", "internal-variable"]
           },
-          "unit": { "$ref": "#/$defs/unit" },
-          "description": { "type": "string", "minLength": 1 }
+          "unit": {
+            "$ref": "#/$defs/unit"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -74,13 +106,25 @@
         "additionalProperties": false,
         "required": ["name", "value", "unit", "description"],
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
-          "value": { "type": "number" },
-          "unit": { "$ref": "#/$defs/unit" },
-          "description": { "type": "string", "minLength": 1 },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "$ref": "#/$defs/unit"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
           "range": {
             "type": "array",
-            "items": { "type": "number" },
+            "items": {
+              "type": "number"
+            },
             "minItems": 2,
             "maxItems": 2
           }
@@ -95,9 +139,16 @@
         "additionalProperties": false,
         "required": ["id", "statement"],
         "properties": {
-          "id": { "$ref": "#/$defs/slug" },
-          "statement": { "type": "string", "minLength": 1 },
-          "latex": { "type": "string" }
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "latex": {
+            "type": "string"
+          }
         }
       }
     },
@@ -108,9 +159,17 @@
         "additionalProperties": false,
         "required": ["name", "relation"],
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
-          "relation": { "type": "string", "minLength": 1 },
-          "validity": { "type": "string" }
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "validity": {
+            "type": "string"
+          }
         }
       }
     },
@@ -122,12 +181,20 @@
         "additionalProperties": false,
         "required": ["id", "type", "region", "expression"],
         "properties": {
-          "id": { "$ref": "#/$defs/slug" },
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
           "type": {
             "enum": ["dirichlet", "neumann", "robin", "periodic", "interface"]
           },
-          "region": { "type": "string", "minLength": 1 },
-          "expression": { "type": "string", "minLength": 1 }
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -138,9 +205,17 @@
         "additionalProperties": false,
         "required": ["id", "field", "expression"],
         "properties": {
-          "id": { "$ref": "#/$defs/slug" },
-          "field": { "type": "string", "minLength": 1 },
-          "expression": { "type": "string", "minLength": 1 }
+          "id": {
+            "$ref": "#/$defs/slug"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -152,13 +227,22 @@
         "fields": {
           "type": "array",
           "minItems": 2,
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
-        "direction": { "enum": ["one-way", "two-way"] },
-        "scheme": { "enum": ["monolithic", "staggered", "undecided"] },
+        "direction": {
+          "enum": ["one-way", "two-way"]
+        },
+        "scheme": {
+          "enum": ["monolithic", "staggered", "undecided"]
+        },
         "interfaceConditions": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },
@@ -169,9 +253,17 @@
         "additionalProperties": false,
         "required": ["name", "definition"],
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
-          "definition": { "type": "string", "minLength": 1 },
-          "value": { "type": "number" }
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "definition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number"
+          }
         }
       }
     },
@@ -183,21 +275,82 @@
         "source": {
           "enum": ["none", "analytical", "solver", "experiment", "mixed"]
         },
-        "description": { "type": "string" }
+        "description": {
+          "type": "string"
+        }
       }
     },
     "quantitiesOfInterest": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     },
     "contracts": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/contract" }
+      "items": {
+        "$ref": "#/$defs/contract"
+      }
     },
     "openQuestions": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "method": {
+      "description": "The method chosen with choose-physics-ai-method and the framework chosen with map-to-framework, with the reasons. Written after the contracts, never before.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chosen", "reasons"],
+      "properties": {
+        "chosen": {
+          "enum": [
+            "solve-directly",
+            "reduced-order-model",
+            "regression-surrogate",
+            "pinn",
+            "vpinn",
+            "neural-operator",
+            "mesh-graph-network",
+            "fem-ml-hybrid"
+          ]
+        },
+        "runnerUp": {
+          "enum": [
+            "solve-directly",
+            "reduced-order-model",
+            "regression-surrogate",
+            "pinn",
+            "vpinn",
+            "neural-operator",
+            "mesh-graph-network",
+            "fem-ml-hybrid"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "framework": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verifyWith": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/slug"
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -215,8 +368,12 @@
       "additionalProperties": false,
       "required": ["value", "unit"],
       "properties": {
-        "value": { "type": "number" },
-        "unit": { "$ref": "#/$defs/unit" }
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        }
       }
     },
     "physicsFamily": {
@@ -268,41 +425,111 @@
         "brokenModel"
       ],
       "properties": {
-        "id": { "$ref": "#/$defs/slug" },
-        "kind": { "$ref": "#/$defs/contractKind" },
-        "statement": { "type": "string", "minLength": 1 },
+        "id": {
+          "$ref": "#/$defs/slug"
+        },
+        "kind": {
+          "$ref": "#/$defs/contractKind"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
         "appliesTo": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "check": {
           "type": "object",
           "additionalProperties": false,
           "required": ["method", "metric", "tolerance"],
           "properties": {
-            "method": { "type": "string", "minLength": 1 },
-            "inputs": { "type": "string" },
-            "metric": { "type": "string", "minLength": 1 },
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inputs": {
+              "type": "string"
+            },
+            "metric": {
+              "type": "string",
+              "minLength": 1
+            },
             "tolerance": {
               "type": "object",
               "additionalProperties": false,
               "required": ["value", "relative"],
               "properties": {
-                "value": { "type": "number", "exclusiveMinimum": 0 },
-                "relative": { "type": "boolean" }
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "relative": {
+                  "type": "boolean"
+                }
               }
             }
           }
         },
-        "requiresReference": { "type": "boolean" },
-        "fixedBefore": { "enum": ["training", "candidate-search"] },
+        "requiresReference": {
+          "type": "boolean"
+        },
+        "fixedBefore": {
+          "enum": ["training", "candidate-search"]
+        },
         "brokenModel": {
           "description": "A deliberately wrong model or field that this contract must reject.",
           "type": "string",
           "minLength": 1
         },
-        "source": { "type": "string" }
+        "source": {
+          "type": "string"
+        },
+        "probe": {
+          "description": "An executable form of the check, run by the run-physics-audit skill on predicted fields. See that skill's references/checks.md for the arguments of each check.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["check", "args"],
+          "properties": {
+            "check": {
+              "enum": [
+                "boundary-value",
+                "residual-1d",
+                "flux-balance-1d",
+                "superposition",
+                "zero-input",
+                "mirror-symmetry",
+                "frame-invariance",
+                "causality",
+                "cyclic-dissipation",
+                "bounds",
+                "unit-scaling",
+                "uncoupled-limit",
+                "resolution-convergence",
+                "adapter-residual"
+              ]
+            },
+            "args": {
+              "type": "object"
+            },
+            "search": {
+              "type": "boolean",
+              "description": "Search the parameter ranges for violating inputs (default true)."
+            },
+            "vary": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Parameters to search; default all parameters with a range."
+            }
+          }
+        }
       }
     }
   }

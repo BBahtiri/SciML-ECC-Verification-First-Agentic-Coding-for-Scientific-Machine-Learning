@@ -7,6 +7,14 @@
 - Add the `math-tutor` profile with `explain-fem`, `explain-pinn-and-vpinn` and `explain-time-integration`, each with a SymPy derivation check, a pure-Python reference case and seeded mistakes that must be detected.
 - Install the `scripts/` and `references/` files a skill ships, and fail the catalog check when a skill cites a file it does not ship.
 - Add the `physics-ai-explainers` example, run in CI with SymPy and jsonschema.
+- Make physics contracts executable: a contract may carry a `probe`, one of 14 checks with its arguments, and the validator checks that the probe tests the contract's kind.
+- Add `write-physics-contracts` and `run-physics-audit`, which runs every contract against a model through a three-function adapter and searches the parameter ranges for violations. Its self-test seeds 15 defects whose validation error stays below 1% and shows the contracts catch every one.
+- Add `quantify-uncertainty` with split and normalised conformal intervals, per-regime coverage and out-of-range flags.
+- Add `generate-solver-data` with Latin hypercube, Halton and grid designs, a pure-Python bar backend and a FEniCSx heat backend, and `verify-solver-data` with observed order, GCI, split leakage and provenance checks.
+- Add `choose-physics-ai-method` with a transparent decision table and `map-to-framework` with checked versions and entry points for FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX and scikit-learn, handing over to NVIDIA's PhysicsNeMo skills.
+- Add the `solver-data` profile; give `constitutive-modeling` and `multiphysics-fracture` the audit skills.
+- Grow the mutation cases from 9 to 23 and let a case name the runnable defect that reproduces it.
+- Add an optional `method` block to the problem spec and the `physics-audit` example.
 
 ## 0.3.0
 

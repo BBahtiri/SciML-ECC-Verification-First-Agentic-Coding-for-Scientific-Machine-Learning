@@ -7,9 +7,14 @@
   "domain": {
     "description": "Straight bar on 0 <= x <= L, clamped at both ends and heated uniformly.",
     "geometry": "interval [0, L]",
-    "characteristicLength": { "value": 1.0, "unit": "m" }
+    "characteristicLength": {
+      "value": 1.0,
+      "unit": "m"
+    }
   },
-  "time": { "kind": "steady" },
+  "time": {
+    "kind": "steady"
+  },
   "fields": [
     {
       "name": "T",
@@ -31,7 +36,12 @@
     }
   ],
   "parameters": [
-    { "name": "L", "value": 1.0, "unit": "m", "description": "Bar length" },
+    {
+      "name": "L",
+      "value": 1.0,
+      "unit": "m",
+      "description": "Bar length"
+    },
     {
       "name": "E",
       "value": 210000000000.0,
@@ -133,11 +143,27 @@
       "check": {
         "method": "Predict sigma with alpha set to zero.",
         "metric": "max |sigma_h|",
-        "tolerance": { "value": 1e-6, "relative": false }
+        "tolerance": {
+          "value": 1e-6,
+          "relative": false
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A coupled model whose stress does not depend on alpha."
+      "brokenModel": "A coupled model whose stress does not depend on alpha.",
+      "probe": {
+        "check": "uncoupled-limit",
+        "args": {
+          "field": "sigma",
+          "points": [[0.25], [0.5], [0.75]],
+          "set": {
+            "alpha": 0
+          },
+          "driver": "dT",
+          "values": [10, 100, 200],
+          "expect": 0
+        }
+      }
     },
     {
       "id": "no-heating-no-stress",
@@ -147,11 +173,23 @@
       "check": {
         "method": "Predict sigma and u with dT = 0.",
         "metric": "max |sigma_h| / (E alpha)",
-        "tolerance": { "value": 1e-9, "relative": false }
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A surrogate that uses absolute temperature T instead of T - T0."
+      "brokenModel": "A surrogate that uses absolute temperature T instead of T - T0.",
+      "probe": {
+        "check": "zero-input",
+        "args": {
+          "field": "sigma",
+          "loads": ["dT"],
+          "points": [[0.25], [0.5], [0.75]],
+          "scale": "E*alpha"
+        }
+      }
     },
     {
       "id": "uniform-stress",
@@ -160,12 +198,26 @@
       "appliesTo": ["sigma"],
       "check": {
         "method": "Evaluate sigma at points along the bar.",
-        "metric": "(max sigma_h - min sigma_h) / (E alpha dT)",
-        "tolerance": { "value": 1e-6, "relative": false }
+        "metric": "max |sigma_h(x) - sigma_h(L/2)| / (E alpha dT)",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A model that leaks the left boundary condition into the interior stress."
+      "brokenModel": "A model that leaks the left boundary condition into the interior stress.",
+      "probe": {
+        "check": "mirror-symmetry",
+        "args": {
+          "field": "sigma",
+          "points": {
+            "linspace": [0, "L", 11]
+          },
+          "map": ["0.5*L"],
+          "scale": "E*alpha*dT"
+        }
+      }
     },
     {
       "id": "clamped-stress-value",
@@ -175,7 +227,10 @@
       "check": {
         "method": "Compare predicted sigma with the closed-form value.",
         "metric": "|sigma_h + E alpha dT| / (E alpha dT)",
-        "tolerance": { "value": 1e-6, "relative": true }
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
       },
       "requiresReference": true,
       "fixedBefore": "training",

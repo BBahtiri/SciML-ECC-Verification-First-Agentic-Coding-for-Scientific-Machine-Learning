@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hard-coded-length-scale",
+  "profile": "physics-ai-core",
+  "category": "generalization",
+  "description": "Detect a surrogate that hard-codes the bar length instead of reading it from the input.",
+  "mutation": "Use the number 2.0 in place of the length parameter in one term; the nominal length is 2.",
+  "expectedFindings": [
+    "Changing the length unit changes the dimensionless answer.",
+    "At nominal inputs the prediction is exact."
+  ],
+  "verificationSignals": [
+    "Unit scaling with declared dimensions",
+    "Validation error at nominal inputs"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "hard-coded-length-scale"
+  }
+}

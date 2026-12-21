@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "zero-load-bias",
+  "profile": "physics-ai-core",
+  "category": "mathematics",
+  "description": "Detect a surrogate that predicts displacement without any load.",
+  "mutation": "Add a load-independent linear term of 0.3% of the nominal tip displacement.",
+  "expectedFindings": [
+    "With all loads set to zero the predicted displacement is not zero."
+  ],
+  "verificationSignals": [
+    "Zero-input response",
+    "Validation error at nominal load"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "zero-load-bias"
+  }
+}

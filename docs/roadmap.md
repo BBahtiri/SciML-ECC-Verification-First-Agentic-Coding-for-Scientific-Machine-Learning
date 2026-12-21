@@ -13,7 +13,7 @@
 ## In Progress: Physics AI Layer
 
 - Delivered: skill routing, physics problem specs with contracts, and checked explainers for FEM, PINN and VPINN, and time integration
-- Physics audit skills and solver-generated reference data
+- Delivered: executable physics contracts and black-box audits, conformal uncertainty, solver-generated data with convergence checks, method choice and framework mapping
 - Multiphysics coupling: thermo-mechanics, poro-mechanics, phase-field fracture, fluid-structure interaction
 - A paired benchmark of agents with and without the skills
 - Optional derivations and certificates checked in Lean 4

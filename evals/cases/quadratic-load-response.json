@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "quadratic-load-response",
+  "profile": "physics-ai-core",
+  "category": "mathematics",
+  "description": "Detect a surrogate of a linear problem that responds nonlinearly to the load.",
+  "mutation": "Add a term proportional to the square of the end force, 0.3% of the tip displacement at nominal load.",
+  "expectedFindings": [
+    "Doubling and halving the load do not scale the response by the same factors.",
+    "At nominal load the error is below 1%."
+  ],
+  "verificationSignals": [
+    "Superposition with homogeneity factors",
+    "Validation error at nominal load"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "quadratic-load-response"
+  }
+}

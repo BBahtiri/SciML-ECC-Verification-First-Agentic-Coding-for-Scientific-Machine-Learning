@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "resolution-jump",
+  "profile": "physics-ai-core",
+  "category": "generalization",
+  "description": "Detect a discretised surrogate whose answer does not converge under refinement.",
+  "mutation": "Add a resolution-dependent oscillation of 0.2% of the tip displacement.",
+  "expectedFindings": [
+    "Successive differences under refinement do not shrink.",
+    "At the training resolution the error is below 1%."
+  ],
+  "verificationSignals": [
+    "Ratio of successive differences under refinement",
+    "Validation error at the training resolution"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "resolution-jump"
+  }
+}

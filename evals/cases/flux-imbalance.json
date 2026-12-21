@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "flux-imbalance",
+  "profile": "physics-ai-core",
+  "category": "conservation",
+  "description": "Detect a surrogate that violates global force balance while keeping the boundary values right.",
+  "mutation": "Add a quadratic term of 0.3% of the tip displacement, zero at the clamped end.",
+  "expectedFindings": [
+    "Reaction, distributed load and end force do not balance.",
+    "The fixed-end contract still passes."
+  ],
+  "verificationSignals": [
+    "Global flux balance over the domain",
+    "Validation error against the exact solution"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "flux-imbalance"
+  }
+}

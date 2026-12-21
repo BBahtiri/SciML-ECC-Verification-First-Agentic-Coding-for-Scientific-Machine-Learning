@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "solver-data",
+  "description": "Generate surrogate training data from verified solver sweeps with provenance, then check convergence, splits and leakage before training.",
+  "extends": ["physics-ai-core"],
+  "provenance": ["source-grid-convergence-index", "source-fenicsx-docs"],
+  "assets": {
+    "agents": [
+      "numerical-verification-engineer",
+      "experiment-reproducibility-agent"
+    ],
+    "skills": [
+      "generate-solver-data",
+      "verify-solver-data",
+      "add-manufactured-solution-test",
+      "design-path-dependent-splits"
+    ],
+    "rules": ["reproducibility", "numerical-methods", "experiment-logging"],
+    "commands": ["sciml-verify"],
+    "hooks": []
+  }
+}

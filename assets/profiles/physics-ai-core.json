@@ -1,16 +1,30 @@
 {
   "schemaVersion": 1,
   "name": "physics-ai-core",
-  "description": "Route physics AI tasks to the right skills and fix the problem spec and physics contracts before any model is built.",
+  "description": "Route physics AI tasks, fix the problem spec and executable physics contracts before any model is built, choose the method and framework, and audit and bound the predictions.",
   "extends": ["core"],
   "provenance": [
     "source-skill-routing",
     "source-physics-audited-agents",
-    "source-agent-assisted-pinn"
+    "source-agent-assisted-pinn",
+    "source-conformal-prediction",
+    "source-fourier-neural-operator",
+    "source-mesh-graph-networks",
+    "source-deepxde",
+    "source-nvidia-agent-skills",
+    "source-physicsnemo-docs"
   ],
   "assets": {
     "agents": ["sciml-architect", "numerical-verification-engineer"],
-    "skills": ["physics-ai-router", "formulate-physics-problem"],
+    "skills": [
+      "physics-ai-router",
+      "formulate-physics-problem",
+      "choose-physics-ai-method",
+      "map-to-framework",
+      "write-physics-contracts",
+      "run-physics-audit",
+      "quantify-uncertainty"
+    ],
     "rules": [
       "verification-first",
       "numerical-methods",

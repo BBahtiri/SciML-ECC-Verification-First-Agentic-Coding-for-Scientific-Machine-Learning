@@ -11,5 +11,10 @@
   "verificationSignals": [
     "Minimum pathwise dissipation",
     "Deliberate inconsistency sensitivity"
-  ]
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "negative-dissipation"
+  }
 }

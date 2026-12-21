@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "residual-wiggle",
+  "profile": "physics-ai-core",
+  "category": "mathematics",
+  "description": "Detect a surrogate whose field matches the data but does not satisfy the governing equation.",
+  "mutation": "Add a sine wiggle of 0.3% of the tip displacement that vanishes at both ends.",
+  "expectedFindings": [
+    "The equilibrium residual EA u'' + q is far from zero inside the bar.",
+    "Boundary contracts and validation error both pass."
+  ],
+  "verificationSignals": [
+    "Finite-difference residual of the governing equation",
+    "Validation error against the exact solution"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "residual-wiggle"
+  }
+}

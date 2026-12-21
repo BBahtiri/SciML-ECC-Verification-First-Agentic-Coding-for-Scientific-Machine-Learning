@@ -212,7 +212,8 @@ See [`docs/installation.md`](docs/installation.md), [`docs/getting-started.md`](
 - `neural-operators`: function-space contracts and resolution generalization.
 - `fem-ml`, `constitutive-modeling`, and `computational-mechanics`: learned components inside numerical mechanics workflows.
 - `inverse-problems`, `multiphysics-fracture`, `hpc`, `paper-reproduction`, `atomistic-multiscale`, and `molecular-graph-modeling`: focused domain workflows.
-- `physics-ai-core`: skill routing and physics problem specs with contracts fixed before training.
+- `physics-ai-core`: skill routing, physics problem specs with executable contracts fixed before training, method choice, framework mapping, a black-box physics audit and conformal uncertainty.
+- `solver-data`: solver sweeps with provenance, and convergence and dataset checks before training.
 - `math-tutor`: explainers for FEM, PINN and VPINN, and time integration, each with a symbolic check and a reference case. See [`docs/physics-ai.md`](docs/physics-ai.md).
 
 Use `sciml-ecc list profiles` or add a profile with `sciml-ecc install-profile pinn`.
@@ -223,7 +224,7 @@ Fourteen agents cover architecture, equations, PINNs, operators, FEM-ML, inverse
 
 ## Skills
 
-Twenty-six canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, review, physics problem specs, and checked math explainers. Commands remain compatibility shims around skill-first workflows.
+Thirty-three canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, review, physics problem specs, checked math explainers, method choice and framework mapping, black-box physics audits, conformal uncertainty, and solver-generated data. Commands remain compatibility shims around skill-first workflows.
 
 ## Commands
 
@@ -242,7 +243,7 @@ These are agent workflows, not shell commands.
 
 ## Example Workflows
 
-Six inexpensive examples cover generic onboarding, Poisson residuals, VPINN weak forms, FEM-ML tangents, constitutive dissipation, and operator split leakage. Mutation cases under [`evals/cases`](evals/cases) encode scientific failures agents should detect.
+Inexpensive examples cover generic onboarding, Poisson residuals, VPINN weak forms, FEM-ML tangents, constitutive dissipation, operator split leakage, the physics AI explainers and the physics audit. Twenty-three mutation cases under [`evals/cases`](evals/cases) encode scientific failures agents should detect; fifteen of them come with a runnable defect that the physics audit must catch.
 
 The controlled comparison pilot creates independent Git repositories for baseline and profile-matched SciML-ECC trials. It includes seeded PDE-sign, trajectory-leakage, and constitutive-tangent defects with hidden deterministic graders. See [`docs/benchmarking.md`](docs/benchmarking.md).
 

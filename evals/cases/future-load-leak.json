@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "future-load-leak",
+  "profile": "physics-ai-core",
+  "category": "causality",
+  "description": "Detect a transient surrogate whose response depends on future loads.",
+  "mutation": "Smooth the load with a centred window, so each step sees the next step's load.",
+  "expectedFindings": [
+    "Perturbing the load after a time changes the response before it."
+  ],
+  "verificationSignals": [
+    "Causality contract with a split time",
+    "Validation error over the trajectory"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "future-load-leak"
+  }
+}

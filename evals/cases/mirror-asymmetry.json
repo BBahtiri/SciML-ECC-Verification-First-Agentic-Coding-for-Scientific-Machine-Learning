@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "mirror-asymmetry",
+  "profile": "physics-ai-core",
+  "category": "symmetry",
+  "description": "Detect a surrogate that breaks the mirror symmetry of a symmetric heat problem.",
+  "mutation": "Add a term that is odd about the mid-point, about 0.25% of the peak temperature.",
+  "expectedFindings": [
+    "T(x) and T(L - x) differ for a symmetric rod with symmetric heating."
+  ],
+  "verificationSignals": [
+    "Mirror-symmetry contract",
+    "Validation error against the exact solution"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "mirror-asymmetry"
+  }
+}
