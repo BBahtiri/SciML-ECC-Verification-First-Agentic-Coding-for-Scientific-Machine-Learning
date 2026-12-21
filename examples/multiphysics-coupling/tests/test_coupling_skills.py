@@ -24,10 +24,10 @@ VALIDATOR = SKILLS / "formulate-physics-problem" / "scripts" / "validate_spec.py
 SPECS = ("thermoelastic-bilayer", "terzaghi-consolidation", "phase-field-bar")
 
 
-def run(script: Path, *args: str, env: dict[str, str] | None = None) -> tuple[int, dict]:
+def run(script: Path, *args: str, env: dict[str, str] | None = None, timeout: float = 600) -> tuple[int, dict]:
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **(env or {})}
     result = subprocess.run([sys.executable, str(script), *args], capture_output=True, text=True,
-                            env=environment, timeout=600, check=False)
+                            env=environment, timeout=timeout, check=False)
     assert result.stdout, result.stderr
     return result.returncode, json.loads(result.stdout)
 
@@ -156,8 +156,10 @@ def test_moose_bilayer_input_carries_every_spec_value(moose: ModuleType, problem
     text = moose.write_input("thermoelastic-bilayer", p, 20)
     assert blocks_balance(text)
     for needed in ("HeatConduction", "HeatSource", "HeatConductionMaterial", "ComputeThermalExpansionEigenstrain",
-                   "ComputeIsotropicElasticityTensor", "SubdomainBoundingBoxGenerator", "poisson_ratio = 0"):
+                   "ComputeIsotropicElasticityTensor", "SubdomainBoundingBoxGenerator", "poissons_ratio = 0"):
         assert needed in text
+    # Found against MOOSE 2026.12.14: heat on the reference mesh, T in the Jacobian.
+    assert text.count("use_displaced_mesh = false  # small strain") == 1 and "temperature = T" in text
     for name in ("k1", "k2", "E1", "E2", "alpha1", "alpha2", "s"):
         assert repr(float(p[name])) in text, name
     assert text.count("type = PointValue") == 21 + 21 + 20
@@ -170,6 +172,9 @@ def test_moose_consolidation_input_reproduces_the_biot_modulus(moose: ModuleType
     times = moose.consolidation_times(p, 100.0, 10)
     text = moose.write_input("terzaghi-consolidation", p, 10, times)
     assert blocks_balance(text) and "PorousFlowBasicTHM" in text and "TimeSequenceStepper" in text
+    # Residuals scaled by the load and the drained flux, so the tolerances are reachable.
+    assert f"scaling = {1 / p['q']!r}" in text
+    assert f"scaling = {1 / (p['kappa'] * p['q'] / p['H'])!r}" in text
     kf = moose.fluid_bulk_modulus(p)
     bulk = 2 * p["Kv"] / 3
     biot = 1 / ((1 - p["alpha"]) * (p["alpha"] - moose.POROSITY) / bulk + moose.POROSITY / kf)
@@ -184,7 +189,8 @@ def test_moose_load_history_jumps_are_undrained(moose: ModuleType, problems: Mod
     times = moose.history_times(history, [1.0, 20.0, 100.0])
     assert 10.0 * (1 - 1e-6) in times and 100.0 * (1 - 1e-6) in times and 50.0 * (1 - 1e-6) not in times
     text = moose.write_input("terzaghi-consolidation", dict(problems.CONSOLIDATION), 4, times, history)
-    assert "FunctionNeumannBC" in text and "LEFT_INCLUSIVE" in text and "y = '0.0 100000.0 100000.0 200000.0'" in text
+    assert "FunctionNeumannBC" in text and "LEFT_INCLUSIVE" in text and "scale_factor" not in text
+    assert "y = '0.0 -100000.0 -100000.0 -200000.0'" in text  # compressive along -z
 
 
 def test_moose_csv_is_parsed_into_depth_and_downward_displacement(moose: ModuleType, tmp_path: Path) -> None:
@@ -223,5 +229,5 @@ def test_moose_check_skips_cleanly_without_moose(moose: ModuleType) -> None:
 def test_moose_matches_exact_solutions_and_passes_the_contracts(moose: ModuleType) -> None:
     if not moose.available():
         pytest.skip("MOOSE not installed: set MOOSE_EXECUTABLE or put moose-opt on the PATH")
-    code, report = run(MOOSE / "check_moose.py", "--require")
+    code, report = run(MOOSE / "check_moose.py", "--require", timeout=1800)  # about six minutes
     assert code == 0 and report["status"] == "passed", json.dumps(report, indent=2)

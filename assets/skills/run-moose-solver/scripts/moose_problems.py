@@ -66,7 +66,7 @@ def version() -> str:
     except (MooseNotFound, OSError, subprocess.TimeoutExpired):
         return "unknown"
     lines = [line.strip() for line in (output.stdout or output.stderr).splitlines() if line.strip()]
-    return lines[0] if lines else "unknown"
+    return lines[0].removeprefix("Application Version:").strip() if lines else "unknown"
 
 
 def number(value: float) -> str:
@@ -121,7 +121,7 @@ def bilayer_input(p: dict[str, float], cells: int, file_base: str = "bilayer") -
             "    type = ComputeIsotropicElasticityTensor",
             f"    block = {block}",
             f"    youngs_modulus = {number(p['E' + suffix])}",
-            "    poisson_ratio = 0",
+            "    poissons_ratio = 0",
             "  []",
             f"  [thermal_strain_{suffix}]",
             "    type = ComputeThermalExpansionEigenstrain",
@@ -167,10 +167,12 @@ def bilayer_input(p: dict[str, float], cells: int, file_base: str = "bilayer") -
         "  [conduction]",
         "    type = HeatConduction",
         "    variable = T",
+        "    use_displaced_mesh = false  # small strain: conduct on the reference mesh",
         "  []",
         "  [source]",
         "    type = HeatSource",
         "    variable = T",
+        "    use_displaced_mesh = false",
         f"    value = {number(p['s'])}",
         "  []",
         "[]",
@@ -182,6 +184,7 @@ def bilayer_input(p: dict[str, float], cells: int, file_base: str = "bilayer") -
         "        strain = SMALL",
         "        add_variables = true",
         "        eigenstrain_names = thermal_strain",
+        "        temperature = T  # couples the thermal strain into the Jacobian",
         "        generate_output = 'stress_xx'",
         "      []",
         "    []",
@@ -228,7 +231,9 @@ def bilayer_input(p: dict[str, float], cells: int, file_base: str = "bilayer") -
         "  solve_type = NEWTON",
         "  petsc_options_iname = '-pc_type'",
         "  petsc_options_value = 'lu'",
-        "  nl_rel_tol = 1e-12",
+        "  automatic_scaling = true",
+        "  line_search = none",
+        "  nl_rel_tol = 1e-10",
         "  nl_abs_tol = 1e-14",
         "[]",
         "",
@@ -274,13 +279,13 @@ def load_blocks(q: float, history: list[tuple[float, float]] | None) -> tuple[li
         "  [top_load_history]",
         "    type = PiecewiseConstant",
         f"    x = '{' '.join(number(t) for t, _ in points)}'",
-        f"    y = '{' '.join(number(v) for _, v in points)}'",
+        f"    y = '{' '.join(number(0.0 - v) for _, v in points)}'",  # compressive, along -z
         "    direction = LEFT_INCLUSIVE",
         "  []",
         "[]",
         "",
     ]
-    return functions, ["    type = FunctionNeumannBC", "    function = top_load_history", "    scale_factor = -1"]
+    return functions, ["    type = FunctionNeumannBC", "    function = top_load_history"]
 
 
 def consolidation_input(p: dict[str, float], cells: int, times: list[float], file_base: str = "consolidation",
@@ -291,6 +296,12 @@ def consolidation_input(p: dict[str, float], cells: int, times: list[float], fil
     permeability = float(p["kappa"]) * VISCOSITY
     kf = fluid_bulk_modulus(p)
     nodes = [(0.0, 0.0, H * k / cells) for k in range(cells + 1)]
+    # The residuals are in newtons (mechanics) and cubic metres per second
+    # (fluid). Scaling both by their natural sizes, the load on the unit
+    # cross-section and the drained flux kappa q / H through it, makes the
+    # nonlinear tolerances below dimensionless and reachable above roundoff.
+    load = max([abs(q)] + [abs(value) for _, value in (load_history or [])]) or 1.0
+    force_scale, flux_scale = load * 1.0, float(p["kappa"]) * load * 1.0 / H
     lines = [
         "# Terzaghi consolidation with compressible constituents: a laterally",
         "# confined column, drained at the top (z = H) where the load q acts, sealed",
@@ -321,12 +332,16 @@ def consolidation_input(p: dict[str, float], cells: int, times: list[float], fil
         "",
         "[Variables]",
         "  [disp_x]",
+        f"    scaling = {number(1.0 / force_scale)}",
         "  []",
         "  [disp_y]",
+        f"    scaling = {number(1.0 / force_scale)}",
         "  []",
         "  [disp_z]",
+        f"    scaling = {number(1.0 / force_scale)}",
         "  []",
         "  [porepressure]",
+        f"    scaling = {number(1.0 / flux_scale)}",
         "  []",
         "[]",
         "",
@@ -428,8 +443,9 @@ def consolidation_input(p: dict[str, float], cells: int, times: list[float], fil
         "  solve_type = NEWTON",
         "  petsc_options_iname = '-pc_type'",
         "  petsc_options_value = 'lu'",
-        "  nl_rel_tol = 1e-12",
-        "  nl_abs_tol = 1e-12",
+        "  line_search = none",
+        "  nl_rel_tol = 1e-10",
+        "  nl_abs_tol = 1e-10",
         "  start_time = 0",
         f"  end_time = {number(times[-1])}",
         "  [TimeStepper]",

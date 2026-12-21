@@ -17,7 +17,7 @@ A MOOSE executable with the heat_transfer, solid_mechanics and porous_flow modul
 2. For training data, use `generate-solver-data` with `--backend moose-bilayer` or `--backend moose-consolidation`, after a mesh study with `verify-solver-data`'s `check_convergence.py --backend ...`.
 3. For an audit with MOOSE as the model, or as the reference beside a surrogate, run `run_audit.py` with `scripts/adapter_bilayer.py` or `scripts/adapter_consolidation.py` and the matching spec in `audit-multiphysics-coupling/references/`.
 4. For another coupled problem, add an input writer to `scripts/moose_problems.py` in the same style (`references/moose-inputs.md`): parameters from the spec, PointValue postprocessors at every node, a CSV output, and an exact or manufactured solution to compare with before any sweep.
-5. Record the MOOSE version from the report with every dataset and audit.
+5. Record the MOOSE version from the report with every dataset and audit. The pack was checked end to end with the conda package `moose` 2026.12.14.
 
 ## Required Evidence
 

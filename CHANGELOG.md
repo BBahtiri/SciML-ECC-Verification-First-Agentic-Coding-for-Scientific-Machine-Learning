@@ -19,7 +19,7 @@
 - Add `audit-multiphysics-coupling` with three coupled reference problems (thermo-elastic bilayer, Terzaghi consolidation, phase-field bar), their specs with 40 contracts, coupled solvers and a self-test with ten coupling defects.
 - Add `explain-multiphysics-coupling` with SymPy checks of the coupled derivation and split stability, and a consolidation reference case.
 - Add `implement-coupled-surrogate` and `implement-mesh-graph-surrogate`, each with a reference case and planted mistakes.
-- Add `run-moose-solver`: MOOSE inputs, runs and parsed output for the bilayer and consolidation, data backends for `generate-solver-data` and audit adapters; its tests skip without MOOSE.
+- Add `run-moose-solver`: MOOSE inputs, runs and parsed output for the bilayer and consolidation, data backends for `generate-solver-data` and audit adapters, checked end to end against the MOOSE 2026.12.14 conda package; its tests skip without MOOSE.
 - Add the `thermo-mechanics` and `poro-mechanics` profiles; extend `multiphysics-fracture`, `constitutive-modeling`, `math-tutor`, `neural-operators` and `solver-data`; add seven verified sources.
 - Grow the mutation cases from 23 to 33 and add the `multiphysics-coupling` example.
 

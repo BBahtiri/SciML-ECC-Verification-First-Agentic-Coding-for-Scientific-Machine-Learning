@@ -79,7 +79,7 @@ python .sciml-ecc/skills/audit-multiphysics-coupling/scripts/selftest.py
 python .sciml-ecc/skills/run-moose-solver/scripts/check_moose.py --require
 ```
 
-`run-moose-solver` writes MOOSE inputs from the specs (heat_transfer, solid_mechanics and porous_flow modules), parses the CSV output into the spec's coordinates, and plugs MOOSE into `generate-solver-data` (`--backend moose-bilayer`, `moose-consolidation`) and into `run_audit.py` through two adapters. MOOSE comes from INL's conda channel; without it every MOOSE test is skipped. Declarative packs carry no scripts, so the MOOSE support ships as a built-in skill rather than a pack.
+`run-moose-solver` writes MOOSE inputs from the specs (heat_transfer, solid_mechanics and porous_flow modules), parses the CSV output into the spec's coordinates, and plugs MOOSE into `generate-solver-data` (`--backend moose-bilayer`, `moose-consolidation`) and into `run_audit.py` through two adapters. MOOSE comes from INL's conda channel; without it every MOOSE test is skipped. Against the MOOSE 2026.12.14 package the bilayer temperatures match the exact solution to roundoff, displacement and stress to 0.1 percent with 50 cells, the column's pressure to 1.5 percent and its settlement to 0.8 percent, and every deciding contract passes; the run takes about six minutes. Declarative packs carry no scripts, so the MOOSE support ships as a built-in skill rather than a pack.
 
 ## Uncertainty and Solver Data
 

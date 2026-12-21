@@ -6,10 +6,17 @@
 
 Snapshots (the parameter ``t``) come from one cached run per parameter set to
 three consolidation times, or to ``t`` if later, with STEPS geometric steps,
-linear in time between steps. Cases with ``times`` run their own history,
-with the load ``q`` held from t = 0 or the history in ``loads["q"]``. CELLS
-cells over the depth (env SCIML_MOOSE_CELLS, default 50); ``resolution`` in a
-case sets the number of cells.
+linear in time between steps. The run's time grid depends only on the
+parameters and that end time, never on earlier calls, so runs at different
+resolutions share their time error and a grid study sees the spatial error
+alone. MOOSE's PorousFlow time derivatives are backward Euler, first order in
+the step, and the energy-balance contract needs about 300 steps to close its
+budget to 0.5 percent, hence the default of 400 (env SCIML_MOOSE_STEPS).
+
+Cases with ``times`` run their own history, with the load ``q`` held from
+t = 0 or the history in ``loads["q"]``. CELLS cells over the depth (env
+SCIML_MOOSE_CELLS, default 50); ``resolution`` in a case sets the number of
+cells.
 """
 
 from __future__ import annotations
@@ -25,7 +32,7 @@ import moose_problems as mp  # noqa: E402
 
 PROBLEM = "terzaghi-consolidation"
 CELLS = int(os.environ.get("SCIML_MOOSE_CELLS", "50"))
-STEPS = int(os.environ.get("SCIML_MOOSE_STEPS", "80"))
+STEPS = int(os.environ.get("SCIML_MOOSE_STEPS", "400"))
 CACHE: dict[tuple, dict[str, Any]] = {}
 
 
@@ -46,9 +53,9 @@ def snapshot(p: dict[str, float], xs: list[float], cells: int) -> dict[str, list
     if t <= 0:
         return {"p": [0.0] * len(xs), "u": [0.0] * len(xs)}
     base = {k: float(v) for k, v in p.items() if k != "t"}
-    key = (cells, *sorted(base.items()))
-    if key not in CACHE or CACHE[key]["times"][-1] < t:
-        end = max(t, 3 * consolidation_time(base))
+    end = max(t, 3 * consolidation_time(base))
+    key = (cells, end, *sorted(base.items()))
+    if key not in CACHE:
         CACHE[key] = mp.run(PROBLEM, base, cells, mp.consolidation_times(base, end, STEPS))
     pressures, displacements = at(CACHE[key], xs, t)
     return {"p": pressures, "u": displacements}
