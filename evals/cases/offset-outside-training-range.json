@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "offset-outside-training-range",
+  "profile": "physics-ai-core",
+  "category": "generalization",
+  "description": "Detect a defect that appears only for inputs away from the nominal case.",
+  "mutation": "Add a boundary offset only when the length exceeds 3, while the nominal length is 2.",
+  "expectedFindings": [
+    "The contract passes at nominal inputs and fails once the search varies the length.",
+    "Only searching the declared parameter ranges finds it."
+  ],
+  "verificationSignals": [
+    "Worst violation over searched parameters",
+    "Nominal violation below tolerance"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "offset-outside-training-range"
+  }
+}

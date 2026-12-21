@@ -7,9 +7,14 @@
   "domain": {
     "description": "Straight bar on 0 <= x <= L, fixed at x = 0 and loaded at x = L.",
     "geometry": "interval [0, L]",
-    "characteristicLength": { "value": 2.0, "unit": "m" }
+    "characteristicLength": {
+      "value": 2.0,
+      "unit": "m"
+    }
   },
-  "time": { "kind": "steady" },
+  "time": {
+    "kind": "steady"
+  },
   "fields": [
     {
       "name": "u",
@@ -102,11 +107,22 @@
       "check": {
         "method": "Evaluate the predicted field at x = 0.",
         "metric": "|u_h(0)|",
-        "tolerance": { "value": 1e-10, "relative": false }
+        "tolerance": {
+          "value": 1e-10,
+          "relative": false
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A model that adds a constant offset to u."
+      "brokenModel": "A model that adds a constant offset to u.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "u",
+          "points": [[0]],
+          "value": 0
+        }
+      }
     },
     {
       "id": "global-equilibrium",
@@ -116,11 +132,31 @@
       "check": {
         "method": "Recover the reaction from the assembled system or from N_h(0).",
         "metric": "|R_h - (q L + P)| / (q L + P)",
-        "tolerance": { "value": 1e-8, "relative": true }
+        "tolerance": {
+          "value": 1e-8,
+          "relative": true
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "An assembly that drops the end force P."
+      "brokenModel": "An assembly that drops the end force P.",
+      "probe": {
+        "check": "flux-balance-1d",
+        "args": {
+          "field": "u",
+          "flux": "EA*u_x",
+          "source": "q",
+          "stencil": "inside",
+          "step": "0.01*L",
+          "intervals": [
+            {
+              "from": 0,
+              "to": "L",
+              "flux_to": "P"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "load-superposition",
@@ -130,11 +166,24 @@
       "check": {
         "method": "Predict u(q, P), u(q, 0) and u(0, P) at the same points.",
         "metric": "max |u(q,P) - u(q,0) - u(0,P)| / max |u(q,P)|",
-        "tolerance": { "value": 1e-10, "relative": true }
+        "tolerance": {
+          "value": 1e-10,
+          "relative": true
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A surrogate with a term quadratic in P."
+      "brokenModel": "A surrogate with a term quadratic in P.",
+      "probe": {
+        "check": "superposition",
+        "args": {
+          "field": "u",
+          "loads": ["q", "P"],
+          "points": {
+            "linspace": [0, "L", 11]
+          }
+        }
+      }
     },
     {
       "id": "no-load-no-displacement",
@@ -144,25 +193,104 @@
       "check": {
         "method": "Predict u with both loads set to zero.",
         "metric": "max |u_h|",
-        "tolerance": { "value": 1e-12, "relative": false }
+        "tolerance": {
+          "value": 1e-12,
+          "relative": false
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A surrogate whose output layer has a nonzero bias."
+      "brokenModel": "A surrogate whose output layer has a nonzero bias.",
+      "probe": {
+        "check": "zero-input",
+        "args": {
+          "field": "u",
+          "loads": ["q", "P"],
+          "points": {
+            "linspace": [0, "L", 11]
+          }
+        }
+      }
     },
     {
       "id": "load-scaling",
-      "kind": "unit-consistency",
+      "kind": "superposition",
       "statement": "Scaling both loads by a factor s scales u by s.",
       "appliesTo": ["u"],
       "check": {
         "method": "Compare u(s q, s P) with s u(q, P) for s = 2 and s = 0.5.",
         "metric": "max |u(s q, s P) - s u(q, P)| / max |s u(q, P)|",
-        "tolerance": { "value": 1e-10, "relative": true }
+        "tolerance": {
+          "value": 1e-10,
+          "relative": true
+        }
       },
       "requiresReference": false,
       "fixedBefore": "training",
-      "brokenModel": "A surrogate trained on unscaled inputs that saturates at large loads."
+      "brokenModel": "A surrogate trained on unscaled inputs that saturates at large loads.",
+      "probe": {
+        "check": "superposition",
+        "args": {
+          "field": "u",
+          "loads": ["q", "P"],
+          "points": {
+            "linspace": [0, "L", 11]
+          },
+          "factor": [2.0, 0.5],
+          "additivity": false
+        }
+      }
+    },
+    {
+      "id": "unit-change",
+      "kind": "unit-consistency",
+      "statement": "Measuring lengths in a unit 10 times larger and forces in a unit 3 times larger scales u by 10.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Predict u with L, x, q, P and EA converted to the new units and compare with 10 u.",
+        "metric": "max |u' - 10 u| / max |10 u|",
+        "tolerance": {
+          "value": 1e-10,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that hard-codes the training length L = 2 m in one term.",
+      "probe": {
+        "check": "unit-scaling",
+        "args": {
+          "field": "u",
+          "points": {
+            "linspace": [0, "L", 11]
+          },
+          "scales": {
+            "length": 10.0,
+            "force": 3.0
+          },
+          "dimensions": {
+            "L": {
+              "length": 1
+            },
+            "EA": {
+              "force": 1
+            },
+            "q": {
+              "force": 1,
+              "length": -1
+            },
+            "P": {
+              "force": 1
+            }
+          },
+          "coordinates": {
+            "length": 1
+          },
+          "output": {
+            "length": 1
+          }
+        }
+      }
     },
     {
       "id": "energy-error-rate",
@@ -172,7 +300,10 @@
       "check": {
         "method": "Solve on 4, 8, 16 and 32 elements and fit the energy-norm error rate.",
         "metric": "|observed rate - 1|",
-        "tolerance": { "value": 0.1, "relative": false }
+        "tolerance": {
+          "value": 0.1,
+          "relative": false
+        }
       },
       "requiresReference": true,
       "fixedBefore": "training",

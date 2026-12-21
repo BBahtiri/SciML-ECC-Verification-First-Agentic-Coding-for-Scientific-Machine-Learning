@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "damage-healing",
+  "profile": "constitutive-modeling",
+  "category": "thermodynamics",
+  "description": "Detect a damage model that heals on unloading.",
+  "mutation": "Use the current strain instead of the strain history maximum to drive damage.",
+  "expectedFindings": [
+    "Damage decreases during unloading, violating irreversibility."
+  ],
+  "verificationSignals": [
+    "Bounds contract with a monotone damage requirement",
+    "Validation error on monotonic loading"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "damage-healing"
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "checkedAt": "2026-12-21",
+  "frameworks": {
+    "fenicsx": {
+      "distribution": "fenics-dolfinx",
+      "import": "dolfinx",
+      "version": "0.11.0",
+      "python": null,
+      "install": "micromamba create -n fenicsx -c conda-forge fenics-dolfinx",
+      "docs": "https://docs.fenicsproject.org/dolfinx/main/python/"
+    },
+    "physicsnemo": {
+      "distribution": "nvidia-physicsnemo",
+      "import": "physicsnemo",
+      "version": "2.3.0",
+      "python": ">=3.11,<3.15",
+      "install": "pip install nvidia-physicsnemo",
+      "docs": "https://docs.nvidia.com/physicsnemo/index.html",
+      "handover": ["physicsnemo-discover", "physicsnemo-shard-tensor"]
+    },
+    "neuraloperator": {
+      "distribution": "neuraloperator",
+      "import": "neuralop",
+      "version": "2.0.0",
+      "python": ">=3.9",
+      "install": "pip install neuraloperator",
+      "docs": "https://neuraloperator.github.io/dev/index.html"
+    },
+    "deepxde": {
+      "distribution": "deepxde",
+      "import": "deepxde",
+      "version": "1.15.1",
+      "python": ">=3.9",
+      "install": "pip install deepxde",
+      "docs": "https://deepxde.readthedocs.io"
+    },
+    "pytorch": {
+      "distribution": "torch",
+      "import": "torch",
+      "version": "2.16.0",
+      "python": ">=3.11",
+      "install": "pip install torch",
+      "docs": "https://pytorch.org/docs"
+    },
+    "jax": {
+      "distribution": "jax",
+      "import": "jax",
+      "version": "0.12.2",
+      "python": ">=3.12",
+      "install": "pip install jax",
+      "docs": "https://github.com/jax-ml/jax"
+    },
+    "pytorch-geometric": {
+      "distribution": "torch-geometric",
+      "import": "torch_geometric",
+      "version": "2.8.1",
+      "python": ">=3.10",
+      "install": "pip install torch-geometric",
+      "docs": "https://pytorch-geometric.readthedocs.io"
+    },
+    "scikit-learn": {
+      "distribution": "scikit-learn",
+      "import": "sklearn",
+      "version": "1.10.0",
+      "python": ">=3.12",
+      "install": "pip install scikit-learn",
+      "docs": "https://scikit-learn.org"
+    },
+    "pymor": {
+      "distribution": "pymor",
+      "import": "pymor",
+      "version": "2026.2.0",
+      "python": ">=3.12",
+      "install": "pip install pymor",
+      "docs": "https://docs.pymor.org"
+    },
+    "numpy": {
+      "distribution": "numpy",
+      "import": "numpy",
+      "version": "2.5.5",
+      "python": ">=3.12",
+      "install": "pip install numpy",
+      "docs": "https://numpy.org/doc/"
+    }
+  },
+  "methods": {
+    "solve-directly": [
+      {
+        "framework": "fenicsx",
+        "entry": "dolfinx.fem.petsc.LinearProblem, dolfinx.fem.petsc.NonlinearProblem",
+        "note": "LinearProblem needs petsc_options_prefix; generate-solver-data ships a FEniCSx backend."
+      }
+    ],
+    "reduced-order-model": [
+      {
+        "framework": "pymor",
+        "entry": "pymor.algorithms.pod.pod",
+        "note": "POD and reduced bases; snapshots from generate-solver-data."
+      },
+      {
+        "framework": "numpy",
+        "entry": "numpy.linalg.svd",
+        "note": "POD by hand on a snapshot matrix with a regression on the coefficients."
+      }
+    ],
+    "regression-surrogate": [
+      {
+        "framework": "scikit-learn",
+        "entry": "sklearn.gaussian_process.GaussianProcessRegressor",
+        "note": "Few scalar inputs; give intervals with quantify-uncertainty, not the GP variance alone."
+      },
+      {
+        "framework": "pytorch",
+        "entry": "torch.nn.Sequential",
+        "note": "Small network when the GP is too slow for the data size."
+      }
+    ],
+    "pinn": [
+      {
+        "framework": "deepxde",
+        "entry": "deepxde.data.PDE, deepxde.data.TimePDE, deepxde.nn.FNN, deepxde.Model",
+        "note": "Choose the backend with DDE_BACKEND (pytorch, jax, tensorflow, tensorflow.compat.v1, paddle)."
+      },
+      {
+        "framework": "physicsnemo",
+        "entry": "physicsnemo.models.mlp.FullyConnected",
+        "note": "Network only; write the residual loss with implement-pinn-loss."
+      },
+      {
+        "framework": "pytorch",
+        "entry": "torch.autograd.grad",
+        "note": "Hand-written residuals when the library hides too much."
+      },
+      {
+        "framework": "jax",
+        "entry": "jax.grad, jax.vmap",
+        "note": "Hand-written residuals with forward-mode derivatives."
+      }
+    ],
+    "vpinn": [
+      {
+        "framework": "pytorch",
+        "entry": "torch.autograd.grad",
+        "note": "None of the mapped libraries ships a VPINN model; write the weak-form loss with implement-vpinn-weak-form."
+      },
+      {
+        "framework": "jax",
+        "entry": "jax.grad, jax.vmap",
+        "note": "Same as PyTorch; quadrature and test functions are part of the loss."
+      }
+    ],
+    "neural-operator": [
+      {
+        "framework": "neuraloperator",
+        "entry": "neuralop.models.FNO, neuralop.models.TFNO",
+        "note": "FNO(n_modes=(16, 16), in_channels=..., out_channels=..., hidden_channels=...) on regular grids."
+      },
+      {
+        "framework": "physicsnemo",
+        "entry": "physicsnemo.models.fno.FNO, physicsnemo.models.afno.AFNO",
+        "note": "FNO(in_channels, out_channels, dimension=2, num_fno_modes=16); hand over to physicsnemo-discover for training recipes."
+      },
+      {
+        "framework": "deepxde",
+        "entry": "deepxde.nn.DeepONetCartesianProd, deepxde.data.TripleCartesianProd",
+        "note": "DeepONet when inputs are sampled at fixed sensor points."
+      }
+    ],
+    "mesh-graph-network": [
+      {
+        "framework": "physicsnemo",
+        "entry": "physicsnemo.models.meshgraphnet.MeshGraphNet",
+        "note": "MeshGraphNet(input_dim_nodes, input_dim_edges, output_dim); BiStrideMeshGraphNet for large meshes."
+      },
+      {
+        "framework": "pytorch-geometric",
+        "entry": "torch_geometric.nn.MessagePassing",
+        "note": "Write the encoder, processor and decoder yourself."
+      }
+    ],
+    "fem-ml-hybrid": [
+      {
+        "framework": "fenicsx",
+        "entry": "dolfinx.fem.petsc.NonlinearProblem",
+        "note": "The solver stays the host; the learned law supplies stress and tangent at quadrature points."
+      },
+      {
+        "framework": "pytorch",
+        "entry": "torch.func.jacrev",
+        "note": "Tangent of the learned law; check it with verify-consistent-tangent."
+      },
+      {
+        "framework": "jax",
+        "entry": "jax.jacfwd",
+        "note": "Tangent of the learned law in JAX."
+      }
+    ]
+  }
+}

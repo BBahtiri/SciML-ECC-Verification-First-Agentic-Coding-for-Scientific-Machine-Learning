@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "coupling-leak",
+  "profile": "multiphysics-fracture",
+  "category": "coupling",
+  "description": "Detect a coupled thermoelastic surrogate that produces thermal stress with the coupling switched off.",
+  "mutation": "Add a thermal stress of 0.5% of E alpha dT that does not scale with the expansion coefficient.",
+  "expectedFindings": [
+    "With the expansion coefficient set to zero, heating still produces stress.",
+    "At nominal heating the stress error is below 1%."
+  ],
+  "verificationSignals": [
+    "Uncoupled-limit contract",
+    "Validation error at nominal heating"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "coupling-leak"
+  }
+}

@@ -12,6 +12,7 @@ The catalog covers:
 - path-dependent splits and experiment configuration;
 - benchmark reporting and scientific pull-request review;
 - skill routing, physics problem specs with contracts, and explainers for FEM, PINN and VPINN, and time integration (see [`physics-ai.md`](physics-ai.md)).
+- method choice, framework mapping, executable physics contracts and black-box audits, conformal uncertainty, and solver sweeps with convergence and dataset checks (see [`physics-ai.md`](physics-ai.md)).
 
 A skill may ship `scripts/` and `references/` next to `SKILL.md`. The installer copies them, and the catalog check fails when a `SKILL.md` cites a file in inline code that the skill does not ship.
 

@@ -23,6 +23,25 @@ SCHEMA_PATH = (
     Path(__file__).resolve().parent.parent / "references" / "problem-spec.schema.json"
 )
 
+# Which contract kinds each executable probe check can test. Kept in step with
+# CHECKS in run-physics-audit/scripts/physics_contracts.py.
+PROBE_KINDS = {
+    "boundary-value": {"boundary-condition"},
+    "residual-1d": {"governing-equation"},
+    "flux-balance-1d": {"conservation", "governing-equation"},
+    "superposition": {"superposition"},
+    "zero-input": {"zero-input"},
+    "mirror-symmetry": {"symmetry"},
+    "frame-invariance": {"frame-invariance"},
+    "causality": {"causality"},
+    "cyclic-dissipation": {"thermodynamic-admissibility"},
+    "bounds": {"physical-bound"},
+    "unit-scaling": {"unit-consistency"},
+    "uncoupled-limit": {"coupling-consistency"},
+    "resolution-convergence": {"resolution-convergence"},
+    "adapter-residual": {"governing-equation", "conservation"},
+}
+
 COUPLED_FAMILIES = {
     "thermo-mechanics",
     "poro-mechanics",
@@ -72,6 +91,26 @@ def semantic_errors(spec: dict[str, Any]) -> list[str]:
                 errors.append(
                     f"contract {contract['id']} applies to unknown field {name}"
                 )
+
+    parameter_names = {parameter["name"] for parameter in spec.get("parameters", [])}
+    for contract in spec.get("contracts", []):
+        probe = contract.get("probe")
+        if probe is None:
+            continue
+        if contract["kind"] not in PROBE_KINDS.get(probe["check"], set()):
+            errors.append(
+                f"contract {contract['id']}: probe check {probe['check']} does not test {contract['kind']}"
+            )
+        field = probe["args"].get("field")
+        if field is not None and field not in field_names:
+            errors.append(f"contract {contract['id']}: probe names unknown field {field}")
+        for name in probe.get("vary", []):
+            if name not in parameter_names:
+                errors.append(f"contract {contract['id']}: probe varies unknown parameter {name}")
+        if contract.get("requiresReference"):
+            errors.append(
+                f"contract {contract['id']}: a probe runs without a reference, so requiresReference must be false"
+            )
 
     for condition in spec.get("initialConditions", []):
         if condition["field"] not in field_names:

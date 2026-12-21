@@ -5,14 +5,20 @@
   "extends": ["computational-mechanics"],
   "provenance": [
     "source-hybrid-fracture-surrogate",
-    "source-phase-field-fracture"
+    "source-phase-field-fracture",
+    "source-physics-audited-agents"
   ],
   "assets": {
     "agents": [
       "multiphysics-fracture-specialist",
       "numerical-verification-engineer"
     ],
-    "skills": ["diagnose-coupled-loss-scaling", "add-reference-comparison"],
+    "skills": [
+      "diagnose-coupled-loss-scaling",
+      "add-reference-comparison",
+      "write-physics-contracts",
+      "run-physics-audit"
+    ],
     "rules": [
       "multiphysics-coupling",
       "numerical-methods",

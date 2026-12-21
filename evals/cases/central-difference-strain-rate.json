@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "central-difference-strain-rate",
+  "profile": "constitutive-modeling",
+  "category": "causality",
+  "description": "Detect a rate-dependent material law that uses the next strain increment.",
+  "mutation": "Compute the strain rate with a centred difference that reads the next step.",
+  "expectedFindings": [
+    "Changing the strain after a step changes the stress at that step."
+  ],
+  "verificationSignals": [
+    "Causality contract on the material response",
+    "Validation error over cyclic paths"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "central-difference-strain-rate"
+  }
+}

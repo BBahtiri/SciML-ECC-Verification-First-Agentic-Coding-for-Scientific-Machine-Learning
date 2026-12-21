@@ -17,6 +17,7 @@ const expectedProfiles = [
   'multiphysics-fracture',
   'paper-reproduction',
   'physics-ai-core',
+  'solver-data',
   'vpinn',
 ]
 
@@ -62,6 +63,38 @@ describe('expanded domain profiles', () => {
       ]),
     )
   })
+
+  it('builds solver-data on physics-ai-core with the audit skills', async () => {
+    const selection = await resolveProfiles(['solver-data'], assetsPath)
+    const profileNames = selection.profiles.map(({ name }) => name)
+
+    expect(profileNames).toEqual(['core', 'physics-ai-core', 'solver-data'])
+    expect(selection.assets.skills).toEqual(
+      expect.arrayContaining([
+        'choose-physics-ai-method',
+        'map-to-framework',
+        'write-physics-contracts',
+        'run-physics-audit',
+        'quantify-uncertainty',
+        'generate-solver-data',
+        'verify-solver-data',
+      ]),
+    )
+  })
+
+  it.each(['constitutive-modeling', 'multiphysics-fracture'])(
+    'gives %s the physics audit skills',
+    async (profileName) => {
+      const selection = await resolveProfiles([profileName], assetsPath)
+
+      expect(selection.assets.skills).toEqual(
+        expect.arrayContaining([
+          'write-physics-contracts',
+          'run-physics-audit',
+        ]),
+      )
+    },
+  )
 
   it('resolves inherited profiles into one de-duplicated asset graph', async () => {
     const selection = await resolveProfiles(

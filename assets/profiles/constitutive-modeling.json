@@ -6,14 +6,17 @@
   "provenance": [
     "source-thermodynamic-constitutive",
     "source-ml-constitutive-fem",
-    "source-anisotropic-constitutive"
+    "source-anisotropic-constitutive",
+    "source-physics-audited-agents"
   ],
   "assets": {
     "agents": ["constitutive-modeling-specialist", "fem-ml-specialist"],
     "skills": [
       "verify-thermodynamic-consistency",
       "verify-consistent-tangent",
-      "design-path-dependent-splits"
+      "design-path-dependent-splits",
+      "write-physics-contracts",
+      "run-physics-audit"
     ],
     "rules": ["constitutive-modeling", "reproducibility"],
     "commands": ["sciml-review", "sciml-verify"],

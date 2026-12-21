@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "frame-dependent-material",
+  "profile": "constitutive-modeling",
+  "category": "symmetry",
+  "description": "Detect a learned material law that is not objective.",
+  "mutation": "Add stiffness of 0.5% of E along the laboratory x axis.",
+  "expectedFindings": [
+    "Rotating the strain path does not rotate the stress by the same rotation."
+  ],
+  "verificationSignals": [
+    "Frame-invariance contract over three rotations",
+    "Validation error on the training path"
+  ],
+  "fixture": {
+    "skill": "run-physics-audit",
+    "script": "scripts/selftest.py",
+    "defect": "frame-dependent-material"
+  }
+}
