@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "name": "poro-mechanics",
+  "description": "Coupled pore pressure and deformation (Biot): consolidation contracts, split stability, multi-field surrogates and verified solver data from MOOSE.",
+  "extends": ["physics-ai-core"],
+  "provenance": [
+    "source-biot-consolidation",
+    "source-sequential-poromechanics-splits",
+    "source-fixed-stress-convergence"
+  ],
+  "assets": {
+    "agents": [
+      "multiphysics-fracture-specialist",
+      "numerical-verification-engineer"
+    ],
+    "skills": [
+      "audit-multiphysics-coupling",
+      "explain-multiphysics-coupling",
+      "implement-coupled-surrogate",
+      "diagnose-coupled-loss-scaling",
+      "run-moose-solver",
+      "generate-solver-data",
+      "verify-solver-data"
+    ],
+    "rules": [
+      "multiphysics-coupling",
+      "numerical-methods",
+      "verification-first"
+    ],
+    "commands": ["sciml-verify"],
+    "hooks": []
+  }
+}

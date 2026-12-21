@@ -3,7 +3,7 @@
   "name": "neural-operators",
   "description": "Function-space contracts, resolution generalization, leakage controls, and operator benchmarks.",
   "extends": ["core"],
-  "provenance": ["source-neural-operator-docs"],
+  "provenance": ["source-neural-operator-docs", "source-mesh-graph-networks"],
   "assets": {
     "agents": [
       "neural-operator-specialist",
@@ -14,7 +14,8 @@
       "implement-neural-operator",
       "add-reference-comparison",
       "add-experiment-configs",
-      "write-benchmark-report"
+      "write-benchmark-report",
+      "implement-mesh-graph-surrogate"
     ],
     "rules": [
       "reproducibility",

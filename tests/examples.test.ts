@@ -9,6 +9,7 @@ const examples = [
   'neural-operator',
   'physics-ai-explainers',
   'physics-audit',
+  'multiphysics-coupling',
 ]
 
 describe('expanded examples', () => {

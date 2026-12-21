@@ -43,10 +43,19 @@ Elastic, viscoelastic, plastic and damage models, learned or hand-written.
 
 ## Coupled Problems
 
-| Contract                  | Kind                 | Check             | Holds when                                      |
-| ------------------------- | -------------------- | ----------------- | ----------------------------------------------- |
-| Uncoupled limit           | coupling-consistency | `uncoupled-limit` | A coupling coefficient can be set to zero       |
-| Each single physics holds | governing-equation   | per field         | Write the single-field contracts for each field |
+| Contract                                | Kind                 | Check                                        | Holds when                                                     |
+| --------------------------------------- | -------------------- | -------------------------------------------- | -------------------------------------------------------------- |
+| Uncoupled limit                         | coupling-consistency | `uncoupled-limit`                            | A coupling coefficient can be set to zero                      |
+| Each single physics holds               | governing-equation   | per field                                    | Write the single-field contracts for each field                |
+| Field continuous across an interface    | coupling-consistency | `interface-continuity`                       | Perfect bonding or contact: temperature, displacement          |
+| Flux continuous across an interface     | coupling-consistency | `interface-continuity` with `left`, `right`  | Heat flux or traction, with each side's material               |
+| Coupled balance in mixed fields         | governing-equation   | `residual-1d` with `fields`                  | The coupled operator is known (total stress, fluid mass)       |
+| Energy in equals stored plus dissipated | conservation         | `energy-balance`                             | A free energy and a dissipation rate are known                 |
+| Short-time and long-time limits         | coupling-consistency | `limit-value` with `fix`                     | Undrained or drained, adiabatic or isothermal limits are known |
+| One field ignores another               | coupling-consistency | `uncoupled-limit` with `driver`              | One-way coupling: temperature ignores stiffness                |
+| No coupling, no coupled response        | coupling-consistency | `uncoupled-limit` with `set` and `expect: 0` | Setting the coupling coefficient to zero removes the response  |
+
+`audit-multiphysics-coupling` carries three worked specs (thermo-mechanics, poro-mechanics, phase-field fracture) with every contract above.
 
 ## Operators and Mesh Surrogates
 

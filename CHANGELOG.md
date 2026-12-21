@@ -15,6 +15,13 @@
 - Add the `solver-data` profile; give `constitutive-modeling` and `multiphysics-fracture` the audit skills.
 - Grow the mutation cases from 9 to 23 and let a case name the runnable defect that reproduces it.
 - Add an optional `method` block to the problem spec and the `physics-audit` example.
+- Add coupled probes: several fields in one expression, time derivatives in `t`, fixed parameters for limits, geometric point sets, and the checks `interface-continuity`, `energy-balance` and `limit-value`. Non-finite model outputs now fail a contract.
+- Add `audit-multiphysics-coupling` with three coupled reference problems (thermo-elastic bilayer, Terzaghi consolidation, phase-field bar), their specs with 40 contracts, coupled solvers and a self-test with ten coupling defects.
+- Add `explain-multiphysics-coupling` with SymPy checks of the coupled derivation and split stability, and a consolidation reference case.
+- Add `implement-coupled-surrogate` and `implement-mesh-graph-surrogate`, each with a reference case and planted mistakes.
+- Add `run-moose-solver`: MOOSE inputs, runs and parsed output for the bilayer and consolidation, data backends for `generate-solver-data` and audit adapters; its tests skip without MOOSE.
+- Add the `thermo-mechanics` and `poro-mechanics` profiles; extend `multiphysics-fracture`, `constitutive-modeling`, `math-tutor`, `neural-operators` and `solver-data`; add seven verified sources.
+- Grow the mutation cases from 23 to 33 and add the `multiphysics-coupling` example.
 
 ## 0.3.0
 

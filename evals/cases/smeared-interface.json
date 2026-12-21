@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "smeared-interface",
+  "profile": "thermo-mechanics",
+  "category": "coupling",
+  "description": "Detect a thermo-elastic surrogate that smooths the temperature across a material interface.",
+  "mutation": "Replace the two layer conductivities by one averaged conductivity.",
+  "expectedFindings": [
+    "The heat balance fails inside the stiffer layer.",
+    "The heat flux jumps across the interface."
+  ],
+  "verificationSignals": [
+    "Heat balance per layer",
+    "Interface heat flux continuity"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "smeared-interface"
+  }
+}

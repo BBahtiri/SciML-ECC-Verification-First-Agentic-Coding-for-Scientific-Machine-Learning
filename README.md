@@ -224,7 +224,7 @@ Fourteen agents cover architecture, equations, PINNs, operators, FEM-ML, inverse
 
 ## Skills
 
-Thirty-three canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, review, physics problem specs, checked math explainers, method choice and framework mapping, black-box physics audits, conformal uncertainty, and solver-generated data. Commands remain compatibility shims around skill-first workflows.
+Thirty-eight canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, review, physics problem specs, checked math explainers, method choice and framework mapping, black-box physics audits, conformal uncertainty, solver-generated data, multiphysics coupling audits and schemes, coupled and mesh graph surrogates, and MOOSE as a reference solver. Commands remain compatibility shims around skill-first workflows.
 
 ## Commands
 

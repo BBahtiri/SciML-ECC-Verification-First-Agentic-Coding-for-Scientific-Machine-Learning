@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "mechanics-leaks-into-heat",
+  "profile": "thermo-mechanics",
+  "category": "coupling",
+  "description": "Detect a one-way thermo-mechanical surrogate whose temperature depends on the stiffness.",
+  "mutation": "Scale the temperature by 1 + 0.02 log(E1 / E1 nominal), exact at the nominal modulus.",
+  "expectedFindings": [
+    "Changing the stiffness changes the temperature, found only by searching the parameter range.",
+    "At nominal parameters every field is exact."
+  ],
+  "verificationSignals": [
+    "Uncoupled-limit contract with the stiffness as driver",
+    "Parameter search, not the nominal case"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "mechanics-leaks-into-heat"
+  }
+}

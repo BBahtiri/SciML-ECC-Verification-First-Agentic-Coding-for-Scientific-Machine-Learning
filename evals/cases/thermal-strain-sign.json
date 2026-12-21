@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "thermal-strain-sign",
+  "profile": "thermo-mechanics",
+  "category": "coupling",
+  "description": "Detect a thermo-elastic model whose thermal strain enters with the wrong sign.",
+  "mutation": "Use u' + alpha T instead of u' - alpha T in the stress.",
+  "expectedFindings": [
+    "Equilibrium fails in each layer.",
+    "The traction jumps across the interface."
+  ],
+  "verificationSignals": [
+    "Coupled equilibrium residual in mixed fields",
+    "Interface traction continuity"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "thermal-strain-sign"
+  }
+}

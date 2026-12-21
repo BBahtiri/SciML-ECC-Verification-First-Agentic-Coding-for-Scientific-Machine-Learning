@@ -1,0 +1,30 @@
+---
+name: run-moose-solver
+description: Run the MOOSE multiphysics framework on coupled reference problems (thermo-elastic bilayer, Biot consolidation) as a checked solver for training data and audits, with generated input files, parsed CSV output, adapters and backends; every test skips cleanly without MOOSE.
+---
+
+# Run MOOSE Solver
+
+Use when a coupled surrogate needs data or a reference from a full multiphysics solver, or when a MOOSE model of the person's own should be checked against the coupling contracts.
+
+## Required Inputs
+
+A MOOSE executable with the heat_transfer, solid_mechanics and porous_flow modules: the prebuilt `moose` conda package from INL (`conda config --add channels https://conda.software.inl.gov/public`, then `conda create -n moose moose`) provides `moose-opt`. Set `MOOSE_EXECUTABLE` or put `moose-opt` on the PATH.
+
+## Procedure
+
+1. Run `python scripts/check_moose.py --require` once per environment and MOOSE version. It compares MOOSE with the exact solutions and audits both problems on the contracts of `audit-multiphysics-coupling`. Stop if it fails.
+2. For training data, use `generate-solver-data` with `--backend moose-bilayer` or `--backend moose-consolidation`, after a mesh study with `verify-solver-data`'s `check_convergence.py --backend ...`.
+3. For an audit with MOOSE as the model, or as the reference beside a surrogate, run `run_audit.py` with `scripts/adapter_bilayer.py` or `scripts/adapter_consolidation.py` and the matching spec in `audit-multiphysics-coupling/references/`.
+4. For another coupled problem, add an input writer to `scripts/moose_problems.py` in the same style (`references/moose-inputs.md`): parameters from the spec, PointValue postprocessors at every node, a CSV output, and an exact or manufactured solution to compare with before any sweep.
+5. Record the MOOSE version from the report with every dataset and audit.
+
+## Required Evidence
+
+- The `check_moose.py` report: errors against the exact solutions within their limits and every deciding contract passed.
+- The MOOSE version, the number of cells and the time steps of every run used.
+- For a new problem, the comparison with its exact or manufactured solution.
+
+## Stop Conditions
+
+Stop when MOOSE is missing a needed module, when a run fails or does not converge (the report quotes the end of MOOSE's log), or when the comparison with the exact solution fails. Phase-field fracture is not covered yet: use the pure-Python solver in `audit-multiphysics-coupling`.

@@ -40,6 +40,9 @@ PROBE_KINDS = {
     "uncoupled-limit": {"coupling-consistency"},
     "resolution-convergence": {"resolution-convergence"},
     "adapter-residual": {"governing-equation", "conservation"},
+    "limit-value": {"coupling-consistency", "physical-bound"},
+    "interface-continuity": {"coupling-consistency", "boundary-condition"},
+    "energy-balance": {"conservation", "thermodynamic-admissibility"},
 }
 
 COUPLED_FAMILIES = {
@@ -101,9 +104,13 @@ def semantic_errors(spec: dict[str, Any]) -> list[str]:
             errors.append(
                 f"contract {contract['id']}: probe check {probe['check']} does not test {contract['kind']}"
             )
-        field = probe["args"].get("field")
-        if field is not None and field not in field_names:
-            errors.append(f"contract {contract['id']}: probe names unknown field {field}")
+        named = [probe["args"].get("field")] + list(probe["args"].get("fields") or [])
+        for field in named:
+            if field is not None and field not in field_names:
+                errors.append(f"contract {contract['id']}: probe names unknown field {field}")
+        for name in probe.get("fix", {}):
+            if name not in parameter_names:
+                errors.append(f"contract {contract['id']}: probe fixes unknown parameter {name}")
         for name in probe.get("vary", []):
             if name not in parameter_names:
                 errors.append(f"contract {contract['id']}: probe varies unknown parameter {name}")

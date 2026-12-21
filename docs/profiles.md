@@ -19,7 +19,9 @@ Profiles are validated, composable selections of agents, canonical skills, rules
 | `molecular-graph-modeling` | Symmetry, leakage, forces, rollout stability                            |
 | `physics-ai-core`          | Skill routing, problem specs, method choice, physics audit, uncertainty |
 | `solver-data`              | Solver sweeps with provenance, convergence and dataset checks           |
-| `math-tutor`               | Checked explainers for FEM, PINN and VPINN, time integration            |
+| `math-tutor`               | Checked explainers for FEM, PINN and VPINN, time integration, coupling  |
+| `thermo-mechanics`         | Coupled heat and deformation: contracts, schemes, surrogates, MOOSE     |
+| `poro-mechanics`           | Biot consolidation: contracts, split stability, surrogates, MOOSE data  |
 
 ```bash
 sciml-ecc init --profile constitutive-modeling

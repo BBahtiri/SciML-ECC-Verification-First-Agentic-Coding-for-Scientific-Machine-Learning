@@ -23,7 +23,11 @@ Expressions in probe arguments may use the spec parameters, the coordinates
 ``x``, ``y``, ``z``, the time ``t``, ``pi``, ``e`` and ``sin``, ``cos``,
 ``tan``, ``exp``, ``log``, ``sqrt``, ``abs``, ``tanh``, ``min``, ``max``.
 Quantities on one-dimensional fields may also use ``<field>_x`` and
-``<field>_xx``, computed by central differences of the prediction.
+``<field>_xx``, computed by finite differences of the prediction, and, when
+the model takes the time as a parameter ``t``, ``<field>_t`` and
+``<field>_xt``. A probe with ``fields`` (a list) may combine several fields in
+one expression, for coupled problems. A probe may also ``fix`` parameters, as
+expressions in the others, before the check runs.
 """
 
 from __future__ import annotations
@@ -42,6 +46,19 @@ TINY = 1e-300
 
 class ContractError(ValueError):
     """A probe whose arguments or model outputs cannot be evaluated."""
+
+
+class NonFiniteOutput(ArithmeticError):
+    """A model returned NaN or infinity: the contract fails with an infinite violation."""
+
+
+def all_finite(values: Any) -> bool:
+    """True when every number in a (nested) list of outputs is finite."""
+    if isinstance(values, (int, float)):
+        return math.isfinite(values)
+    if isinstance(values, (str, bytes, dict)) or not hasattr(values, "__iter__"):
+        return True
+    return all(all_finite(value) for value in values)
 
 
 # --------------------------------------------------------------------------
@@ -161,6 +178,17 @@ class Model:
         loads: dict[str, list[float]] | None = None,
         resolution: int | None = None,
     ) -> list[Any]:
+        return self.fields([name], params, points, times, loads, resolution)[name]
+
+    def fields(
+        self,
+        names: list[str],
+        params: Params,
+        points: list[list[float]],
+        times: list[float] | None = None,
+        loads: dict[str, list[float]] | None = None,
+        resolution: int | None = None,
+    ) -> dict[str, list[Any]]:
         if self.predict is None:
             raise ContractError("this check needs a field model: the adapter defines no predict(case)")
         case: dict[str, Any] = {"parameters": dict(params), "points": [list(p) for p in points]}
@@ -171,13 +199,18 @@ class Model:
         if resolution is not None:
             case["resolution"] = resolution
         output = self.predict(case)
-        if name not in output:
-            raise ContractError(f"model output has no field {name!r}")
-        values = list(output[name])
         expected = len(times) if times is not None else len(points)
-        if len(values) != expected:
-            raise ContractError(f"field {name!r} has {len(values)} entries, expected {expected}")
-        return values
+        result = {}
+        for name in names:
+            if name not in output:
+                raise ContractError(f"model output has no field {name!r}")
+            values = list(output[name])
+            if len(values) != expected:
+                raise ContractError(f"field {name!r} has {len(values)} entries, expected {expected}")
+            if not all_finite(values):
+                raise NonFiniteOutput(f"field {name!r} has non-finite values")
+            result[name] = values
+        return result
 
     def material(self, params: Params, strain: list[Tensor], times: list[float]) -> dict[str, Any]:
         if self.respond is None:
@@ -185,6 +218,8 @@ class Model:
         output = self.respond({"parameters": dict(params), "strain": strain, "times": list(times)})
         if "stress" not in output or len(output["stress"]) != len(strain):
             raise ContractError("respond(path) must return one stress tensor per strain step")
+        if not all_finite(output["stress"]):
+            raise NonFiniteOutput("stress has non-finite values")
         return output
 
 
@@ -209,13 +244,20 @@ def coordinates(point: list[float]) -> dict[str, float]:
 
 
 def resolve_points(spec: Any, params: Params) -> list[list[float]]:
-    """Points as a list of coordinate lists, or {"linspace": [start, stop, count]}."""
+    """Points as a list of coordinate lists, {"linspace": [start, stop, count]} or
+    {"geomspace": [start, stop, count]} (both ends positive)."""
     if isinstance(spec, dict) and "linspace" in spec:
         start, stop, count = spec["linspace"]
         a, b, n = evaluate(start, params), evaluate(stop, params), int(count)
         if n < 2:
             raise ContractError("linspace needs at least two points")
         return [[a + (b - a) * i / (n - 1)] for i in range(n)]
+    if isinstance(spec, dict) and "geomspace" in spec:
+        start, stop, count = spec["geomspace"]
+        a, b, n = evaluate(start, params), evaluate(stop, params), int(count)
+        if n < 2 or a <= 0 or b <= 0:
+            raise ContractError("geomspace needs at least two points and positive ends")
+        return [[a * (b / a) ** (i / (n - 1))] for i in range(n)]
     if not isinstance(spec, list) or not spec:
         raise ContractError("points must be a non-empty list or a linspace")
     return [[evaluate(coordinate, params) for coordinate in point] for point in spec]
@@ -240,38 +282,75 @@ def quantity_values(
     points: list[list[float]],
     expression: Any,
 ) -> list[float]:
-    """Evaluate an expression in the field, its derivatives and the coordinates."""
-    name = args["field"]
+    """Evaluate an expression in the fields, their derivatives and the coordinates.
+
+    The fields are ``args["fields"]`` or ``[args["field"]]``. Space derivatives
+    use the stencil in ``args["stencil"]`` with step ``args["step"]``; time
+    derivatives (``_t``, and ``_xt``) use differences in the parameter ``t``
+    with the stencil ``args["time_stencil"]`` (central, backward or forward) and
+    step ``args["time_step"]`` (default 1e-3 t).
+    """
+    names = list(args.get("fields") or [args["field"]])
     compiled = compile_expression(expression)
     used = names_in(expression)
-    needs_derivatives = f"{name}_x" in used or f"{name}_xx" in used
-    if not needs_derivatives:
-        values = model.field(name, params, points)
-        return [compiled({**params, **coordinates(p), name: v}) for p, v in zip(points, values)]
-    if any(len(p) != 1 for p in points):
+    space = any(f"{n}_x" in used or f"{n}_xx" in used or f"{n}_xt" in used for n in names)
+    timed = any(f"{n}_t" in used or f"{n}_xt" in used for n in names)
+    if space and any(len(p) != 1 for p in points):
         raise ContractError("derivatives are built in for one-dimensional fields only")
-    span = max(p[0] for p in points) - min(p[0] for p in points)
-    h = evaluate(args["step"], params) if "step" in args else 1e-3 * (span or 1.0)
-    side = args.get("stencil", "central")
-    if side not in STENCILS:
-        raise ContractError(f"stencil must be one of {sorted(STENCILS)}")
-    offsets, first, second = STENCILS[side]
-    stencil = [[p[0] + k * h] for p in points for k in offsets]
-    values = model.field(name, params, stencil)
-    width = len(offsets)
-    results = []
-    for i, point in enumerate(points):
-        local = values[width * i : width * (i + 1)]
-        env = {
-            **params,
-            **coordinates(point),
-            name: local[offsets.index(0)],
-            f"{name}_x": sum(c * v for c, v in zip(first, local)) / h,
-            f"{name}_xx": sum(c * v for c, v in zip(second, local)) / (h * h),
-        }
-        results.append(compiled(env))
-    return results
 
+    if space:
+        span = max(p[0] for p in points) - min(p[0] for p in points)
+        h = evaluate(args["step"], params) if "step" in args else 1e-3 * (span or 1.0)
+        side = args.get("stencil", "central")
+        if side not in STENCILS:
+            raise ContractError(f"stencil must be one of {sorted(STENCILS)}")
+        offsets, first, second = STENCILS[side]
+        stencil = [[p[0] + k * h] for p in points for k in offsets]
+        width = len(offsets)
+
+    def snapshot(at: Params) -> list[dict[str, float]]:
+        if not space:
+            values = model.fields(names, at, points)
+            return [{n: values[n][i] for n in names} for i in range(len(points))]
+        values = model.fields(names, at, stencil)
+        rows = []
+        for i in range(len(points)):
+            row = {}
+            for n in names:
+                local = values[n][width * i : width * (i + 1)]
+                row[n] = local[offsets.index(0)]
+                row[f"{n}_x"] = sum(c * v for c, v in zip(first, local)) / h
+                row[f"{n}_xx"] = sum(c * v for c, v in zip(second, local)) / (h * h)
+            rows.append(row)
+        return rows
+
+    rows = snapshot(params)
+    if timed:
+        if "t" not in params:
+            raise ContractError("time derivatives need the time as a parameter t")
+        t = params["t"]
+        dt = evaluate(args["time_step"], params) if "time_step" in args else 1e-3 * (abs(t) or 1.0)
+        side = args.get("time_stencil", "central")
+        if side not in TIME_STENCILS:
+            raise ContractError(f"time_stencil must be one of {sorted(TIME_STENCILS)}")
+        shifted = {k: (rows if k == 0 else snapshot({**params, "t": t + k * dt})) for k, _ in TIME_STENCILS[side]}
+        keys = [n for n in names] + ([f"{n}_x" for n in names] if space else [])
+        for i, row in enumerate(rows):
+            rates = {key: sum(w * shifted[k][i][key] for k, w in TIME_STENCILS[side]) / dt for key in keys}
+            for n in names:
+                row[f"{n}_t"] = rates[n]
+                if space:
+                    row[f"{n}_xt"] = rates[f"{n}_x"]
+    return [compiled({**params, **coordinates(p), **row}) for p, row in zip(points, rows)]
+
+
+# Second-order first derivatives in time: (offset in steps, weight). One-sided
+# stencils let a check differentiate at the ends of a model's time range.
+TIME_STENCILS: dict[str, tuple[tuple[int, float], ...]] = {
+    "central": ((1, 0.5), (-1, -0.5)),
+    "backward": ((0, 1.5), (-1, -2.0), (-2, 0.5)),
+    "forward": ((0, -1.5), (1, 2.0), (2, -0.5)),
+}
 
 # Second-order finite differences: offsets in steps of h, then the weights of
 # the first and the second derivative. One-sided stencils stay inside the
@@ -391,7 +470,8 @@ def strain_path(spec: dict[str, Any], params: Params) -> tuple[list[Tensor], lis
 def boundary_value(model: Model, args: dict[str, Any], params: Params) -> Measurement:
     """A prescribed value or flux (``quantity``) at boundary points."""
     points = resolve_points(args["points"], params)
-    values = quantity_values(model, args, params, points, args.get("quantity", args["field"]))
+    default = (args.get("fields") or [args.get("field")])[0]
+    values = quantity_values(model, args, params, points, args.get("quantity", default))
     target = compile_expression(args.get("value", 0.0))
     targets = [target({**params, **coordinates(p)}) for p in points]
     errors = [abs(v - t) for v, t in zip(values, targets)]
@@ -720,8 +800,83 @@ def adapter_residual(model: Model, args: dict[str, Any], params: Params) -> Meas
     points = resolve_points(args["points"], params)
     output = model.residual({"parameters": dict(params), "points": points})
     values = list(output["residual"])
+    if not all_finite(values):
+        raise NonFiniteOutput("residual has non-finite values")
     scale = float(output.get("scale", 1.0))
     return Measurement(max_abs(values), scale_or(args, params, scale))
+
+
+def interface_continuity(model: Model, args: dict[str, Any], params: Params) -> Measurement:
+    """A quantity matches across an interface: ``left`` just before each point of
+    ``at``, ``right`` just after it, with one-sided stencils that stay on their side.
+
+    ``left`` and ``right`` default to ``quantity`` and then to the field; use
+    them when the material changes across the interface (``k1*T_x`` against
+    ``k2*T_x``, say). ``gap`` is the distance from the interface (default
+    1e-9 of the step).
+    """
+    default = args.get("quantity", (args.get("fields") or [args.get("field")])[0])
+    left_expr, right_expr = args.get("left", default), args.get("right", default)
+    jumps, scales = [], []
+    for at in args["at"]:
+        x = evaluate(at, params)
+        h = evaluate(args["step"], params) if "step" in args else 1e-3 * (abs(x) or 1.0)
+        gap = evaluate(args["gap"], params) if "gap" in args else 1e-9 * h
+        step_args = {**args, "step": h}
+        left = quantity_values(model, {**step_args, "stencil": "backward"}, params, [[x - gap]], left_expr)[0]
+        right = quantity_values(model, {**step_args, "stencil": "forward"}, params, [[x + gap]], right_expr)[0]
+        jumps.append(left - right)
+        scales.append(max(abs(left), abs(right)))
+    return Measurement(max_abs(jumps), scale_or(args, params, max(scales)), {"jump": jumps})
+
+
+def energy_balance(model: Model, args: dict[str, Any], params: Params) -> Measurement:
+    """Work done on the body equals the change of stored energy plus the energy dissipated.
+
+    The model takes the time as the parameter ``t``. ``stored`` and
+    ``dissipation`` (a rate, default 0) are densities integrated over
+    ``domain`` with five Gauss points in each of ``cells`` cells; ``power`` is
+    ``{"points": ..., "quantity": ...}``, summed over its points, such as the
+    load times the boundary velocity. Work and dissipation are integrated over
+    ``times`` by the trapezoidal rule; time derivatives are one-sided at the
+    first and last time, so the model is never asked outside the time range.
+    The violation is the largest ``work - (stored - stored at the first time)
+    - dissipated``.
+    """
+    names = list(args.get("fields") or [args["field"]])
+    a, b = (evaluate(v, params) for v in args["domain"])
+    cells = int(args.get("cells", 20))
+    width = (b - a) / cells
+    nodes = [[a + width * (c + 0.5 + 0.5 * xi)] for c in range(cells) for xi, _ in GAUSS_5]
+    weights = [0.5 * width * w for _ in range(cells) for _, w in GAUSS_5]
+    times = resolve_times(args["times"], params)
+    power_spec = args["power"]
+    base = {key: value for key, value in args.items() if key in ("step", "time_step")}
+    base["fields"] = names
+    power_args = {**base, "stencil": power_spec.get("stencil", "central")}
+    if "step" in power_spec:
+        power_args["step"] = power_spec["step"]
+    stored, dissipation, power = [], [], []
+    for n, t in enumerate(times):
+        at = {**params, "t": t}
+        side = "forward" if n == 0 else ("backward" if n == len(times) - 1 else "central")
+        base["time_stencil"] = power_args["time_stencil"] = side
+        stored.append(sum(w * v for w, v in zip(weights, quantity_values(model, base, at, nodes, args["stored"]))))
+        rate = args.get("dissipation", 0.0)
+        dissipation.append(
+            sum(w * v for w, v in zip(weights, quantity_values(model, base, at, nodes, rate))) if rate != 0.0 else 0.0
+        )
+        points = resolve_points(power_spec["points"], at)
+        power.append(sum(quantity_values(model, power_args, at, points, power_spec["quantity"])))
+    work, dissipated, imbalance = 0.0, 0.0, [0.0]
+    for n in range(1, len(times)):
+        dt = times[n] - times[n - 1]
+        work += 0.5 * dt * (power[n] + power[n - 1])
+        dissipated += 0.5 * dt * (dissipation[n] + dissipation[n - 1])
+        imbalance.append(work - (stored[n] - stored[0]) - dissipated)
+    scale = max(max(abs(v - stored[0]) for v in stored), abs(work), abs(dissipated))
+    detail = {"work": work, "stored_change": stored[-1] - stored[0], "dissipated": dissipated}
+    return Measurement(max_abs(imbalance), scale_or(args, params, scale), detail)
 
 
 @dataclass(frozen=True)
@@ -743,6 +898,9 @@ CHECKS: dict[str, Check] = {
     "bounds": Check(("physical-bound",), bounds),
     "unit-scaling": Check(("unit-consistency",), unit_scaling),
     "uncoupled-limit": Check(("coupling-consistency",), uncoupled_limit),
+    "limit-value": Check(("coupling-consistency", "physical-bound"), boundary_value),
+    "interface-continuity": Check(("coupling-consistency", "boundary-condition"), interface_continuity),
+    "energy-balance": Check(("conservation", "thermodynamic-admissibility"), energy_balance),
     "resolution-convergence": Check(("resolution-convergence",), resolution_convergence),
     "adapter-residual": Check(("governing-equation", "conservation"), adapter_residual),
 }
@@ -779,9 +937,13 @@ def audit_contract(
     tolerance = contract["check"]["tolerance"]
     relative = bool(tolerance["relative"])
     args = probe.get("args", {})
+    fixed = probe.get("fix", {})
 
     def score(params: Params) -> tuple[float, Measurement]:
-        measurement = check.run(model, args, params)
+        try:
+            measurement = check.run(model, args, with_values(params, fixed) if fixed else params)
+        except NonFiniteOutput as error:
+            return math.inf, Measurement(math.inf, 1.0, {"non_finite": str(error)})
         value = measurement.violation(relative)
         return (math.inf if math.isnan(value) else value), measurement
 
@@ -789,7 +951,7 @@ def audit_contract(
         nominal_value, measurement = score(nominal)
         worst_value, worst_params, worst_measurement = nominal_value, dict(nominal), measurement
         searched = 0
-        vary = [name for name in probe.get("vary", sorted(ranges)) if name in ranges]
+        vary = [name for name in probe.get("vary", sorted(ranges)) if name in ranges and name not in fixed]
         if probe.get("search", True) and budget > 0 and vary:
             rng = random.Random(seed)
             for _ in range(budget // 2):

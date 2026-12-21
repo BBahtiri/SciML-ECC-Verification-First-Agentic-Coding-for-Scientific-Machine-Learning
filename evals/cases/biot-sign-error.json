@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "biot-sign-error",
+  "profile": "poro-mechanics",
+  "category": "coupling",
+  "description": "Detect a poro-elastic model that adds the pore pressure to the effective stress.",
+  "mutation": "Flip the sign of alpha p in the total stress.",
+  "expectedFindings": [
+    "Total stress does not carry the load.",
+    "The fluid mass balance fails."
+  ],
+  "verificationSignals": [
+    "Total-stress equilibrium in mixed fields",
+    "Fluid mass balance residual"
+  ],
+  "fixture": {
+    "skill": "audit-multiphysics-coupling",
+    "script": "scripts/selftest.py",
+    "defect": "biot-sign-error"
+  }
+}

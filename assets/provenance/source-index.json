@@ -312,6 +312,94 @@
       "evidence": [
         "DOLFINx 0.11 solves linear variational problems with dolfinx.fem.petsc.LinearProblem, which takes a PETSc options prefix."
       ]
+    },
+    {
+      "id": "source-biot-consolidation",
+      "type": "publication",
+      "title": "General Theory of Three-Dimensional Consolidation",
+      "url": "https://doi.org/10.1063/1.1712886",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["poro-mechanics", "multiphysics"],
+      "evidence": [
+        "Pore pressure and skeleton deformation are coupled through a storage law and a total stress that includes the pore pressure.",
+        "One-dimensional consolidation under a constant load is a diffusion problem for the pore pressure."
+      ]
+    },
+    {
+      "id": "source-sequential-poromechanics-splits",
+      "type": "publication",
+      "title": "Stability and convergence of sequential methods for coupled flow and geomechanics: Fixed-stress and fixed-strain splits",
+      "url": "https://doi.org/10.1016/j.cma.2010.12.022",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["poro-mechanics", "coupling-schemes", "multiphysics"],
+      "evidence": [
+        "The drained split is only conditionally stable, with a limit set by the coupling strength.",
+        "The fixed-stress split is unconditionally stable."
+      ]
+    },
+    {
+      "id": "source-fixed-stress-convergence",
+      "type": "publication",
+      "title": "Convergence of iterative coupling for coupled flow and geomechanics",
+      "url": "https://doi.org/10.1007/s10596-012-9318-y",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["poro-mechanics", "coupling-schemes"],
+      "evidence": [
+        "The fixed-stress iteration is a contraction, with a factor set by the stabilisation term and the storage."
+      ]
+    },
+    {
+      "id": "source-phase-field-operator-split",
+      "type": "publication",
+      "title": "A phase field model for rate-independent crack propagation: Robust algorithmic implementation based on operator splits",
+      "url": "https://doi.org/10.1016/j.cma.2010.04.011",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["phase-field-fracture", "coupling-schemes", "multiphysics"],
+      "evidence": [
+        "A history field of the largest tensile energy drives the damage and enforces irreversibility in a staggered scheme.",
+        "Only the tensile part of the strain energy is degraded."
+      ]
+    },
+    {
+      "id": "source-variational-fracture",
+      "type": "publication",
+      "title": "Numerical experiments in revisited brittle fracture",
+      "url": "https://doi.org/10.1016/S0022-5096(99)00028-9",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["phase-field-fracture"],
+      "evidence": [
+        "Brittle fracture is approximated by a regularised energy with a damage field and a length scale."
+      ]
+    },
+    {
+      "id": "source-phase-field-nucleation",
+      "type": "publication",
+      "title": "Crack nucleation in variational phase-field models of brittle fracture",
+      "url": "https://doi.org/10.1016/j.jmps.2017.09.006",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["phase-field-fracture"],
+      "evidence": [
+        "The homogeneous solution of a phase-field bar has a strength that depends on the length scale."
+      ]
+    },
+    {
+      "id": "source-thermomechanical-split",
+      "type": "publication",
+      "title": "A new unconditionally stable fractional step method for non-linear coupled thermomechanical problems",
+      "url": "https://doi.org/10.1002/nme.1620350408",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["thermo-mechanics", "coupling-schemes", "multiphysics"],
+      "evidence": [
+        "The isothermal split of coupled thermo-elasticity is only conditionally stable.",
+        "An adiabatic split followed by heat conduction at fixed configuration is unconditionally stable."
+      ]
     }
   ]
 }

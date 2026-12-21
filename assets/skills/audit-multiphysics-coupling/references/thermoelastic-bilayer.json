@@ -1,0 +1,596 @@
+{
+  "specVersion": 1,
+  "id": "thermoelastic-bilayer",
+  "title": "Heated two-layer bar, clamped at both ends",
+  "physics": ["thermo-mechanics", "heat-transfer", "linear-elasticity"],
+  "dimension": 1,
+  "domain": {
+    "description": "Bar on 0 <= x <= L of two materials joined at x = a, heated by a uniform source, ends held at the reference temperature and clamped.",
+    "geometry": "interval [0, L] with an interface at x = a",
+    "characteristicLength": {
+      "value": 1.0,
+      "unit": "m"
+    }
+  },
+  "time": {
+    "kind": "steady"
+  },
+  "fields": [
+    {
+      "name": "T",
+      "kind": "scalar",
+      "unit": "K",
+      "description": "Temperature rise above the reference"
+    },
+    {
+      "name": "u",
+      "kind": "scalar",
+      "unit": "m",
+      "description": "Axial displacement"
+    },
+    {
+      "name": "sigma",
+      "kind": "scalar",
+      "unit": "Pa",
+      "description": "Axial stress, E (u' - alpha T)"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "L",
+      "value": 1.0,
+      "unit": "m",
+      "description": "Bar length",
+      "range": [0.6, 2.0]
+    },
+    {
+      "name": "a",
+      "value": 0.4,
+      "unit": "m",
+      "description": "Interface position"
+    },
+    {
+      "name": "k1",
+      "value": 50.0,
+      "unit": "W/(m*K)",
+      "description": "Conductivity of layer 1",
+      "range": [10.0, 200.0]
+    },
+    {
+      "name": "k2",
+      "value": 5.0,
+      "unit": "W/(m*K)",
+      "description": "Conductivity of layer 2",
+      "range": [1.0, 50.0]
+    },
+    {
+      "name": "E1",
+      "value": 200000000000.0,
+      "unit": "Pa",
+      "description": "Young's modulus of layer 1",
+      "range": [100000000000.0, 300000000000.0]
+    },
+    {
+      "name": "E2",
+      "value": 70000000000.0,
+      "unit": "Pa",
+      "description": "Young's modulus of layer 2",
+      "range": [50000000000.0, 200000000000.0]
+    },
+    {
+      "name": "alpha1",
+      "value": 1.2e-5,
+      "unit": "1/K",
+      "description": "Expansion coefficient of layer 1",
+      "range": [5e-6, 3e-5]
+    },
+    {
+      "name": "alpha2",
+      "value": 2.3e-5,
+      "unit": "1/K",
+      "description": "Expansion coefficient of layer 2",
+      "range": [5e-6, 3e-5]
+    },
+    {
+      "name": "s",
+      "value": 100000.0,
+      "unit": "W/m^3",
+      "description": "Heat source",
+      "range": [10000.0, 1000000.0]
+    }
+  ],
+  "governingEquations": [
+    {
+      "id": "heat-conduction",
+      "statement": "-(k T')' = s on each layer",
+      "latex": "-\\frac{d}{dx}\\left(k \\frac{dT}{dx}\\right) = s"
+    },
+    {
+      "id": "equilibrium",
+      "statement": "sigma' = 0 with sigma = E (u' - alpha T) on each layer",
+      "latex": "\\frac{d}{dx}\\left(E\\left(\\frac{du}{dx} - \\alpha T\\right)\\right) = 0"
+    }
+  ],
+  "constitutive": [
+    {
+      "name": "Thermoelastic Hooke's law",
+      "relation": "sigma = E (u' - alpha T)",
+      "validity": "Small strains; properties independent of temperature"
+    }
+  ],
+  "boundaryConditions": [
+    {
+      "id": "ends-at-reference-temperature",
+      "type": "dirichlet",
+      "region": "x = 0 and x = L",
+      "expression": "T = 0"
+    },
+    {
+      "id": "clamped-ends",
+      "type": "dirichlet",
+      "region": "x = 0 and x = L",
+      "expression": "u = 0"
+    },
+    {
+      "id": "perfect-interface",
+      "type": "interface",
+      "region": "x = a",
+      "expression": "T, k T', u and sigma continuous"
+    }
+  ],
+  "initialConditions": [],
+  "coupling": {
+    "fields": ["T", "u"],
+    "direction": "one-way",
+    "scheme": "staggered",
+    "interfaceConditions": [
+      "Temperature enters the mechanics through the thermal strain alpha T only.",
+      "Temperature, heat flux, displacement and traction are continuous at x = a."
+    ]
+  },
+  "dimensionlessGroups": [
+    {
+      "name": "conductivity ratio",
+      "definition": "k1 / k2",
+      "value": 10.0
+    },
+    {
+      "name": "thermal strain",
+      "definition": "alpha1 s L^2 / k1",
+      "value": 0.024
+    }
+  ],
+  "data": {
+    "source": "analytical",
+    "description": "Piecewise quadratic temperature, uniform stress from the clamped length condition."
+  },
+  "quantitiesOfInterest": ["axial stress sigma", "peak temperature"],
+  "contracts": [
+    {
+      "id": "fixed-temperature-ends",
+      "kind": "boundary-condition",
+      "statement": "Both ends stay at the reference temperature.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Evaluate T at x = 0 and x = L.",
+        "metric": "max |T|",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that lets the end temperature float.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "T",
+          "points": [[0], ["L"]],
+          "value": 0,
+          "scale": "s*L**2/k1"
+        }
+      }
+    },
+    {
+      "id": "ends-stay-clamped",
+      "kind": "boundary-condition",
+      "statement": "Both ends are clamped.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Evaluate u at x = 0 and x = L.",
+        "metric": "max |u|",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate whose displacement drifts at the right end.",
+      "probe": {
+        "check": "boundary-value",
+        "args": {
+          "field": "u",
+          "points": [[0], ["L"]],
+          "value": 0,
+          "scale": "alpha1*s*L**3/k1"
+        }
+      }
+    },
+    {
+      "id": "heat-balance-layer-1",
+      "kind": "conservation",
+      "statement": "Heat produced in any part of layer 1 leaves through its ends.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Flux balance on sub-intervals of layer 1.",
+        "metric": "max |k1 T'(b) - k1 T'(a) + s (b - a)|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A smeared surrogate that uses one averaged conductivity.",
+      "probe": {
+        "check": "flux-balance-1d",
+        "args": {
+          "field": "T",
+          "flux": "k1*T_x",
+          "source": "s",
+          "intervals": [
+            ["0.05*a", "0.5*a"],
+            ["0.5*a", "0.95*a"]
+          ],
+          "step": "1e-4*L"
+        }
+      }
+    },
+    {
+      "id": "heat-balance-layer-2",
+      "kind": "conservation",
+      "statement": "Heat produced in any part of layer 2 leaves through its ends.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Flux balance on sub-intervals of layer 2.",
+        "metric": "max |k2 T'(b) - k2 T'(a) + s (b - a)|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A smeared surrogate that uses one averaged conductivity.",
+      "probe": {
+        "check": "flux-balance-1d",
+        "args": {
+          "field": "T",
+          "flux": "k2*T_x",
+          "source": "s",
+          "intervals": [
+            ["a+0.05*(L-a)", "a+0.5*(L-a)"],
+            ["a+0.5*(L-a)", "L-0.05*(L-a)"]
+          ],
+          "step": "1e-4*L"
+        }
+      }
+    },
+    {
+      "id": "equilibrium-layer-1",
+      "kind": "governing-equation",
+      "statement": "The stress is uniform in layer 1.",
+      "appliesTo": ["u", "T"],
+      "check": {
+        "method": "Residual of (E1 (u' - alpha1 T))' at interior points.",
+        "metric": "max |E1 (u'' - alpha1 T')|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model with the wrong sign of the thermal strain.",
+      "probe": {
+        "check": "residual-1d",
+        "args": {
+          "fields": ["u", "T"],
+          "operator": "E1*(u_xx - alpha1*T_x)",
+          "source": 0,
+          "points": {
+            "linspace": ["0.1*a", "0.9*a", 5]
+          },
+          "step": "1e-3*L",
+          "scale": "E1*alpha1*s*L/k1"
+        }
+      }
+    },
+    {
+      "id": "equilibrium-layer-2",
+      "kind": "governing-equation",
+      "statement": "The stress is uniform in layer 2.",
+      "appliesTo": ["u", "T"],
+      "check": {
+        "method": "Residual of (E2 (u' - alpha2 T))' at interior points.",
+        "metric": "max |E2 (u'' - alpha2 T')|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model with the wrong sign of the thermal strain.",
+      "probe": {
+        "check": "residual-1d",
+        "args": {
+          "fields": ["u", "T"],
+          "operator": "E2*(u_xx - alpha2*T_x)",
+          "source": 0,
+          "points": {
+            "linspace": ["a+0.1*(L-a)", "a+0.9*(L-a)", 5]
+          },
+          "step": "1e-3*L",
+          "scale": "E1*alpha1*s*L/k1"
+        }
+      }
+    },
+    {
+      "id": "interface-temperature",
+      "kind": "coupling-consistency",
+      "statement": "Temperature is continuous at the interface.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Compare T on both sides of x = a.",
+        "metric": "|T(a-) - T(a+)|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with a temperature jump at the interface.",
+      "probe": {
+        "check": "interface-continuity",
+        "args": {
+          "field": "T",
+          "at": ["a"],
+          "step": "1e-4*L"
+        }
+      }
+    },
+    {
+      "id": "interface-heat-flux",
+      "kind": "coupling-consistency",
+      "statement": "Heat flux is continuous at the interface.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Compare k1 T' and k2 T' on both sides of x = a.",
+        "metric": "|k1 T'(a-) - k2 T'(a+)|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate whose temperature is smooth across the interface.",
+      "probe": {
+        "check": "interface-continuity",
+        "args": {
+          "field": "T",
+          "at": ["a"],
+          "left": "k1*T_x",
+          "right": "k2*T_x",
+          "step": "1e-5*L"
+        }
+      }
+    },
+    {
+      "id": "interface-displacement",
+      "kind": "coupling-consistency",
+      "statement": "The layers do not slide or separate.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Compare u on both sides of x = a.",
+        "metric": "|u(a-) - u(a+)|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that lets the second layer slide.",
+      "probe": {
+        "check": "interface-continuity",
+        "args": {
+          "field": "u",
+          "at": ["a"],
+          "step": "1e-4*L"
+        }
+      }
+    },
+    {
+      "id": "interface-traction",
+      "kind": "coupling-consistency",
+      "statement": "Traction is continuous at the interface.",
+      "appliesTo": ["u", "T"],
+      "check": {
+        "method": "Compare E (u' - alpha T) on both sides of x = a.",
+        "metric": "|sigma(a-) - sigma(a+)|",
+        "tolerance": {
+          "value": 1e-6,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model with the wrong sign of the thermal strain.",
+      "probe": {
+        "check": "interface-continuity",
+        "args": {
+          "fields": ["u", "T"],
+          "at": ["a"],
+          "left": "E1*(u_x - alpha1*T)",
+          "right": "E2*(u_x - alpha2*T)",
+          "step": "1e-5*L"
+        }
+      }
+    },
+    {
+      "id": "no-expansion-no-displacement",
+      "kind": "coupling-consistency",
+      "statement": "Without thermal expansion, heating moves nothing.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Predict u with alpha1 = alpha2 = 0 over several sources.",
+        "metric": "max |u|",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that learned displacement from temperature alone.",
+      "probe": {
+        "check": "uncoupled-limit",
+        "args": {
+          "field": "u",
+          "points": {
+            "linspace": ["0.1*L", "0.9*L", 5]
+          },
+          "set": {
+            "alpha1": 0,
+            "alpha2": 0
+          },
+          "driver": "s",
+          "values": [10000.0, 100000.0, 1000000.0],
+          "expect": 0,
+          "scale": "alpha1*s*L**3/k1"
+        }
+      }
+    },
+    {
+      "id": "temperature-ignores-stiffness",
+      "kind": "coupling-consistency",
+      "statement": "The coupling is one-way: temperature does not depend on stiffness.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Predict T for several E1.",
+        "metric": "max change of T",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that lets stiffness leak into the temperature.",
+      "probe": {
+        "check": "uncoupled-limit",
+        "args": {
+          "field": "T",
+          "points": {
+            "linspace": ["0.1*L", "0.9*L", 5]
+          },
+          "set": {},
+          "driver": "E1",
+          "values": [100000000000.0, 200000000000.0, 300000000000.0]
+        }
+      }
+    },
+    {
+      "id": "heating-superposition",
+      "kind": "superposition",
+      "statement": "Displacement scales linearly with the heat source.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Scale s by 2 and 0.5.",
+        "metric": "max |u(c s) - c u(s)|",
+        "tolerance": {
+          "value": 1e-9,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with a quadratic response to the source.",
+      "probe": {
+        "check": "superposition",
+        "args": {
+          "field": "u",
+          "loads": ["s"],
+          "points": {
+            "linspace": ["0.1*L", "0.9*L", 5]
+          },
+          "factor": [2, 0.5],
+          "additivity": false
+        }
+      }
+    },
+    {
+      "id": "no-heating-no-response",
+      "kind": "zero-input",
+      "statement": "Without a source the bar stays at rest.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Predict u with s = 0.",
+        "metric": "max |u|",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with an output bias.",
+      "probe": {
+        "check": "zero-input",
+        "args": {
+          "field": "u",
+          "loads": ["s"],
+          "points": {
+            "linspace": ["0.1*L", "0.9*L", 5]
+          }
+        }
+      }
+    },
+    {
+      "id": "maximum-principle",
+      "kind": "physical-bound",
+      "statement": "A positive source never cools the bar below its end temperature.",
+      "appliesTo": ["T"],
+      "check": {
+        "method": "Evaluate T along the bar.",
+        "metric": "max(0, -T)",
+        "tolerance": {
+          "value": 1e-12,
+          "relative": true
+        }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that undershoots near the ends.",
+      "probe": {
+        "check": "bounds",
+        "args": {
+          "field": "T",
+          "points": {
+            "linspace": [0, "L", 41]
+          },
+          "lower": 0,
+          "scale": "s*L**2/k1"
+        }
+      }
+    }
+  ],
+  "openQuestions": [
+    "Is perfect bonding at the interface a fair assumption for the joint in question?"
+  ]
+}

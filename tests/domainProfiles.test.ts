@@ -17,7 +17,9 @@ const expectedProfiles = [
   'multiphysics-fracture',
   'paper-reproduction',
   'physics-ai-core',
+  'poro-mechanics',
   'solver-data',
+  'thermo-mechanics',
   'vpinn',
 ]
 
