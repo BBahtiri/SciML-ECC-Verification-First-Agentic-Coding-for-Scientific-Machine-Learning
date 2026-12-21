@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add the `physics-ai-core` profile with the `physics-ai-router` and `formulate-physics-problem` skills.
+- Add a physics problem spec schema with thirteen kinds of physics contracts, two example specs and a validator.
+- Add the `math-tutor` profile with `explain-fem`, `explain-pinn-and-vpinn` and `explain-time-integration`, each with a SymPy derivation check, a pure-Python reference case and seeded mistakes that must be detected.
+- Install the `scripts/` and `references/` files a skill ships, and fail the catalog check when a skill cites a file it does not ship.
+- Add the `physics-ai-explainers` example, run in CI with SymPy and jsonschema.
+
 ## 0.3.0
 
 - Add manifest schema migration and profile composition.

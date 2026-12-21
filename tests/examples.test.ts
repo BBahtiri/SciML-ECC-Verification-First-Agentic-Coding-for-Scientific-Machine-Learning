@@ -7,6 +7,7 @@ const examples = [
   'fem-ml-reference',
   'constitutive-modeling',
   'neural-operator',
+  'physics-ai-explainers',
 ]
 
 describe('expanded examples', () => {

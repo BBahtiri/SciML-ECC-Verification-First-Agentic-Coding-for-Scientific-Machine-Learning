@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import type {
   HarnessName,
@@ -111,13 +111,15 @@ async function installAssets(
     )
   }
   for (const skill of assets.skills) {
-    await copy(
-      assetsPath,
-      'skills',
-      path.join(skill, 'SKILL.md'),
-      `.sciml-ecc/skills/${skill}/SKILL.md`,
-      write,
-    )
+    for (const file of await listSkillFiles(assetsPath, skill)) {
+      await copy(
+        assetsPath,
+        'skills',
+        path.join(skill, file),
+        `.sciml-ecc/skills/${skill}/${file}`,
+        write,
+      )
+    }
   }
   for (const rule of assets.rules) {
     await copy(
@@ -146,6 +148,43 @@ async function installAssets(
       write,
     )
   }
+}
+
+const IGNORED_SKILL_ENTRIES = new Set(['__pycache__', '.pytest_cache'])
+const IGNORED_SKILL_EXTENSIONS = ['.pyc', '.pyo']
+
+/**
+ * Lists every file a skill ships, as POSIX paths relative to the skill
+ * directory. SKILL.md always comes first; supporting `references/` and
+ * `scripts/` files follow in sorted order. Generated Python caches are skipped.
+ */
+export async function listSkillFiles(
+  assetsPath: string,
+  skill: string,
+): Promise<string[]> {
+  const root = path.join(assetsPath, 'skills', skill)
+  const files = await walk(root, '')
+  const supporting = files.filter((file) => file !== 'SKILL.md').sort()
+  return ['SKILL.md', ...supporting]
+}
+
+async function walk(root: string, relative: string): Promise<string[]> {
+  const entries = await readdir(path.join(root, relative), {
+    withFileTypes: true,
+  })
+  const nested = await Promise.all(
+    entries
+      .filter((entry) => !IGNORED_SKILL_ENTRIES.has(entry.name))
+      .map(async (entry) => {
+        const child = relative ? `${relative}/${entry.name}` : entry.name
+        if (entry.isDirectory()) return walk(root, child)
+        if (!entry.isFile()) return []
+        if (IGNORED_SKILL_EXTENSIONS.some((ext) => entry.name.endsWith(ext)))
+          return []
+        return [child]
+      }),
+  )
+  return nested.flat()
 }
 
 async function copy(

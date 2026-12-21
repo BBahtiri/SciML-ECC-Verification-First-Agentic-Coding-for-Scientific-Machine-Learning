@@ -130,6 +130,88 @@
         "Operator learning needs explicit function-space contracts.",
         "Resolution and parameter generalization require independent splits."
       ]
+    },
+    {
+      "id": "source-skill-routing",
+      "type": "publication",
+      "title": "gwskills: Curated skills and low-cost Jev routing close the weak-to-frontier agent gap in gravitational-wave research",
+      "url": "https://arxiv.org/abs/2612.10543",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["agent-skills", "skill-routing", "benchmarking"],
+      "evidence": [
+        "A cheap yes or no decision per skill can select the skills an agent loads.",
+        "Curated skills are measured against the same tasks without skills."
+      ]
+    },
+    {
+      "id": "source-physics-audited-agents",
+      "type": "publication",
+      "title": "Physics-Audited Agentic Discovery in Scientific Machine Learning",
+      "url": "https://arxiv.org/abs/2607.07379",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["physics-audit", "agentic-sciml", "contracts"],
+      "evidence": [
+        "Physics checks are fixed before candidate models are searched or trained.",
+        "Each check needs a model that fails it, so the check is shown to bite."
+      ]
+    },
+    {
+      "id": "source-agent-assisted-pinn",
+      "type": "publication",
+      "title": "OpenPINN/PINO: An Extensible Open-Source Framework for Agent-Assisted Physics-Informed Neural Networks and Neural Operators",
+      "url": "https://arxiv.org/abs/2611.23135",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "neural-operators", "agentic-sciml"],
+      "evidence": [
+        "Agents can set up physics-informed models from a structured problem description.",
+        "A problem description should carry equations, units and boundary conditions explicitly."
+      ]
+    },
+    {
+      "id": "source-pinn-framework",
+      "type": "publication",
+      "title": "Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations",
+      "url": "https://doi.org/10.1016/j.jcp.2018.10.045",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "pde-residual", "inverse-problems"],
+      "evidence": [
+        "The PINN loss combines a collocation residual with boundary and data terms.",
+        "Derivatives of the network come from automatic differentiation."
+      ]
+    },
+    {
+      "id": "source-causal-pinn-training",
+      "type": "publication",
+      "title": "Respecting causality is all you need for training physics-informed neural networks",
+      "url": "https://arxiv.org/abs/2203.07404",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "time-dependent-pde", "causality"],
+      "evidence": [
+        "Time-dependent PINNs can fit late times before early times are resolved.",
+        "Weighting residuals by time window restores causal training order."
+      ]
+    },
+    {
+      "id": "source-newmark-method",
+      "type": "publication",
+      "title": "A Method of Computation for Structural Dynamics",
+      "url": "https://doi.org/10.1061/JMCEA3.0000098",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": [
+        "time-integration",
+        "structural-dynamics",
+        "computational-mechanics"
+      ],
+      "evidence": [
+        "Two parameters set how acceleration varies over a step.",
+        "Stability and accuracy follow from the amplification matrix of the oscillator."
+      ]
     }
   ]
 }

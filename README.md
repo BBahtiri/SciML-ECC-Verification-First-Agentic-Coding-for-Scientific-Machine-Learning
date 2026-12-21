@@ -212,6 +212,8 @@ See [`docs/installation.md`](docs/installation.md), [`docs/getting-started.md`](
 - `neural-operators`: function-space contracts and resolution generalization.
 - `fem-ml`, `constitutive-modeling`, and `computational-mechanics`: learned components inside numerical mechanics workflows.
 - `inverse-problems`, `multiphysics-fracture`, `hpc`, `paper-reproduction`, `atomistic-multiscale`, and `molecular-graph-modeling`: focused domain workflows.
+- `physics-ai-core`: skill routing and physics problem specs with contracts fixed before training.
+- `math-tutor`: explainers for FEM, PINN and VPINN, and time integration, each with a symbolic check and a reference case. See [`docs/physics-ai.md`](docs/physics-ai.md).
 
 Use `sciml-ecc list profiles` or add a profile with `sciml-ecc install-profile pinn`.
 
@@ -221,7 +223,7 @@ Fourteen agents cover architecture, equations, PINNs, operators, FEM-ML, inverse
 
 ## Skills
 
-Twenty-one canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, and review. Commands remain compatibility shims around skill-first workflows.
+Twenty-six canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, review, physics problem specs, and checked math explainers. Commands remain compatibility shims around skill-first workflows.
 
 ## Commands
 

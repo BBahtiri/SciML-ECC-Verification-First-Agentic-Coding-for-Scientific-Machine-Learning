@@ -1,8 +1,8 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { install } from '../src/core/installer.js'
+import { install, listSkillFiles } from '../src/core/installer.js'
 import { readManifest } from '../src/core/manifest.js'
 import { installProfile } from '../src/commands/installProfile.js'
 
@@ -32,6 +32,50 @@ describe('installer', () => {
     expect(manifest.profiles).toEqual(['core'])
     expect(manifest.assets.agents).toContain('sciml-architect')
     expect(agents).toContain('# SciML-ECC Agent Instructions')
+  })
+
+  it('installs the scripts and references a skill ships', async () => {
+    await install({
+      repoPath,
+      profileNames: ['math-tutor'],
+      harnesses: ['generic'],
+      assetsPath,
+    })
+
+    const skillRoot = path.join(repoPath, '.sciml-ecc', 'skills', 'explain-fem')
+    const manifest = await readManifest(repoPath)
+
+    await expect(
+      readFile(path.join(skillRoot, 'scripts', 'check_derivation.py'), 'utf8'),
+    ).resolves.toContain('import sympy')
+    await expect(
+      readFile(path.join(skillRoot, 'references', 'explainer.md'), 'utf8'),
+    ).resolves.toContain('## 1. Strong Form')
+    expect(manifest.profiles).toEqual(['core', 'physics-ai-core', 'math-tutor'])
+    expect(manifest.files.map((file) => file.path)).toContain(
+      '.sciml-ecc/skills/explain-fem/scripts/reference_case.py',
+    )
+  })
+
+  it('lists skill files with SKILL.md first and skips Python caches', async () => {
+    const skillRoot = path.join(repoPath, 'assets', 'skills', 'demo')
+    await mkdir(path.join(skillRoot, 'scripts', '__pycache__'), {
+      recursive: true,
+    })
+    await mkdir(path.join(skillRoot, 'references'), { recursive: true })
+    await writeFile(path.join(skillRoot, 'SKILL.md'), '---\n', 'utf8')
+    await writeFile(path.join(skillRoot, 'scripts', 'run.py'), '', 'utf8')
+    await writeFile(path.join(skillRoot, 'scripts', 'run.pyc'), '', 'utf8')
+    await writeFile(
+      path.join(skillRoot, 'scripts', '__pycache__', 'run.cpython-312.pyc'),
+      '',
+      'utf8',
+    )
+    await writeFile(path.join(skillRoot, 'references', 'notes.md'), '', 'utf8')
+
+    await expect(
+      listSkillFiles(path.join(repoPath, 'assets'), 'demo'),
+    ).resolves.toEqual(['SKILL.md', 'references/notes.md', 'scripts/run.py'])
   })
 
   it('is idempotent', async () => {
