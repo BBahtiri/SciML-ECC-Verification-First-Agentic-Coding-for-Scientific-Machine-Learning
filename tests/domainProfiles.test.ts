@@ -12,9 +12,11 @@ const expectedProfiles = [
   'fem-ml',
   'hpc',
   'inverse-problems',
+  'math-tutor',
   'molecular-graph-modeling',
   'multiphysics-fracture',
   'paper-reproduction',
+  'physics-ai-core',
   'vpinn',
 ]
 
@@ -43,6 +45,22 @@ describe('expanded domain profiles', () => {
     const ids = index.sources.map(({ id }) => id)
 
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('builds math-tutor on physics-ai-core and core', async () => {
+    const selection = await resolveProfiles(['math-tutor'], assetsPath)
+    const profileNames = selection.profiles.map(({ name }) => name)
+
+    expect(profileNames).toEqual(['core', 'physics-ai-core', 'math-tutor'])
+    expect(selection.assets.skills).toEqual(
+      expect.arrayContaining([
+        'physics-ai-router',
+        'formulate-physics-problem',
+        'explain-fem',
+        'explain-pinn-and-vpinn',
+        'explain-time-integration',
+      ]),
+    )
   })
 
   it('resolves inherited profiles into one de-duplicated asset graph', async () => {

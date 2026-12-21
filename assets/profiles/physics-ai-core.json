@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "name": "physics-ai-core",
+  "description": "Route physics AI tasks to the right skills and fix the problem spec and physics contracts before any model is built.",
+  "extends": ["core"],
+  "provenance": [
+    "source-skill-routing",
+    "source-physics-audited-agents",
+    "source-agent-assisted-pinn"
+  ],
+  "assets": {
+    "agents": ["sciml-architect", "numerical-verification-engineer"],
+    "skills": ["physics-ai-router", "formulate-physics-problem"],
+    "rules": [
+      "verification-first",
+      "numerical-methods",
+      "multiphysics-coupling"
+    ],
+    "commands": ["sciml-plan", "sciml-verify"],
+    "hooks": []
+  }
+}

@@ -166,8 +166,60 @@ async function validateSkillShape(assetsPath: string): Promise<string[]> {
           content.startsWith('---\n') &&
           content.includes(`name: ${name}`) &&
           content.includes('description:')
-        return valid ? [] : [`Skill ${name} has invalid frontmatter`]
+        const frontmatter = valid
+          ? []
+          : [`Skill ${name} has invalid frontmatter`]
+        return [
+          ...frontmatter,
+          ...(await missingSkillFiles(assetsPath, name, content)),
+        ]
       }),
+  )
+  return checks.flat()
+}
+
+const INLINE_CODE = /`([^`\n]+)`/gu
+const SKILL_FILE_PATH =
+  /(?:^|\s)((?:scripts|references)\/[\w.-]+(?:\/[\w.-]+)*)/gu
+
+/**
+ * Paths under `scripts/` or `references/` that a SKILL.md cites in inline
+ * code, such as `scripts/check.py` or `python scripts/check.py --spec x`.
+ */
+export function referencedSkillFiles(content: string): string[] {
+  const references = new Set<string>()
+  for (const [, code] of content.matchAll(INLINE_CODE)) {
+    for (const [, reference] of code.matchAll(SKILL_FILE_PATH)) {
+      references.add(reference)
+    }
+  }
+  return [...references]
+}
+
+/**
+ * Every skill file a SKILL.md cites must exist inside that skill's directory,
+ * so installed skills never point agents at files that were not shipped.
+ */
+async function missingSkillFiles(
+  assetsPath: string,
+  skill: string,
+  content: string,
+): Promise<string[]> {
+  const checks = await Promise.all(
+    referencedSkillFiles(content).map(async (reference) => {
+      const escapes = reference
+        .split('/')
+        .some((segment) => segment === '.' || segment === '..')
+      if (!escapes) {
+        try {
+          await readFile(path.join(assetsPath, 'skills', skill, reference))
+          return []
+        } catch {
+          // reported below
+        }
+      }
+      return [`Skill ${skill} references missing file ${reference}`]
+    }),
   )
   return checks.flat()
 }

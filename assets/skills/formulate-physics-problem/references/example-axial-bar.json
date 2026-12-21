@@ -1,0 +1,183 @@
+{
+  "specVersion": 1,
+  "id": "axial-bar-distributed-load",
+  "title": "Elastic bar under a distributed axial load and an end force",
+  "physics": ["linear-elasticity"],
+  "dimension": 1,
+  "domain": {
+    "description": "Straight bar on 0 <= x <= L, fixed at x = 0 and loaded at x = L.",
+    "geometry": "interval [0, L]",
+    "characteristicLength": { "value": 2.0, "unit": "m" }
+  },
+  "time": { "kind": "steady" },
+  "fields": [
+    {
+      "name": "u",
+      "kind": "scalar",
+      "unit": "m",
+      "description": "Axial displacement"
+    },
+    {
+      "name": "N",
+      "kind": "scalar",
+      "unit": "N",
+      "description": "Axial force, N = EA du/dx"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "L",
+      "value": 2.0,
+      "unit": "m",
+      "description": "Bar length"
+    },
+    {
+      "name": "EA",
+      "value": 21000000.0,
+      "unit": "N",
+      "description": "Axial stiffness, E = 210 GPa times A = 1e-4 m^2"
+    },
+    {
+      "name": "q",
+      "value": 1000.0,
+      "unit": "N/m",
+      "description": "Uniform distributed axial load",
+      "range": [0.0, 5000.0]
+    },
+    {
+      "name": "P",
+      "value": 5000.0,
+      "unit": "N",
+      "description": "End force at x = L",
+      "range": [0.0, 20000.0]
+    }
+  ],
+  "governingEquations": [
+    {
+      "id": "equilibrium",
+      "statement": "-(EA u')' = q on (0, L)",
+      "latex": "-\\frac{d}{dx}\\left(EA \\frac{du}{dx}\\right) = q"
+    }
+  ],
+  "constitutive": [
+    {
+      "name": "Hooke's law",
+      "relation": "N = EA du/dx",
+      "validity": "Small strains, linear elastic material, |du/dx| << 1"
+    }
+  ],
+  "boundaryConditions": [
+    {
+      "id": "fixed-end",
+      "type": "dirichlet",
+      "region": "x = 0",
+      "expression": "u = 0"
+    },
+    {
+      "id": "loaded-end",
+      "type": "neumann",
+      "region": "x = L",
+      "expression": "EA du/dx = P"
+    }
+  ],
+  "initialConditions": [],
+  "dimensionlessGroups": [
+    {
+      "name": "load ratio",
+      "definition": "q L / P",
+      "value": 0.4
+    }
+  ],
+  "data": {
+    "source": "analytical",
+    "description": "u(x) = (q L x - q x^2 / 2 + P x) / EA"
+  },
+  "quantitiesOfInterest": ["tip displacement u(L)", "reaction force at x = 0"],
+  "contracts": [
+    {
+      "id": "fixed-end-holds",
+      "kind": "boundary-condition",
+      "statement": "The displacement at the fixed end is zero.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Evaluate the predicted field at x = 0.",
+        "metric": "|u_h(0)|",
+        "tolerance": { "value": 1e-10, "relative": false }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that adds a constant offset to u."
+    },
+    {
+      "id": "global-equilibrium",
+      "kind": "governing-equation",
+      "statement": "The reaction at x = 0 balances the total applied load q L + P.",
+      "appliesTo": ["u", "N"],
+      "check": {
+        "method": "Recover the reaction from the assembled system or from N_h(0).",
+        "metric": "|R_h - (q L + P)| / (q L + P)",
+        "tolerance": { "value": 1e-8, "relative": true }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "An assembly that drops the end force P."
+    },
+    {
+      "id": "load-superposition",
+      "kind": "superposition",
+      "statement": "The response to q and P together equals the sum of the responses to each alone.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Predict u(q, P), u(q, 0) and u(0, P) at the same points.",
+        "metric": "max |u(q,P) - u(q,0) - u(0,P)| / max |u(q,P)|",
+        "tolerance": { "value": 1e-10, "relative": true }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate with a term quadratic in P."
+    },
+    {
+      "id": "no-load-no-displacement",
+      "kind": "zero-input",
+      "statement": "With q = 0 and P = 0 the displacement is zero everywhere.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Predict u with both loads set to zero.",
+        "metric": "max |u_h|",
+        "tolerance": { "value": 1e-12, "relative": false }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate whose output layer has a nonzero bias."
+    },
+    {
+      "id": "load-scaling",
+      "kind": "unit-consistency",
+      "statement": "Scaling both loads by a factor s scales u by s.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Compare u(s q, s P) with s u(q, P) for s = 2 and s = 0.5.",
+        "metric": "max |u(s q, s P) - s u(q, P)| / max |s u(q, P)|",
+        "tolerance": { "value": 1e-10, "relative": true }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate trained on unscaled inputs that saturates at large loads."
+    },
+    {
+      "id": "energy-error-rate",
+      "kind": "resolution-convergence",
+      "statement": "With linear elements the energy-norm error halves when the mesh size halves.",
+      "appliesTo": ["u"],
+      "check": {
+        "method": "Solve on 4, 8, 16 and 32 elements and fit the energy-norm error rate.",
+        "metric": "|observed rate - 1|",
+        "tolerance": { "value": 0.1, "relative": false }
+      },
+      "requiresReference": true,
+      "fixedBefore": "training",
+      "brokenModel": "A mesh whose element lengths are computed with the wrong node order."
+    }
+  ],
+  "openQuestions": []
+}

@@ -10,6 +10,14 @@
 - Eight harness adapters
 - Lightweight verification examples
 
+## In Progress: Physics AI Layer
+
+- Delivered: skill routing, physics problem specs with contracts, and checked explainers for FEM, PINN and VPINN, and time integration
+- Physics audit skills and solver-generated reference data
+- Multiphysics coupling: thermo-mechanics, poro-mechanics, phase-field fracture, fluid-structure interaction
+- A paired benchmark of agents with and without the skills
+- Optional derivations and certificates checked in Lean 4
+
 ## Next
 
 - Signed remote pack registries with transparent trust metadata

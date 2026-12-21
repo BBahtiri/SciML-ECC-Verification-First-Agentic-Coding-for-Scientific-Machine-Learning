@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "math-tutor",
+  "description": "Explain the math behind FEM, PINN and VPINN, and time integration, with symbolic checks and reference cases for every step.",
+  "extends": ["physics-ai-core"],
+  "provenance": [
+    "source-pinn-framework",
+    "source-vpinn-elasticity",
+    "source-causal-pinn-training",
+    "source-newmark-method"
+  ],
+  "assets": {
+    "agents": ["numerical-verification-engineer"],
+    "skills": [
+      "explain-fem",
+      "explain-pinn-and-vpinn",
+      "explain-time-integration",
+      "add-manufactured-solution-test"
+    ],
+    "rules": ["numerical-methods", "verification-first"],
+    "commands": ["sciml-verify"],
+    "hooks": []
+  }
+}

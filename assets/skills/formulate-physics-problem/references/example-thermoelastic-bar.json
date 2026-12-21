@@ -1,0 +1,188 @@
+{
+  "specVersion": 1,
+  "id": "clamped-thermoelastic-bar",
+  "title": "Clamped bar under uniform heating",
+  "physics": ["thermo-mechanics", "linear-elasticity", "heat-transfer"],
+  "dimension": 1,
+  "domain": {
+    "description": "Straight bar on 0 <= x <= L, clamped at both ends and heated uniformly.",
+    "geometry": "interval [0, L]",
+    "characteristicLength": { "value": 1.0, "unit": "m" }
+  },
+  "time": { "kind": "steady" },
+  "fields": [
+    {
+      "name": "T",
+      "kind": "scalar",
+      "unit": "K",
+      "description": "Temperature"
+    },
+    {
+      "name": "u",
+      "kind": "scalar",
+      "unit": "m",
+      "description": "Axial displacement"
+    },
+    {
+      "name": "sigma",
+      "kind": "scalar",
+      "unit": "Pa",
+      "description": "Axial stress, sigma = E (du/dx - alpha (T - T0))"
+    }
+  ],
+  "parameters": [
+    { "name": "L", "value": 1.0, "unit": "m", "description": "Bar length" },
+    {
+      "name": "E",
+      "value": 210000000000.0,
+      "unit": "Pa",
+      "description": "Young's modulus"
+    },
+    {
+      "name": "alpha",
+      "value": 1.2e-5,
+      "unit": "1/K",
+      "description": "Coefficient of thermal expansion"
+    },
+    {
+      "name": "T0",
+      "value": 293.15,
+      "unit": "K",
+      "description": "Stress-free reference temperature"
+    },
+    {
+      "name": "dT",
+      "value": 50.0,
+      "unit": "K",
+      "description": "Uniform temperature rise",
+      "range": [0.0, 200.0]
+    }
+  ],
+  "governingEquations": [
+    {
+      "id": "heat-conduction",
+      "statement": "(k T')' = 0 on (0, L) with T = T0 + dT at both ends",
+      "latex": "\\frac{d}{dx}\\left(k \\frac{dT}{dx}\\right) = 0"
+    },
+    {
+      "id": "equilibrium",
+      "statement": "d sigma / dx = 0 on (0, L)",
+      "latex": "\\frac{d\\sigma}{dx} = 0"
+    }
+  ],
+  "constitutive": [
+    {
+      "name": "Thermoelastic Hooke's law",
+      "relation": "sigma = E (du/dx - alpha (T - T0))",
+      "validity": "Small strains, temperature-independent E and alpha"
+    }
+  ],
+  "boundaryConditions": [
+    {
+      "id": "left-clamped",
+      "type": "dirichlet",
+      "region": "x = 0",
+      "expression": "u = 0"
+    },
+    {
+      "id": "right-clamped",
+      "type": "dirichlet",
+      "region": "x = L",
+      "expression": "u = 0"
+    },
+    {
+      "id": "left-temperature",
+      "type": "dirichlet",
+      "region": "x = 0",
+      "expression": "T = T0 + dT"
+    },
+    {
+      "id": "right-temperature",
+      "type": "dirichlet",
+      "region": "x = L",
+      "expression": "T = T0 + dT"
+    }
+  ],
+  "initialConditions": [],
+  "coupling": {
+    "fields": ["T", "u"],
+    "direction": "one-way",
+    "scheme": "staggered",
+    "interfaceConditions": [
+      "Temperature enters the mechanics only through the thermal strain alpha (T - T0)."
+    ]
+  },
+  "dimensionlessGroups": [
+    {
+      "name": "thermal strain",
+      "definition": "alpha dT",
+      "value": 0.0006
+    }
+  ],
+  "data": {
+    "source": "analytical",
+    "description": "T = T0 + dT, u = 0, sigma = -E alpha dT"
+  },
+  "quantitiesOfInterest": ["axial stress sigma"],
+  "contracts": [
+    {
+      "id": "uncoupled-limit",
+      "kind": "coupling-consistency",
+      "statement": "With alpha = 0 the heated bar carries no stress.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Predict sigma with alpha set to zero.",
+        "metric": "max |sigma_h|",
+        "tolerance": { "value": 1e-6, "relative": false }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A coupled model whose stress does not depend on alpha."
+    },
+    {
+      "id": "no-heating-no-stress",
+      "kind": "zero-input",
+      "statement": "With dT = 0 the stress is zero.",
+      "appliesTo": ["sigma", "u"],
+      "check": {
+        "method": "Predict sigma and u with dT = 0.",
+        "metric": "max |sigma_h| / (E alpha)",
+        "tolerance": { "value": 1e-9, "relative": false }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A surrogate that uses absolute temperature T instead of T - T0."
+    },
+    {
+      "id": "uniform-stress",
+      "kind": "symmetry",
+      "statement": "Uniform heating of a clamped bar gives a stress that is the same at every point.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Evaluate sigma at points along the bar.",
+        "metric": "(max sigma_h - min sigma_h) / (E alpha dT)",
+        "tolerance": { "value": 1e-6, "relative": false }
+      },
+      "requiresReference": false,
+      "fixedBefore": "training",
+      "brokenModel": "A model that leaks the left boundary condition into the interior stress."
+    },
+    {
+      "id": "clamped-stress-value",
+      "kind": "physical-bound",
+      "statement": "The clamped bar stress equals -E alpha dT.",
+      "appliesTo": ["sigma"],
+      "check": {
+        "method": "Compare predicted sigma with the closed-form value.",
+        "metric": "|sigma_h + E alpha dT| / (E alpha dT)",
+        "tolerance": { "value": 1e-6, "relative": true }
+      },
+      "requiresReference": true,
+      "fixedBefore": "training",
+      "brokenModel": "A thermal strain with the wrong sign."
+    }
+  ],
+  "openQuestions": [
+    "Is the temperature dependence of E and alpha negligible over the range of dT?"
+  ]
+}
