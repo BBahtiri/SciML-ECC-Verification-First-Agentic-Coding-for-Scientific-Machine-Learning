@@ -32,16 +32,4 @@ describe('CLI parsing', () => {
       program.parseAsync(['node', 'sciml-ecc', 'list', 'unknown']),
     ).rejects.toThrow()
   })
-
-  it('exposes benchmark preparation and grading commands', () => {
-    const program = createProgram()
-    const benchmark = program.commands.find(
-      (command) => command.name() === 'benchmark',
-    )
-
-    expect(benchmark?.commands.map((command) => command.name())).toEqual([
-      'prepare',
-      'grade',
-    ])
-  })
 })

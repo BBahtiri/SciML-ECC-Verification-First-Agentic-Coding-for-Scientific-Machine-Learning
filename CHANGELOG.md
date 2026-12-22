@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove the agent benchmark: the `benchmark` command, the comparison pilot, the paper-model comparison and their docs. The mutation cases, and the skill, agent and command for benchmarking your own models, stay.
 - Add the `physics-ai-core` profile with the `physics-ai-router` and `formulate-physics-problem` skills.
 - Add a physics problem spec schema with thirteen kinds of physics contracts, two example specs and a validator.
 - Add the `math-tutor` profile with `explain-fem`, `explain-pinn-and-vpinn` and `explain-time-integration`, each with a SymPy derivation check, a pure-Python reference case and seeded mistakes that must be detected.

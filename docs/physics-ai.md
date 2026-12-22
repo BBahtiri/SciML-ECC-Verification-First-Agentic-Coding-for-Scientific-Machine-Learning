@@ -107,6 +107,5 @@ The symbolic checks need SymPy; the spec validator needs `jsonschema`; the refer
 2. Physics audit, uncertainty, solver data, method choice and framework mapping.
 3. Multiphysics: thermo-mechanics, poro-mechanics and phase-field fracture, coupling schemes, coupled and mesh graph surrogates, and MOOSE.
 4. Fluid-structure coupling, the added-mass effect, and phase-field fracture and fluid-structure waves in MOOSE (this release).
-5. A paired benchmark of agents with and without the skills.
-6. Release and paper.
-7. Optional: derivations and certificates checked in Lean 4.
+5. Release and paper.
+6. Optional: derivations and certificates checked in Lean 4.

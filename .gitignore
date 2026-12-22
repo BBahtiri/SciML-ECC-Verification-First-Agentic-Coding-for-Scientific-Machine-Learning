@@ -1,7 +1,6 @@
 node_modules/
 dist/
 coverage/
-.benchmark-runs/
 tmp/
 .pytest_cache/
 __pycache__/

@@ -10,7 +10,6 @@ import { LIST_TARGETS, listAssets, type ListTarget } from './commands/list.js'
 import { executeUpdate } from './commands/update.js'
 import { listHooks, setHookEnabled } from './commands/hooks.js'
 import { installPack, listPacks, validatePack } from './commands/pack.js'
-import { gradeBenchmark, prepareBenchmark } from './core/benchmark.js'
 import {
   HarnessNameSchema,
   type HarnessName,
@@ -188,40 +187,6 @@ export function createProgram(
     .action(async (name: string) => {
       await setHookEnabled(dependencies.cwd(), name, false)
       dependencies.log(`Disabled hook: ${name}`)
-    })
-
-  const benchmark = program
-    .command('benchmark')
-    .description('Prepare and grade controlled SciML-ECC comparisons')
-  benchmark
-    .command('prepare')
-    .description('Create isolated baseline and SciML-ECC trial repositories')
-    .requiredOption('-s, --suite <path>', 'benchmark suite JSON')
-    .requiredOption('-o, --output <path>', 'new output directory')
-    .action(async (options: { suite: string; output: string }) => {
-      const outputPath = path.resolve(dependencies.cwd(), options.output)
-      const run = await prepareBenchmark({
-        suitePath: path.resolve(dependencies.cwd(), options.suite),
-        outputPath,
-        assetsPath,
-      })
-      dependencies.log(
-        `Prepared ${run.trials.length} isolated trials at ${outputPath}`,
-      )
-    })
-  benchmark
-    .command('grade')
-    .description('Run hidden graders and write results.json plus report.md')
-    .requiredOption('-r, --run <path>', 'prepared benchmark directory')
-    .action(async (options: { run: string }) => {
-      const runPath = path.resolve(dependencies.cwd(), options.run)
-      const report = await gradeBenchmark(runPath)
-      for (const condition of report.conditions) {
-        dependencies.log(
-          `${condition.conditionId}: ${condition.passed}/${condition.total} passed`,
-        )
-      }
-      dependencies.log(`Report written to ${path.join(runPath, 'report.md')}`)
     })
 
   return program
