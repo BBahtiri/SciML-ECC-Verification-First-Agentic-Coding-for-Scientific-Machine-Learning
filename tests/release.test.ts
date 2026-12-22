@@ -26,19 +26,14 @@ describe('release readiness', () => {
   })
 
   it('keeps public installation documentation portable', async () => {
-    const [readme, installation, fixtureReadme] = await Promise.all([
+    const [readme, installation] = await Promise.all([
       readFile(path.resolve('README.md'), 'utf8'),
       readFile(path.resolve('docs/installation.md'), 'utf8'),
-      readFile(
-        path.resolve('evals/paper-comparison/fixture/README.md'),
-        'utf8',
-      ),
     ])
 
     expect(readme).toContain(`git clone ${repositoryUrl}.git`)
     expect(readme).not.toContain('<owner>')
     expect(installation).not.toContain('npm link')
-    expect(fixtureReadme).not.toMatch(/[A-Z]:\\Users\\/u)
   })
 
   it('excludes generated Python cache files from the npm tarball', async () => {

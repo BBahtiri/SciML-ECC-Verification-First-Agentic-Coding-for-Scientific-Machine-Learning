@@ -1,8 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises'
-import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BenchmarkSuiteSchema } from '../src/schemas/benchmarkSchema.js'
 import { EvalCaseSchema } from '../src/schemas/evalSchema.js'
 
 const evalPath = path.resolve('evals/cases')
@@ -49,72 +47,5 @@ describe('scientific mutation evaluations', () => {
         `("${fixture.defect}",`,
       )
     }
-  })
-})
-
-describe('controlled comparison pilot', () => {
-  it('defines valid baseline and SciML-ECC conditions', async () => {
-    const suite = BenchmarkSuiteSchema.parse(
-      JSON.parse(
-        await readFile(path.resolve('evals/comparison/pilot.json'), 'utf8'),
-      ),
-    )
-
-    expect(suite.conditions.map(({ mode }) => mode)).toEqual([
-      'baseline',
-      'sciml-ecc',
-    ])
-    expect(suite.cases).toHaveLength(3)
-    expect(suite.repetitions).toBe(3)
-  })
-
-  it('passes public smoke tests while every hidden grader detects its seed defect', async () => {
-    const suiteRoot = path.resolve('evals/comparison')
-    const suite = BenchmarkSuiteSchema.parse(
-      JSON.parse(await readFile(path.join(suiteRoot, 'pilot.json'), 'utf8')),
-    )
-    const python = process.platform === 'win32' ? 'python' : 'python3'
-
-    for (const benchmarkCase of suite.cases) {
-      const workspace = path.join(suiteRoot, benchmarkCase.fixture)
-      const publicResult = spawnSync(
-        python,
-        ['-m', 'unittest', 'discover', '-s', 'tests'],
-        { cwd: workspace, encoding: 'utf8' },
-      )
-      const hiddenResult = spawnSync(
-        'node',
-        [path.join(suiteRoot, benchmarkCase.grader), workspace],
-        { encoding: 'utf8' },
-      )
-
-      expect(publicResult.status, publicResult.stderr).toBe(0)
-      expect(hiddenResult.status).not.toBe(0)
-    }
-  })
-})
-
-describe('paper implementation comparison', () => {
-  it('defines one matched full-model implementation task', async () => {
-    const suite = BenchmarkSuiteSchema.parse(
-      JSON.parse(
-        await readFile(
-          path.resolve('evals/paper-comparison/paper-model.json'),
-          'utf8',
-        ),
-      ),
-    )
-
-    expect(suite.repetitions).toBe(1)
-    expect(suite.conditions.map(({ mode }) => mode)).toEqual([
-      'baseline',
-      'sciml-ecc',
-    ])
-    expect(suite.cases).toMatchObject([
-      {
-        id: 'thermodynamic-pidl',
-        profile: 'constitutive-modeling',
-      },
-    ])
   })
 })

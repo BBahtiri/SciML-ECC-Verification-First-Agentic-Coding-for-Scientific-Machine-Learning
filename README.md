@@ -20,22 +20,6 @@ ECC provides the general coding-agent foundation; SciML-ECC extends the approach
 
 A running script is not validation. A decreasing loss is not proof. SciML-ECC makes independent verification part of normal agent workflows, using analytical or manufactured solutions, trusted numerical references, boundary errors, conservation checks, gradient checks, convergence studies, or repeated-seed evidence.
 
-## Controlled Evidence: SciML-ECC Beat the Baseline
-
-In a matched first-attempt trial, baseline Codex and Codex with the SciML-ECC `constitutive-modeling` profile independently implemented the full three-dimensional thermodynamic PIDL architecture from [CMAME 427 (2024) 117038](https://doi.org/10.1016/j.cma.2024.117038). Both received the same paper-derived specification, public tests, model default, prompt, CPU environment, and sandbox. Only the treatment repository contained SciML-ECC.
-
-| Result                   |   Baseline |  SciML-ECC |
-| ------------------------ | ---------: | ---------: |
-| Public tests             |        6/6 |        6/6 |
-| Hidden scientific grader | **Failed** | **Passed** |
-| Input tokens             |    228,071 |    281,885 |
-| Output tokens            |      6,729 |      7,621 |
-| Runtime                  |      169 s |      186 s |
-
-Both agents appeared successful under their own tests. The hidden grader found that the baseline retained energy-network parameters that cancel exactly during reference-state anchoring and therefore receive no gradients. Its stress branch also detached the latent state, blocking stress-loss gradients into the recurrent history model. The SciML-ECC run detected and corrected these graph-level defects, then passed checks for the published architecture, all eight invariants, objectivity, energy anchoring, stress transformation, dissipation, PICNN convexity, and finite gradients.
-
-**Conclusion:** SciML-ECC beat the baseline on scientific correctness in this controlled trial, at the cost of approximately 24% more input tokens and 10% more runtime. This is a reproducible case study with one run per condition, not yet a statistically general result. See the [full result and methodology](evals/paper-comparison/RESULTS.md), [task specification](evals/paper-comparison/fixture/MODEL_SPEC.md), and [deterministic grader](evals/paper-comparison/graders/thermodynamic-pidl.mjs).
-
 ## Who is it for?
 
 Researchers, PhD students, scientific software engineers, industry teams, and coding-agent power users working on PINNs, neural operators, inverse problems, differentiable simulators, FEM-ML hybrids, computational mechanics, fluids, climate, biology, molecular simulation, materials, or surrogate models.
@@ -244,8 +228,6 @@ These are agent workflows, not shell commands.
 ## Example Workflows
 
 Inexpensive examples cover generic onboarding, Poisson residuals, VPINN weak forms, FEM-ML tangents, constitutive dissipation, operator split leakage, the physics AI explainers and the physics audit. Twenty-three mutation cases under [`evals/cases`](evals/cases) encode scientific failures agents should detect; fifteen of them come with a runnable defect that the physics audit must catch.
-
-The controlled comparison pilot creates independent Git repositories for baseline and profile-matched SciML-ECC trials. It includes seeded PDE-sign, trajectory-leakage, and constitutive-tangent defects with hidden deterministic graders. See [`docs/benchmarking.md`](docs/benchmarking.md).
 
 ## Extending SciML-ECC
 
