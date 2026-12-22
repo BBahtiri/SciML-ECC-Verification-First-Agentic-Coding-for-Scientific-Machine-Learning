@@ -55,7 +55,7 @@ Elastic, viscoelastic, plastic and damage models, learned or hand-written.
 | One field ignores another               | coupling-consistency | `uncoupled-limit` with `driver`              | One-way coupling: temperature ignores stiffness                |
 | No coupling, no coupled response        | coupling-consistency | `uncoupled-limit` with `set` and `expect: 0` | Setting the coupling coefficient to zero removes the response  |
 
-`audit-multiphysics-coupling` carries three worked specs (thermo-mechanics, poro-mechanics, phase-field fracture) with every contract above.
+`audit-multiphysics-coupling` carries four worked specs (thermo-mechanics, poro-mechanics, phase-field fracture, fluid-structure interaction) with every contract above.
 
 ## Operators and Mesh Surrogates
 

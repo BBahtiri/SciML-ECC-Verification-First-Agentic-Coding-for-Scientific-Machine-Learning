@@ -9,13 +9,23 @@ audit-multiphysics-coupling/references:
 * ``terzaghi-consolidation``: Biot consolidation of a laterally confined
   column (porous_flow module, PorousFlowBasicTHM with constant Biot modulus,
   as in MOOSE's own Terzaghi test). Parameters H, Kv, M, alpha, kappa, q, t.
+* ``acoustic-elastic-bar``: a pressure pulse in an acoustic fluid column that
+  crosses into a laterally confined elastic bar (fsi module: AcousticInertia
+  and StructureAcousticInterface, as in MOOSE's 1D_struc_acoustic test;
+  solid_mechanics for the bar; Newmark's average acceleration). Parameters a,
+  L, rho_s, E_s, nu_s, rho_f, c_f, P, tp, t.
+* ``phase-field-bar``: AT2 phase-field fracture of a bar under a prescribed end
+  displacement with unloading and reloading (phase_field module: AllenCahn
+  and ACInterface for the damage, ComputeLinearElasticPFFractureStress with
+  the spectral strain split and the history field, as in MOOSE's
+  crack2d_iso_wo_time test). Parameters L, E, Gc, l, lam, t.
 
 ``write_input`` returns the input text; ``run`` writes it, runs MOOSE and
 parses the CSV output; ``solve`` gives the generate-solver-data backend
 interface. Only ``run`` and ``solve`` need MOOSE: set ``MOOSE_EXECUTABLE`` or
 put ``moose-opt`` on the PATH (conda package ``moose`` from the INL channel).
 
-Coordinates follow the specs: the bar runs along x from 0 to L; the column's
+Coordinates follow the specs: the bars run along x from 0 to L; the column's
 depth x runs down from the drained top, and the displacement u is positive
 downward. MOOSE's column runs along z from the base (z = 0) to the top
 (z = H), so x = H - z and u = -disp_z.
@@ -32,10 +42,18 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-PROBLEMS = ("thermoelastic-bilayer", "terzaghi-consolidation")
+PROBLEMS = ("thermoelastic-bilayer", "terzaghi-consolidation", "acoustic-elastic-bar", "phase-field-bar")
 REQUIRED = {
     "thermoelastic-bilayer": ("L", "a", "k1", "k2", "E1", "E2", "alpha1", "alpha2", "s"),
     "terzaghi-consolidation": ("H", "Kv", "M", "alpha", "kappa", "q"),
+    "acoustic-elastic-bar": ("a", "L", "rho_s", "E_s", "nu_s", "rho_f", "c_f", "P", "tp"),
+    "phase-field-bar": ("L", "E", "Gc", "l", "lam"),
+}
+BASES = {
+    "thermoelastic-bilayer": "bilayer",
+    "terzaghi-consolidation": "consolidation",
+    "acoustic-elastic-bar": "acoustic",
+    "phase-field-bar": "phase_field",
 }
 POROSITY = 0.1  # only the initial value enters, through the Biot modulus
 VISCOSITY = 1.0e-3  # Pa s; the permeability is kappa * VISCOSITY
@@ -95,6 +113,24 @@ def point_values(prefix: str, variable: str, points: list[tuple[float, float, fl
             f"    variable = {variable}",
             f"    point = '{number(x)} {number(y)} {number(z)}'",
             "    use_displaced_mesh = false",
+            "    outputs = csv",
+            "  []",
+        ]
+    return lines
+
+
+def samplers(entries: list[tuple[str, str, str, str]]) -> list[str]:
+    """VectorPostprocessors (name, type, variables, block) that write one CSV per
+    time step, sorted by x. Far cheaper than one PointValue per node."""
+    lines = []
+    for name, kind, variables, block in entries:
+        lines += [
+            f"  [{name}]",
+            f"    type = {kind}",
+            f"    variable = '{variables}'",
+            f"    block = {block}",
+            "    sort_by = x",
+            "    execute_on = 'initial timestep_end'",
             "    outputs = csv",
             "  []",
         ]
@@ -466,11 +502,468 @@ def consolidation_input(p: dict[str, float], cells: int, times: list[float], fil
     return "\n".join(lines)
 
 
+def p_wave_modulus(p: dict[str, float]) -> float:
+    """Modulus of the laterally confined bar, E (1 - nu) / ((1 + nu)(1 - 2 nu)):
+    what a one-dimensional MOOSE mesh gives for ComputeIsotropicElasticityTensor."""
+    E, nu = float(p["E_s"]), float(p["nu_s"])
+    return E * (1 - nu) / ((1 + nu) * (1 - 2 * nu))
+
+
+def acoustic_grid(p: dict[str, float], per_pulse: int, until: float = 0.0, courant: float = 0.5) -> dict[str, float]:
+    """Elements and time step of the acoustic-elastic bar, as in audit-multiphysics-coupling's
+    AcousticElasticFE: ``per_pulse`` elements over the distance c tp that each medium's
+    wave covers during the pulse, a step of ``courant`` times the shorter element transit
+    time, and an end time long enough for two passes through both media."""
+    a, L, c_f, tp = float(p["a"]), float(p["L"]), float(p["c_f"]), float(p["tp"])
+    M = p_wave_modulus(p)
+    c_s = math.sqrt(M / float(p["rho_s"]))
+    ns = max(2, math.ceil(a * per_pulse / (c_s * tp)))
+    nf = max(2, math.ceil((L - a) * per_pulse / (c_f * tp)))
+    hs, hf = a / ns, (L - a) / nf
+    dt = courant * min(hs / c_s, hf / c_f)
+    horizon = max(until, 2.0 * ((L - a) / c_f + a / c_s) + tp)
+    steps = int(math.ceil(horizon / dt))
+    return {"ns": ns, "nf": nf, "hs": hs, "hf": hf, "dt": dt, "steps": steps, "M": M, "c_s": c_s}
+
+
+def acoustic_input(p: dict[str, float], per_pulse: int, until: float = 0.0, file_base: str = "acoustic") -> str:
+    a, L = float(p["a"]), float(p["L"])
+    grid = acoustic_grid(p, per_pulse, until)
+    # Residuals: the bar's in newtons per unit area, of the size of the pulse
+    # P; the fluid's, int p_x q_x, of the size P / hf. Scaling by those makes
+    # the tolerances below dimensionless.
+    load = abs(float(p["P"])) or 1.0
+    lines = [
+        "# Acoustic fluid column on a <= x <= L, driven by a pressure pulse at x = L,",
+        "# against a laterally confined elastic bar on 0 <= x <= a, free at x = 0.",
+        "# Fluid: p_tt / c_f^2 - p_xx = 0; bar: rho_s u_tt = (M u_x)_x; at x = a the",
+        "# fluid pressure loads the bar and p_x = -rho_f u_tt. Follows MOOSE's",
+        "# 1D_struc_acoustic test, in SI units with small strain. Written by sciml-ecc.",
+        "",
+        "[Mesh]",
+        "  [bar_and_column]",
+        "    type = CartesianMeshGenerator",
+        "    dim = 1",
+        f"    dx = '{number(a)} {number(L - a)}'",
+        f"    ix = '{grid['ns']} {grid['nf']}'",
+        "    subdomain_id = '0 1'",
+        "  []",
+        "  [interface]",
+        "    type = SideSetsBetweenSubdomainsGenerator",
+        "    input = bar_and_column",
+        "    primary_block = 1",
+        "    paired_block = 0",
+        "    new_boundary = interface",
+        "  []",
+        "[]",
+        "",
+        "[Variables]",
+        "  [p]",
+        "    block = 1",
+        f"    scaling = {number(grid['hf'] / load)}",
+        "  []",
+        "  [disp_x]",
+        "    block = 0",
+        f"    scaling = {number(1.0 / load)}",
+        "  []",
+        "[]",
+        "",
+        "[AuxVariables]",
+        "  [vel_x]",
+        "    block = 0",
+        "  []",
+        "  [stress_xx]",
+        "    order = CONSTANT",
+        "    family = MONOMIAL",
+        "    block = 0",
+        "  []",
+        "[]",
+        "",
+        "[Kernels]",
+        "  [fluid_stiffness]",
+        "    type = Diffusion",
+        "    variable = p",
+        "    block = 1",
+        "  []",
+        "  [fluid_inertia]",
+        "    type = AcousticInertia",
+        "    variable = p",
+        "    block = 1",
+        "  []",
+        "  [bar_stiffness]",
+        "    type = StressDivergenceTensors",
+        "    variable = disp_x",
+        "    component = 0",
+        "    displacements = 'disp_x'",
+        "    block = 0",
+        "  []",
+        "  [bar_inertia]",
+        "    type = InertialForce",
+        "    variable = disp_x",
+        "    block = 0",
+        "  []",
+        "[]",
+        "",
+        "[AuxKernels]",
+        "  [vel_x]",
+        "    type = TestNewmarkTI  # the time integrator's velocity",
+        "    displacement = disp_x",
+        "    variable = vel_x",
+        "    block = 0",
+        "  []",
+        "  [stress_xx]",
+        "    type = RankTwoAux",
+        "    rank_two_tensor = stress",
+        "    variable = stress_xx",
+        "    index_i = 0",
+        "    index_j = 0",
+        "    block = 0",
+        "  []",
+        "[]",
+        "",
+        "[InterfaceKernels]",
+        "  [fluid_on_bar]",
+        "    type = StructureAcousticInterface",
+        "    variable = p",
+        "    neighbor_var = disp_x",
+        "    boundary = interface",
+        f"    D = {number(p['rho_f'])}",
+        "    component = 0",
+        "  []",
+        "[]",
+        "",
+        "[Functions]",
+        "  [pulse]",
+        "    type = ParsedFunction",
+        "    expression = 'if(t < tp, P * sin(pi * t / tp)^2, 0)'",
+        "    symbol_names = 'P tp'",
+        f"    symbol_values = '{number(p['P'])} {number(p['tp'])}'",
+        "  []",
+        "[]",
+        "",
+        "[BCs]",
+        "  [inlet_pressure]",
+        "    type = FunctionDirichletBC",
+        "    variable = p",
+        "    boundary = right",
+        "    function = pulse",
+        "  []",
+        "[]",
+        "",
+        "[Materials]",
+        "  [fluid]",
+        "    type = GenericConstantMaterial",
+        "    prop_names = inv_co_sq",
+        f"    prop_values = {number(1.0 / float(p['c_f']) ** 2)}",
+        "    block = 1",
+        "  []",
+        "  [bar_density]",
+        "    type = GenericConstantMaterial",
+        "    prop_names = density",
+        f"    prop_values = {number(p['rho_s'])}",
+        "    block = 0",
+        "  []",
+        "  [elasticity]",
+        "    type = ComputeIsotropicElasticityTensor",
+        f"    youngs_modulus = {number(p['E_s'])}",
+        f"    poissons_ratio = {number(p['nu_s'])}",
+        "    block = 0",
+        "  []",
+        "  [strain]",
+        "    type = ComputeSmallStrain",
+        "    displacements = 'disp_x'",
+        "    block = 0",
+        "  []",
+        "  [stress]",
+        "    type = ComputeLinearElasticStress",
+        "    block = 0",
+        "  []",
+        "[]",
+        "",
+        "[VectorPostprocessors]",
+        *samplers([("bar", "NodalValueSampler", "disp_x vel_x", "0"),
+                   ("bar_stress", "ElementValueSampler", "stress_xx", "0"),
+                   ("fluid", "NodalValueSampler", "p", "1")]),
+        "[]",
+        "",
+        "[Preconditioning]",
+        "  [coupled]",
+        "    type = SMP",
+        "    full = true",
+        "  []",
+        "[]",
+        "",
+        "[Executioner]",
+        "  type = Transient",
+        "  solve_type = NEWTON",
+        "  petsc_options_iname = '-pc_type'",
+        "  petsc_options_value = 'lu'",
+        "  line_search = none",
+        "  nl_rel_tol = 1e-10",
+        "  nl_abs_tol = 1e-12",
+        "  start_time = 0",
+        f"  end_time = {number(grid['steps'] * grid['dt'])}",
+        f"  dt = {number(grid['dt'])}",
+        "  [TimeIntegrator]",
+        "    type = NewmarkBeta  # beta = 1/4, gamma = 1/2: average acceleration",
+        "  []",
+        "[]",
+        "",
+        "[Outputs]",
+        f"  file_base = {file_base}",
+        "  [csv]",
+        "    type = CSV",
+        "    time_data = true",
+        "  []",
+        "[]",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def critical_strain(p: dict[str, float]) -> float:
+    """Strain at the strength of the homogeneous AT2 bar, sqrt(Gc / (3 E l))."""
+    return math.sqrt(float(p["Gc"]) / (3.0 * float(p["E"]) * float(p["l"])))
+
+
+PF_STEP = 0.0025  # pseudo-time step of the default load path, as in audit-multiphysics-coupling
+
+
+def load_steps(peak: float, load_history: list[tuple[float, float]]) -> tuple[list[int], list[float]]:
+    """MOOSE step numbers at which each entry of a load history is reached, and
+    the end displacement there. Each history step is cut into sub-steps that
+    change ubar by at most 2 PF_STEP peak, the largest change per step of the
+    default path: with larger steps the monolithic Newton solve can jump from
+    the homogeneous solution to a localised one (a crack) that the bar's
+    strength does not call for. The end displacement is linear between the
+    history's entries, so its largest value so far, which the history field
+    remembers, is the same at every entry as with one step per entry."""
+    largest = 2.0 * PF_STEP * abs(peak)
+    markers, previous, count = [], 0.0, 0
+    for _, ubar in load_history:
+        change = abs(ubar - previous)
+        count += max(1, math.ceil(change / largest - 1e-9)) if largest > 0 else 1
+        markers.append(count)
+        previous = ubar
+    return markers, [ubar for _, ubar in load_history]
+
+
+def pull_blocks(peak: float, dt: float, load_history: list[tuple[float, float]] | None) -> tuple[list[str], list[str]]:
+    """The end displacement and the time stepping. By default pseudo-time runs
+    from 0 to 2 along the spec's load path in steps dt. A history of (time,
+    ubar) pairs is applied as load steps, cut into sub-steps by
+    ``load_steps``: MOOSE's time is then the step number."""
+    if not load_history:
+        function = [
+            "  [pull]",
+            "    type = ParsedFunction",
+            "    expression = 'U * max(min(t, 2 - t), 2 * t - 2.5)'",
+            "    symbol_names = 'U'",
+            f"    symbol_values = '{number(peak)}'",
+            "  []",
+        ]
+        stepping = ["  start_time = 0", "  end_time = 2", f"  num_steps = {int(round(2.0 / dt))}", f"  dt = {number(dt)}"]
+        return function, stepping
+    markers, ubars = load_steps(peak, load_history)
+    function = [
+        "  [pull]",
+        "    type = PiecewiseLinear  # x: MOOSE step number",
+        f"    x = '0 {' '.join(str(k) for k in markers)}'",
+        f"    y = '0 {' '.join(number(ubar) for ubar in ubars)}'",
+        "  []",
+    ]
+    return function, ["  start_time = 0", f"  end_time = {markers[-1]}", f"  num_steps = {markers[-1]}", "  dt = 1"]
+
+
+def phase_field_input(p: dict[str, float], cells: int, dt: float = PF_STEP, file_base: str = "phase_field",
+                      load_history: list[tuple[float, float]] | None = None) -> str:
+    """Pseudo-time 0 to 2 along ubar(t) = lam eps_c L max(min(t, 2 - t), 2 t - 2.5),
+    or one load step per entry of ``load_history``."""
+    L, E, Gc, ell = float(p["L"]), float(p["E"]), float(p["Gc"]), float(p["l"])
+    peak = float(p["lam"]) * critical_strain(p) * L
+    function, stepping = pull_blocks(peak, dt, load_history)
+    h = L / cells
+    # Residuals: the bar's in newtons per unit area, of the size of the
+    # strength E eps_c; the damage equation's of the size Gc / l per length.
+    force_scale = E * critical_strain(p)
+    damage_scale = Gc / ell * h
+    lines = [
+        "# AT2 phase-field fracture of a bar 0 <= x <= L, fixed at x = 0 and pulled",
+        "# at x = L. sigma = g(c) E <eps>+ + E <eps>-, g = (1 - c)^2; damage from",
+        "# (Gc / l + 2 H) c - Gc l c'' = 2 H, H the largest tensile energy so far.",
+        "# Lame pair (0, E / 2) so that one dimension gives psi+ = E <eps>+^2 / 2.",
+        "# Follows MOOSE's crack2d_iso_wo_time test. Written by sciml-ecc.",
+        "",
+        "[Mesh]",
+        "  [bar]",
+        "    type = GeneratedMeshGenerator",
+        "    dim = 1",
+        f"    nx = {cells}",
+        "    xmin = 0",
+        f"    xmax = {number(L)}",
+        "  []",
+        "[]",
+        "",
+        "[GlobalParams]",
+        "  displacements = 'disp_x'",
+        "[]",
+        "",
+        "[Variables]",
+        "  [disp_x]",
+        f"    scaling = {number(1.0 / force_scale)}",
+        "  []",
+        "  [c]",
+        f"    scaling = {number(1.0 / damage_scale)}",
+        "  []",
+        "[]",
+        "",
+        "[Physics]",
+        "  [SolidMechanics]",
+        "    [QuasiStatic]",
+        "      [bar]",
+        "        strain = SMALL",
+        "        generate_output = 'stress_xx'",
+        "      []",
+        "    []",
+        "  []",
+        "[]",
+        "",
+        "[Kernels]",
+        "  [damage_on_stress]",
+        "    type = PhaseFieldFractureMechanicsOffDiag",
+        "    variable = disp_x",
+        "    component = 0",
+        "    c = c",
+        "  []",
+        "  [damage_bulk]",
+        "    type = AllenCahn",
+        "    variable = c",
+        "    f_name = F",
+        "  []",
+        "  [damage_gradient]",
+        "    type = ACInterface",
+        "    variable = c",
+        "    kappa_name = kappa_op",
+        "  []",
+        "[]",
+        "",
+        "[Functions]",
+        *function,
+        "[]",
+        "",
+        "[BCs]",
+        "  [fixed]",
+        "    type = DirichletBC",
+        "    variable = disp_x",
+        "    boundary = left",
+        "    value = 0",
+        "  []",
+        "  [pulled]",
+        "    type = FunctionDirichletBC",
+        "    variable = disp_x",
+        "    boundary = right",
+        "    function = pull",
+        "  []",
+        "[]",
+        "",
+        "[Materials]",
+        "  [fracture]",
+        "    type = GenericConstantMaterial",
+        "    prop_names = 'gc_prop l L'  # L: the Allen-Cahn mobility, 1 without a time derivative",
+        f"    prop_values = '{number(Gc)} {number(ell)} 1'",
+        "  []",
+        "  [kappa]",
+        "    type = ParsedMaterial",
+        "    material_property_names = 'gc_prop l'",
+        "    property_name = kappa_op",
+        "    expression = 'gc_prop * l'",
+        "  []",
+        "  [elasticity]",
+        "    type = ComputeElasticityTensor",
+        f"    C_ijkl = '0 {number(E / 2.0)}'",
+        "    fill_method = symmetric_isotropic",
+        "  []",
+        "  [stress]",
+        "    type = ComputeLinearElasticPFFractureStress",
+        "    c = c",
+        "    E_name = elastic_energy",
+        "    D_name = degradation",
+        "    F_name = local_fracture_energy",
+        "    decomposition_type = strain_spectral",
+        "    use_current_history_variable = true  # H = max(H_old, psi+ now), as the staggered solve converges to",
+        "  []",
+        "  [degradation]",
+        "    type = DerivativeParsedMaterial",
+        "    property_name = degradation",
+        "    coupled_variables = c",
+        "    expression = '(1.0 - c)^2'",
+        "    derivative_order = 2",
+        "  []",
+        "  [local_fracture_energy]",
+        "    type = DerivativeParsedMaterial",
+        "    property_name = local_fracture_energy",
+        "    coupled_variables = c",
+        "    material_property_names = 'gc_prop l'",
+        "    expression = 'c^2 * gc_prop / 2 / l'",
+        "    derivative_order = 2",
+        "  []",
+        "  [fracture_driving_energy]",
+        "    type = DerivativeSumMaterial",
+        "    coupled_variables = c",
+        "    sum_materials = 'elastic_energy local_fracture_energy'",
+        "    derivative_order = 2",
+        "    property_name = F",
+        "  []",
+        "[]",
+        "",
+        "[VectorPostprocessors]",
+        *samplers([("bar", "NodalValueSampler", "disp_x c", "0"),
+                   ("bar_stress", "ElementValueSampler", "stress_xx", "0")]),
+        "[]",
+        "",
+        "[Preconditioning]",
+        "  [coupled]",
+        "    type = SMP",
+        "    full = true",
+        "  []",
+        "[]",
+        "",
+        "[Executioner]",
+        "  type = Transient",
+        "  # The history field max(H_old, psi+) is left out of the Jacobian, so Newton",
+        "  # with the assembled Jacobian only converges linearly; Jacobian-free Newton",
+        "  # with it as the preconditioner converges in three iterations.",
+        "  solve_type = PJFNK",
+        "  petsc_options_iname = '-pc_type'",
+        "  petsc_options_value = 'lu'",
+        "  line_search = none",
+        "  nl_rel_tol = 1e-12",
+        "  nl_abs_tol = 1e-12",
+        "  nl_max_its = 30",
+        *stepping,
+        "[]",
+        "",
+        "[Outputs]",
+        f"  file_base = {file_base}",
+        "  [csv]",
+        "    type = CSV",
+        "    time_data = true",
+        "  []",
+        "[]",
+        "",
+    ]
+    return "\n".join(lines)
+
+
 def write_input(problem: str, parameters: dict[str, float], cells: int, times: list[float] | None = None,
                 load_history: list[tuple[float, float]] | None = None) -> str:
     check_parameters(problem, parameters)
     if problem == "thermoelastic-bilayer":
         return bilayer_input(parameters, cells)
+    if problem == "acoustic-elastic-bar":  # cells: elements per pulse length; runs at least to max(times)
+        return acoustic_input(parameters, cells, max(times) if times else 0.0)
+    if problem == "phase-field-bar":
+        return phase_field_input(parameters, cells, load_history=load_history)
     if times is None:
         raise ValueError("terzaghi-consolidation needs output times")
     return consolidation_input(parameters, cells, times, load_history=load_history)
@@ -525,13 +1018,56 @@ def parse_consolidation(rows: list[dict[str, float]], p: dict[str, float], cells
     }
 
 
+def read_samples(folder: Path, base: str, name: str) -> tuple[list[float], list[list[dict[str, float]]]]:
+    """A VectorPostprocessor's output: the times, and per time its rows sorted by x."""
+    times = [row["time"] for row in read_csv(folder / f"{base}_{name}_time.csv")]
+    files = sorted(folder.glob(f"{base}_{name}_[0-9]*.csv"))
+    if len(files) != len(times):
+        raise RuntimeError(f"{name}: {len(files)} output files for {len(times)} times")
+    return times, [read_csv(path) for path in files]
+
+
+def parse_acoustic(folder: Path, base: str) -> dict[str, Any]:
+    times, bar = read_samples(folder, base, "bar")
+    _, stress = read_samples(folder, base, "bar_stress")
+    _, fluid = read_samples(folder, base, "fluid")
+    return {
+        "times": times,
+        "x_solid": [row["x"] for row in bar[0]],
+        "u": [[row["disp_x"] for row in frame] for frame in bar],
+        "v": [[row["vel_x"] for row in frame] for frame in bar],
+        "x_centres": [row["x"] for row in stress[0]],
+        "sigma": [[row["stress_xx"] for row in frame] for frame in stress],
+        "x_fluid": [row["x"] for row in fluid[0]],
+        "p": [[row["p"] for row in frame] for frame in fluid],
+    }
+
+
+def parse_phase_field(folder: Path, base: str, peak: float, load_history: list[tuple[float, float]] | None) -> dict[str, Any]:
+    """Nodal u and d, element stress. With a load history only the states at
+    its entries are kept, each with its time."""
+    times, bar = read_samples(folder, base, "bar")
+    _, stress = read_samples(folder, base, "bar_stress")
+    if load_history:
+        markers, _ = load_steps(peak, load_history)
+        times, bar, stress = [t for t, _ in load_history], [bar[k] for k in markers], [stress[k] for k in markers]
+    return {
+        "times": times,
+        "x": [row["x"] for row in bar[0]],
+        "u": [[row["disp_x"] for row in frame] for frame in bar],
+        "d": [[row["c"] for row in frame] for frame in bar],
+        "x_centres": [row["x"] for row in stress[0]],
+        "sigma": [[row["stress_xx"] for row in frame] for frame in stress],
+    }
+
+
 def run(problem: str, parameters: dict[str, float], cells: int, times: list[float] | None = None,
         workdir: Path | None = None, timeout: float = 600.0,
         load_history: list[tuple[float, float]] | None = None) -> dict[str, Any]:
     """Write the input, run MOOSE and return the parsed fields."""
     exe = executable()
     text = write_input(problem, parameters, cells, times, load_history)
-    base = "bilayer" if problem == "thermoelastic-bilayer" else "consolidation"
+    base = BASES[problem]
     with tempfile.TemporaryDirectory(prefix="sciml-moose-") as scratch:
         folder = Path(workdir) if workdir is not None else Path(scratch)
         folder.mkdir(parents=True, exist_ok=True)
@@ -541,6 +1077,14 @@ def run(problem: str, parameters: dict[str, float], cells: int, times: list[floa
         if completed.returncode != 0:
             tail = "\n".join((completed.stdout + completed.stderr).splitlines()[-30:])
             raise RuntimeError(f"MOOSE failed with code {completed.returncode}:\n{tail}")
+        if problem in ("acoustic-elastic-bar", "phase-field-bar") and "Solve Did NOT Converge" in completed.stdout:
+            # A cut step would change the time grid these problems are compared on.
+            raise RuntimeError(f"MOOSE did not converge in a step of {problem}; pass workdir to keep the input and log")
+        if problem == "acoustic-elastic-bar":
+            return parse_acoustic(folder, base)
+        if problem == "phase-field-bar":
+            peak = float(parameters["lam"]) * critical_strain(parameters) * float(parameters["L"])
+            return parse_phase_field(folder, base, peak, load_history)
         rows = read_csv(folder / f"{base}.csv")
     if problem == "thermoelastic-bilayer":
         return parse_bilayer(rows, parameters, cells)

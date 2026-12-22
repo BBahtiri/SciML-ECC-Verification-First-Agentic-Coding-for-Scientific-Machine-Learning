@@ -7,6 +7,10 @@ strain eps = u_x, total stress sigma = Kv eps - alpha p:
     sigma_x = 0                                  (equilibrium)
     p_t / M + alpha eps_t - kappa p_xx = 0       (fluid mass)
 
+Second model problem, fluid-structure: a piston of mass m_s on a spring k,
+driven through an incompressible fluid column of density rho_f, area A and
+length L_f, with Newmark's beta in each step (the added-mass effect).
+
 Each check reproduces one step of the explainer with SymPy. Each mutation
 reproduces a common mistake and must be detected.
 
@@ -155,6 +159,87 @@ def fixed_stress_contracts_for_larger_stabilisation() -> bool:
     return bool(nonnegative and below_bound and strong)
 
 
+# --------------------------------------------------------------------------
+# Fluid-structure: the added-mass effect
+# --------------------------------------------------------------------------
+
+m_s, m_a, k_s, beta, rho_f, area, L_f = sp.symbols("m_s m_a k beta rho_f A L_f", positive=True)
+relax = sp.symbols("omega", positive=True)
+P0 = sp.symbols("P_0", positive=True)
+
+
+def added_mass_of_a_fluid_column() -> bool:
+    """The slug moves with the piston: rho_f a = -p_s along the column, so the piston
+    sees A (P0 - rho_f L_f a), a load that falls with its own acceleration: m_a = rho_f A L_f."""
+    s, a = sp.symbols("s a", real=True)
+    pressure_at_piston = P0 + sp.integrate(-rho_f * a, (s, 0, L_f))
+    load = area * pressure_at_piston
+    return sp.simplify(load - (area * P0 - rho_f * area * L_f * a)) == 0
+
+
+def sweep_factor_fsi() -> sp.Expr:
+    """One Dirichlet-Neumann sweep in a Newmark step: the piston solves
+    (m_s + beta dt^2 k) a_new = A P0 - m_a a_old - k x*, so da_new / da_old is the factor."""
+    a_old, x_star = sp.symbols("a_old x_star", real=True)
+    a_new = (area * P0 - m_a * a_old - k_s * x_star) / (m_s + beta * dt**2 * k_s)
+    return sp.diff(a_new, a_old)
+
+
+def sweep_factor_fsi_formula() -> bool:
+    return sp.simplify(sweep_factor_fsi() + m_a / (m_s + beta * dt**2 * k_s)) == 0
+
+
+def sweep_fixed_point_is_monolithic() -> bool:
+    """The converged sweeps give the monolithic step (m_s + m_a + beta dt^2 k) a = A P0 - k x*."""
+    a, x_star = sp.symbols("a x_star", real=True)
+    fixed = sp.solve(sp.Eq(a, (area * P0 - m_a * a - k_s * x_star) / (m_s + beta * dt**2 * k_s)), a)[0]
+    return sp.simplify(fixed - (area * P0 - k_s * x_star) / (m_s + m_a + beta * dt**2 * k_s)) == 0
+
+
+def sweeps_need_added_mass_below_structure_mass() -> bool:
+    """As dt -> 0 the factor tends to -m_a / m_s; it grows as the step shrinks, so a heavy fluid
+    (m_a > m_s) diverges for every small step and a light one converges for every step."""
+    factor = sp.Abs(sweep_factor_fsi())
+    limit = sp.limit(factor, dt, 0)
+    shrinking_step_hurts = sp.simplify(sp.diff(m_a / (m_s + beta * dt**2 * k_s), dt)).is_negative
+    light = bool(sp.simplify(factor.subs(m_a, m_s / 2) - 1).is_negative)
+    heavy = bool(sp.simplify(limit.subs(m_a, 2 * m_s) - 1).is_positive)
+    return sp.simplify(limit - m_a / m_s) == 0 and bool(shrinking_step_hurts) and light and heavy
+
+
+def relaxation_bound_and_optimum() -> bool:
+    """Relaxed sweeps a <- a + omega (G(a) - a) have the factor 1 - omega (1 - r): they converge for
+    0 < omega < 2 / (1 - r) and in one sweep at omega = 1 / (1 - r) = m_eff / (m_eff + m_a)."""
+    r = sweep_factor_fsi()
+    relaxed = 1 - relax * (1 - r)
+    m_eff = m_s + beta * dt**2 * k_s
+    optimum = sp.solve(sp.Eq(relaxed, 0), relax)[0]
+    bound = sp.solve(sp.Eq(relaxed, -1), relax)[0]
+    return sp.simplify(optimum - m_eff / (m_eff + m_a)) == 0 and sp.simplify(bound - 2 * m_eff / (m_eff + m_a)) == 0
+
+
+def aitken_exact_for_a_linear_sweep() -> bool:
+    """For a linear sweep G(a) = r a + b, Aitken's factor -omega0 R0 / (R1 - R0) is 1 / (1 - r),
+    so the sweep after it lands on the fixed point b / (1 - r)."""
+    r, b, a0, omega0 = sp.symbols("r b a_0 omega_0", real=True)
+
+    def residual(a: sp.Expr) -> sp.Expr:
+        return r * a + b - a
+
+    a1 = a0 + omega0 * residual(a0)
+    omega1 = -omega0 * residual(a0) / (residual(a1) - residual(a0))
+    a2 = a1 + omega1 * residual(a1)
+    return sp.simplify(omega1 - 1 / (1 - r)) == 0 and sp.simplify(a2 - b / (1 - r)) == 0
+
+
+def coupled_oscillator_frequency(mass: sp.Expr) -> bool:
+    """x = (A P0 / k)(1 - cos(w t)) with w^2 = k / mass solves (m_s + m_a) x'' + k x = A P0, x(0) = x'(0) = 0."""
+    w = sp.sqrt(k_s / mass)
+    xt = area * P0 / k_s * (1 - sp.cos(w * t))
+    ode = sp.simplify((m_s + m_a) * sp.diff(xt, t, 2) + k_s * xt - area * P0)
+    return ode == 0 and xt.subs(t, 0) == 0 and sp.diff(xt, t).subs(t, 0) == 0
+
+
 CHECKS = {
     "undrained-pressure": undrained_pressure_formula,
     "pressure-equation-and-consolidation-coefficient": pressure_equation_from_elimination,
@@ -165,6 +250,13 @@ CHECKS = {
     "drained-split-stable-iff-tau-below-one": drained_split_stable_iff_weak_coupling,
     "fixed-stress-exact-in-1d": fixed_stress_exact_in_one_dimension,
     "fixed-stress-contracts-for-larger-stabilisation": fixed_stress_contracts_for_larger_stabilisation,
+    "added-mass-of-a-fluid-column": added_mass_of_a_fluid_column,
+    "dirichlet-neumann-sweep-factor": sweep_factor_fsi_formula,
+    "sweeps-converge-to-the-monolithic-step": sweep_fixed_point_is_monolithic,
+    "sweeps-need-added-mass-below-structure-mass": sweeps_need_added_mass_below_structure_mass,
+    "relaxation-bound-and-optimum": relaxation_bound_and_optimum,
+    "aitken-exact-for-a-linear-sweep": aitken_exact_for_a_linear_sweep,
+    "coupled-oscillator-frequency": lambda: coupled_oscillator_frequency(m_s + m_a),
 }
 
 MUTATIONS = {
@@ -178,6 +270,12 @@ MUTATIONS = {
     ) == 0,
     # Incompressible-constituent formula p0 = q / alpha used with a finite Biot modulus.
     "incompressible-undrained-pressure": lambda: sp.simplify(undrained_pressure("incompressible") - undrained_pressure()) == 0,
+    # Claim: a small enough time step stabilises the sweeps for a heavy fluid.
+    "small-step-claimed-to-cure-added-mass": lambda: bool(
+        sp.simplify(sp.limit(sp.Abs(sweep_factor_fsi()), dt, 0).subs(m_a, 2 * m_s) - 1).is_negative
+    ),
+    # The fluid's inertia dropped: the dry frequency sqrt(k / m_s) for the coupled oscillator.
+    "added-mass-dropped": lambda: coupled_oscillator_frequency(m_s),
 }
 
 

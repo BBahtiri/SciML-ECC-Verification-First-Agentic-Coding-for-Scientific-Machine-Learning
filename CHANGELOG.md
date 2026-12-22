@@ -22,6 +22,11 @@
 - Add `run-moose-solver`: MOOSE inputs, runs and parsed output for the bilayer and consolidation, data backends for `generate-solver-data` and audit adapters, checked end to end against the MOOSE 2026.12.14 conda package; its tests skip without MOOSE.
 - Add the `thermo-mechanics` and `poro-mechanics` profiles; extend `multiphysics-fracture`, `constitutive-modeling`, `math-tutor`, `neural-operators` and `solver-data`; add seven verified sources.
 - Grow the mutation cases from 23 to 33 and add the `multiphysics-coupling` example.
+- Add fluid-structure coupling to `audit-multiphysics-coupling`: a pressure pulse that crosses from an acoustic fluid into an elastic bar, exact by wave tracing, with a 12-contract spec, a monolithic finite element solver and five planted defects (52 contracts and 15 defects in all).
+- Add the added-mass effect to `explain-multiphysics-coupling`: SymPy checks of the Dirichlet-Neumann sweep factor, the relaxation bound and Aitken's exactness, and a piston reference case where the plain split diverges and Aitken converges in three sweeps.
+- Extend `run-moose-solver` to the acoustic-elastic bar (fsi module) and the phase-field bar (phase_field module), with adapters, data backends and checks against the exact solutions; history load steps are sub-stepped so the monolithic solve stays on the homogeneous solution.
+- Make the phase-field bar's causality contract lower the path after the split, so every history stays below the bar's strength.
+- Add the `fluid-structure` profile and two verified sources; give `multiphysics-fracture` the MOOSE skill; grow the mutation cases from 33 to 38.
 
 ## 0.3.0
 

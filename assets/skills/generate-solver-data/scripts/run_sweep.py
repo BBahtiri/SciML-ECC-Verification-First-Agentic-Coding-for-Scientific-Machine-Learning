@@ -38,8 +38,10 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "run-moose-solver" / "
 BACKENDS = {
     "bar-1d": "backend_bar",
     "fenicsx-heat-2d": "backend_fenicsx",
+    "moose-acoustic": "backend_moose_acoustic",
     "moose-bilayer": "backend_moose_bilayer",
     "moose-consolidation": "backend_moose_consolidation",
+    "moose-phase-field": "backend_moose_phase_field",
 }
 
 

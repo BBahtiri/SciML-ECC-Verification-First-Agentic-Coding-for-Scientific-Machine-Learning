@@ -1,6 +1,6 @@
 # Physics AI Layer
 
-The physics AI layer adds six things to SciML-ECC: a router that picks the few skills a physics task needs, a problem spec that fixes equations, units and physics contracts before any model is trained, explainer skills that teach the math behind the methods with every step checked, an audit that runs the contracts against any model as a black box, solver data with provenance and convergence checks, and multiphysics coupling: coupled contracts, coupling schemes, multi-field and mesh graph surrogates, and MOOSE as a reference solver.
+The physics AI layer adds six things to SciML-ECC: a router that picks the few skills a physics task needs, a problem spec that fixes equations, units and physics contracts before any model is trained, explainer skills that teach the math behind the methods with every step checked, an audit that runs the contracts against any model as a black box, solver data with provenance and convergence checks, and multiphysics coupling: coupled contracts, coupling schemes, fluid-structure interaction and the added-mass effect, multi-field and mesh graph surrogates, and MOOSE as a reference solver.
 
 ## Install
 
@@ -13,31 +13,32 @@ sciml-ecc install-profile solver-data
 # coupled problems
 sciml-ecc install-profile thermo-mechanics
 sciml-ecc install-profile poro-mechanics
+sciml-ecc install-profile fluid-structure
 ```
 
-`math-tutor`, `solver-data`, `thermo-mechanics` and `poro-mechanics` extend `physics-ai-core`, which extends `core`. `constitutive-modeling` and `multiphysics-fracture` also ship the audit skills, and `multiphysics-fracture` the coupling skills.
+`math-tutor`, `solver-data`, `thermo-mechanics`, `poro-mechanics` and `fluid-structure` extend `physics-ai-core`, which extends `core`. `constitutive-modeling` and `multiphysics-fracture` also ship the audit skills, and `multiphysics-fracture` the coupling skills and MOOSE.
 
 ## Skills
 
-| Skill                            | What it does                                                                                             | Ships                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `physics-ai-router`              | Decides yes or no for each installed skill and loads at most three                                       | Routing table of task signals, skills and profiles                      |
-| `formulate-physics-problem`      | Writes a problem spec with fields, units, boundary conditions, coupling and contracts                    | JSON Schema, two example specs, `validate_spec.py`                      |
-| `explain-fem`                    | Strong form to weak form, shape functions, element matrices, assembly, convergence                       | Explainer, SymPy derivation check, pure-Python bar reference case       |
-| `explain-pinn-and-vpinn`         | Strong and weak residual losses, boundary handling, test functions and quadrature                        | Explainer, SymPy derivation check, pure-Python Poisson reference case   |
-| `explain-time-integration`       | Newmark and central difference, amplification matrices, stability limits, energy and period errors       | Explainer, SymPy derivation check, pure-Python oscillator case          |
-| `choose-physics-ai-method`       | Ranks direct solve, ROM, regression, PINN, VPINN, neural operator, graph network and FEM-ML hybrid       | Decision table, `choose_method.py`, eight reference scenarios           |
-| `map-to-framework`               | Maps the method to FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX or scikit-learn           | Checked versions and entry points, `check_environment.py`               |
-| `write-physics-contracts`        | Turns physics expectations into executable probes in the spec                                            | Contract catalog with one probe per kind                                |
-| `run-physics-audit`              | Runs every contract against a model through a three-function adapter and searches for violations         | Contract library, `run_audit.py`, self-test with 15 seeded defects      |
-| `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                        | `uncertainty.py`, reference case with three misuses                     |
-| `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                   | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends              |
-| `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep      | `check_convergence.py`, `check_dataset.py`, reference case              |
-| `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases           | Three worked specs, coupled solvers, self-test with 10 coupling defects |
-| `explain-multiphysics-coupling`  | Monolithic and split schemes, sweep stability, fixed-stress, energy-consistent coupling                  | Explainer, SymPy derivation check, consolidation reference case         |
-| `implement-coupled-surrogate`    | One model for several fields: field scaling, dimensionless coupling terms, hard coupling                 | Reference case on a thermo-elastic bilayer with three planted mistakes  |
-| `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks          | Reference case on an irregular mesh with three planted mistakes         |
-| `run-moose-solver`               | MOOSE inputs, runs and parsed output for the bilayer and consolidation; data backends and audit adapters | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE  |
+| Skill                            | What it does                                                                                                          | Ships                                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `physics-ai-router`              | Decides yes or no for each installed skill and loads at most three                                                    | Routing table of task signals, skills and profiles                              |
+| `formulate-physics-problem`      | Writes a problem spec with fields, units, boundary conditions, coupling and contracts                                 | JSON Schema, two example specs, `validate_spec.py`                              |
+| `explain-fem`                    | Strong form to weak form, shape functions, element matrices, assembly, convergence                                    | Explainer, SymPy derivation check, pure-Python bar reference case               |
+| `explain-pinn-and-vpinn`         | Strong and weak residual losses, boundary handling, test functions and quadrature                                     | Explainer, SymPy derivation check, pure-Python Poisson reference case           |
+| `explain-time-integration`       | Newmark and central difference, amplification matrices, stability limits, energy and period errors                    | Explainer, SymPy derivation check, pure-Python oscillator case                  |
+| `choose-physics-ai-method`       | Ranks direct solve, ROM, regression, PINN, VPINN, neural operator, graph network and FEM-ML hybrid                    | Decision table, `choose_method.py`, eight reference scenarios                   |
+| `map-to-framework`               | Maps the method to FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX or scikit-learn                        | Checked versions and entry points, `check_environment.py`                       |
+| `write-physics-contracts`        | Turns physics expectations into executable probes in the spec                                                         | Contract catalog with one probe per kind                                        |
+| `run-physics-audit`              | Runs every contract against a model through a three-function adapter and searches for violations                      | Contract library, `run_audit.py`, self-test with 15 seeded defects              |
+| `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                                     | `uncertainty.py`, reference case with three misuses                             |
+| `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                                | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends                      |
+| `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep                   | `check_convergence.py`, `check_dataset.py`, reference case                      |
+| `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases, fluid-structure waves | Four worked specs, coupled solvers, self-test with 15 coupling defects          |
+| `explain-multiphysics-coupling`  | Monolithic and split schemes, sweep stability, fixed-stress, the added-mass effect, relaxation                        | Explainer, SymPy derivation check, consolidation and added-mass reference cases |
+| `implement-coupled-surrogate`    | One model for several fields: field scaling, dimensionless coupling terms, hard coupling                              | Reference case on a thermo-elastic bilayer with three planted mistakes          |
+| `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks                       | Reference case on an irregular mesh with three planted mistakes                 |
+| `run-moose-solver`               | MOOSE inputs, runs and parsed output for four coupled problems; data backends and audit adapters                      | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE          |
 
 Skills can now ship `scripts/` and `references/` next to `SKILL.md`. The installer copies them into `.sciml-ecc/skills/<name>/`, and the catalog check fails when a `SKILL.md` cites a file that is not shipped.
 
@@ -72,14 +73,18 @@ The self-test is the gate for the audit: 15 seeded defects, from a boundary offs
 
 Coupled probes name several fields (`fields: ["u", "p"]`), take time derivatives in the parameter `t` (`p_t`, `u_xt`), and can hold parameters fixed for limits (`fix`). Three checks are new: `interface-continuity` with one-sided stencils on each side of an interface, `energy-balance` (work equals the change of stored energy plus dissipation, integrated in space and time), and `limit-value` for undrained, drained and first-peak limits. A model output with NaN or infinity now fails a contract instead of passing it.
 
-`audit-multiphysics-coupling` ships the gate of this phase: a thermo-elastic bilayer, Terzaghi consolidation with compressible constituents and a phase-field bar under load, unload and reload pass all 40 contracts of their specs, and ten planted coupling defects (a smeared interface, a sign error in the Biot coupling, damage that heals, and more) are each caught. A finite difference consolidation solver and a finite element phase-field solver are checked against the exact solutions, and a drained split is shown to diverge once the coupling strength `alpha^2 M / Kv` exceeds one.
+`audit-multiphysics-coupling` ships four coupled reference problems: a thermo-elastic bilayer, Terzaghi consolidation with compressible constituents, a phase-field bar under load, unload and reload, and a pressure pulse that crosses from an acoustic fluid into an elastic bar. All 52 contracts of their specs pass, and fifteen planted coupling defects (a smeared interface, a sign error in the Biot coupling, damage that heals, a fluid that sees the bar as a rigid wall, Young's modulus where the confined bar needs its P-wave modulus, and more) are each caught. A finite difference consolidation solver and finite element phase-field and fluid-structure solvers are checked against the exact solutions, and a drained split is shown to diverge once the coupling strength `alpha^2 M / Kv` exceeds one.
+
+The fluid-structure problem has an exact solution by wave tracing: at the nominal impedances the bar receives `-4/3` of the pulse and the fluid gets `1/3` back. Its contracts check the interface traction (`sigma = -p`) and kinematics (`p_x = -rho_f u_tt`), the arrival times, the transmitted and reflected amplitudes, the matched-impedance limit, linearity and the energy flux through the interface. `explain-multiphysics-coupling` adds the added-mass effect: a Dirichlet-Neumann split's sweeps grow by `-m_a / (m_s + beta dt^2 k)` each, so a light structure in a dense fluid diverges, and a smaller time step makes it worse (Causin, Gerbeau and Nobile 2005). Aitken relaxation (Küttler and Wall 2008) converges in three sweeps where the plain split diverges.
 
 ```bash
 python .sciml-ecc/skills/audit-multiphysics-coupling/scripts/selftest.py
 python .sciml-ecc/skills/run-moose-solver/scripts/check_moose.py --require
 ```
 
-`run-moose-solver` writes MOOSE inputs from the specs (heat_transfer, solid_mechanics and porous_flow modules), parses the CSV output into the spec's coordinates, and plugs MOOSE into `generate-solver-data` (`--backend moose-bilayer`, `moose-consolidation`) and into `run_audit.py` through two adapters. MOOSE comes from INL's conda channel; without it every MOOSE test is skipped. Against the MOOSE 2026.12.14 package the bilayer temperatures match the exact solution to roundoff, displacement and stress to 0.1 percent with 50 cells, the column's pressure to 1.5 percent and its settlement to 0.8 percent, and every deciding contract passes; the run takes about six minutes. Declarative packs carry no scripts, so the MOOSE support ships as a built-in skill rather than a pack.
+`run-moose-solver` writes MOOSE inputs from the specs (heat_transfer, solid_mechanics, porous_flow, fsi and phase_field modules), parses the CSV output into the spec's coordinates, and plugs MOOSE into `generate-solver-data` (`--backend moose-bilayer`, `moose-consolidation`, `moose-acoustic`, `moose-phase-field`) and into `run_audit.py` through four adapters. MOOSE comes from INL's conda channel; without it every MOOSE test is skipped. Against the MOOSE 2026.12.14 package the bilayer temperatures match the exact solution to roundoff, displacement and stress to 0.1 percent with 50 cells, the column's pressure to 1.5 percent and its settlement to 0.8 percent. The acoustic-elastic bar is within 0.43 percent of the exact waves and within `1.2e-4` of the pure-Python solver on the same grid; the phase-field bar matches the exact damage and stress to `1e-12` through unloading and reloading. Every deciding contract of the four specs passes; the full check takes about twelve minutes. Declarative packs carry no scripts, so the MOOSE support ships as a built-in skill rather than a pack.
+
+Two findings from the MOOSE runs are written into the skill. MOOSE's phase-field Jacobian leaves out the history field, so Newton converges only linearly; Jacobian-free Newton with it as the preconditioner takes three iterations. And with large load steps the monolithic solve jumped from the homogeneous bar to a cracked one well below the bar's strength, so the input writer cuts every load step to the size of the default path's.
 
 ## Uncertainty and Solver Data
 
@@ -100,7 +105,8 @@ The symbolic checks need SymPy; the spec validator needs `jsonschema`; the refer
 
 1. Foundations: router, problem spec, contracts and three explainers.
 2. Physics audit, uncertainty, solver data, method choice and framework mapping.
-3. Multiphysics: thermo-mechanics, poro-mechanics and phase-field fracture, coupling schemes, coupled and mesh graph surrogates, and MOOSE (this release). Fluid-structure coupling and phase-field fracture in MOOSE come later.
-4. A paired benchmark of agents with and without the skills.
-5. Release and paper.
-6. Optional: derivations and certificates checked in Lean 4.
+3. Multiphysics: thermo-mechanics, poro-mechanics and phase-field fracture, coupling schemes, coupled and mesh graph surrogates, and MOOSE.
+4. Fluid-structure coupling, the added-mass effect, and phase-field fracture and fluid-structure waves in MOOSE (this release).
+5. A paired benchmark of agents with and without the skills.
+6. Release and paper.
+7. Optional: derivations and certificates checked in Lean 4.

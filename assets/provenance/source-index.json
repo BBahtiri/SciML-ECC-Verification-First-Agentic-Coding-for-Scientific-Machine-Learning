@@ -400,6 +400,32 @@
         "The isothermal split of coupled thermo-elasticity is only conditionally stable.",
         "An adiabatic split followed by heat conduction at fixed configuration is unconditionally stable."
       ]
+    },
+    {
+      "id": "source-added-mass-partitioned-fsi",
+      "type": "publication",
+      "title": "Added-mass effect in the design of partitioned algorithms for fluid–structure problems",
+      "url": "https://doi.org/10.1016/j.cma.2004.12.005",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["fluid-structure", "multiphysics"],
+      "evidence": [
+        "In a partitioned scheme that passes displacements to the fluid and loads to the structure, the fluid acts on the structure as an added mass.",
+        "When that added mass exceeds the structure's own mass, the staggered scheme is unstable however small the time step."
+      ]
+    },
+    {
+      "id": "source-aitken-relaxation-fsi",
+      "type": "publication",
+      "title": "Fixed-point fluid–structure interaction solvers with dynamic relaxation",
+      "url": "https://doi.org/10.1007/s00466-008-0255-5",
+      "accessedAt": "2026-12-21",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["fluid-structure", "multiphysics"],
+      "evidence": [
+        "Relaxing the interface update of a partitioned fixed-point iteration restores convergence when the added mass is large.",
+        "A relaxation factor updated from the last two iterates (Aitken's method) converges in far fewer iterations than a fixed factor."
+      ]
     }
   ]
 }

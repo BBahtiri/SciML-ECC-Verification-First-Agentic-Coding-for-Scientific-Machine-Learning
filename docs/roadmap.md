@@ -15,7 +15,7 @@
 - Delivered: skill routing, physics problem specs with contracts, and checked explainers for FEM, PINN and VPINN, and time integration
 - Delivered: executable physics contracts and black-box audits, conformal uncertainty, solver-generated data with convergence checks, method choice and framework mapping
 - Delivered: multiphysics coupling for thermo-mechanics, poro-mechanics and phase-field fracture, with coupled contracts, a coupling-scheme explainer, coupled and mesh graph surrogates, and MOOSE as a reference solver
-- Fluid-structure interaction, and phase-field fracture in MOOSE
+- Delivered: fluid-structure interaction with exact interface contracts and the added-mass effect, and phase-field fracture and fluid-structure waves in MOOSE
 - A paired benchmark of agents with and without the skills
 - Optional derivations and certificates checked in Lean 4
 

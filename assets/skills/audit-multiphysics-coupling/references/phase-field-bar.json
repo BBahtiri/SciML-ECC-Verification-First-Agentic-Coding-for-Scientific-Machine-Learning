@@ -440,7 +440,7 @@
       "statement": "Damage never depends on later displacements.",
       "appliesTo": ["d"],
       "check": {
-        "method": "Change the path after half of it.",
+        "method": "Lower the path by half its peak after half of it, so that the bar stays below its strength.",
         "metric": "max change before the split",
         "tolerance": {
           "value": 1e-12,
@@ -462,7 +462,7 @@
             "ubar": "lam*sqrt(Gc/(3*E*l))*L*max(min(t, 2 - t), 2*t - 2.5)"
           },
           "perturb": {
-            "ubar": "0.5*lam*sqrt(Gc/(3*E*l))*L"
+            "ubar": "-0.5*lam*sqrt(Gc/(3*E*l))*L"
           },
           "split": 0.5
         }

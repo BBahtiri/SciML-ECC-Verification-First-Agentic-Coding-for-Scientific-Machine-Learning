@@ -22,6 +22,7 @@ Profiles are validated, composable selections of agents, canonical skills, rules
 | `math-tutor`               | Checked explainers for FEM, PINN and VPINN, time integration, coupling  |
 | `thermo-mechanics`         | Coupled heat and deformation: contracts, schemes, surrogates, MOOSE     |
 | `poro-mechanics`           | Biot consolidation: contracts, split stability, surrogates, MOOSE data  |
+| `fluid-structure`          | Interface traction and kinematics, the added-mass effect, MOOSE waves   |
 
 ```bash
 sciml-ecc init --profile constitutive-modeling
