@@ -5,7 +5,7 @@ description: Decide whether a finished FEM, CFD, FVM, molecular dynamics or othe
 
 # Verify Solver Run
 
-"The simulation ran" is not a result. In the reference case seven broken runs end with exit code 0 and a smooth temperature field, and the peak temperature is off by 4 to 30%.
+"The simulation ran" is not a result. In the reference case seven broken runs end with exit code 0 and a smooth temperature field, and the peak temperature rise is off by 4 to 30%.
 
 ## Required Inputs
 
