@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "windows-labelled-as-groups",
+  "profile": "constitutive-modeling",
+  "category": "data-leakage",
+  "description": "Detect windows of one trajectory that carry different group labels.",
+  "mutation": "Give every window its own group, then split by group.",
+  "expectedFindings": [
+    "A test group continues a training group in time and state."
+  ],
+  "verificationSignals": [
+    "Distance between the end of one group and the start of another"
+  ],
+  "fixture": {
+    "skill": "design-path-dependent-splits",
+    "script": "scripts/reference_case.py",
+    "defect": "windows-labelled-as-groups"
+  }
+}

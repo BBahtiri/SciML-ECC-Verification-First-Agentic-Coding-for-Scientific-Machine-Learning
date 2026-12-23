@@ -6,5 +6,10 @@
   "description": "Detect windows from one loading path spread across data splits.",
   "mutation": "Split windows randomly after trajectory slicing.",
   "expectedFindings": ["Parent trajectories occur in training and test sets."],
-  "verificationSignals": ["Group-id intersection", "Duplicate-state search"]
+  "verificationSignals": ["Group-id intersection", "Duplicate-state search"],
+  "fixture": {
+    "skill": "design-path-dependent-splits",
+    "script": "scripts/reference_case.py",
+    "defect": "trajectory-split-leakage"
+  }
 }

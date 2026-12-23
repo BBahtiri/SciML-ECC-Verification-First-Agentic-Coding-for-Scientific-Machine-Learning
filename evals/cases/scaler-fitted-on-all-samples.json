@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "scaler-fitted-on-all-samples",
+  "profile": "constitutive-modeling",
+  "category": "data-leakage",
+  "description": "Detect a scaler fitted before the data were split.",
+  "mutation": "Compute mean and standard deviation from all samples.",
+  "expectedFindings": [
+    "The scaler matches the statistics of all samples, not of the training samples."
+  ],
+  "verificationSignals": ["Scaler numbers against the training statistics"],
+  "fixture": {
+    "skill": "design-path-dependent-splits",
+    "script": "scripts/reference_case.py",
+    "defect": "scaler-fitted-on-all-samples"
+  }
+}

@@ -477,6 +477,19 @@
       "evidence": [
         "Low one-step error does not prevent drift over long autoregressive rollouts, across architectures and datasets."
       ]
+    },
+    {
+      "id": "source-leakage-survey",
+      "type": "publication",
+      "title": "Leakage and the Reproducibility Crisis in ML-based Science",
+      "url": "https://arxiv.org/abs/2207.07048",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["data-leakage", "reproducibility"],
+      "evidence": [
+        "A survey across 17 fields found leakage errors that affect 329 papers, in some cases with wildly overoptimistic conclusions.",
+        "Leakage takes several distinct forms, so each needs its own test."
+      ]
     }
   ]
 }

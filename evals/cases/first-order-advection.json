@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "first-order-advection",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect an upwind difference that lowers a second-order scheme to first order.",
+  "mutation": "Discretise the advection term one-sided.",
+  "expectedFindings": ["The observed order is 1 instead of 2."],
+  "verificationSignals": ["Observed order in the mean square and maximum norm"],
+  "fixture": {
+    "skill": "add-manufactured-solution-test",
+    "script": "scripts/reference_case.py",
+    "defect": "first-order-advection"
+  }
+}

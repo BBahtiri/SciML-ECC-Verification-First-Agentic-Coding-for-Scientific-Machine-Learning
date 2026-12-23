@@ -12,5 +12,10 @@
   "verificationSignals": [
     "Manufactured-solution residual norm",
     "Term-by-term equation trace"
-  ]
+  ],
+  "fixture": {
+    "skill": "add-manufactured-solution-test",
+    "script": "scripts/reference_case.py",
+    "defect": "pde-sign-error"
+  }
 }

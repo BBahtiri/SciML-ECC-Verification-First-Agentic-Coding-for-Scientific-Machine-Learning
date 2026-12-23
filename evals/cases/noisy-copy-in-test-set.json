@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "noisy-copy-in-test-set",
+  "profile": "constitutive-modeling",
+  "category": "data-leakage",
+  "description": "Detect a slightly changed copy of a training trajectory in the test set.",
+  "mutation": "Add 0.2% noise to a training specimen and test on it.",
+  "expectedFindings": [
+    "A test group follows a training group at a small fraction of the usual distance."
+  ],
+  "verificationSignals": [
+    "Median distance to the nearest training sample",
+    "Share of steps taken together"
+  ],
+  "fixture": {
+    "skill": "design-path-dependent-splits",
+    "script": "scripts/reference_case.py",
+    "defect": "noisy-copy-in-test-set"
+  }
+}

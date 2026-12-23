@@ -3,14 +3,15 @@
   "name": "molecular-graph-modeling",
   "description": "Leakage-resistant graph and force-field workflows with symmetry and rollout verification.",
   "extends": ["core"],
-  "provenance": ["source-molecular-graph-modeling"],
+  "provenance": ["source-molecular-graph-modeling", "source-leakage-survey"],
   "assets": {
     "agents": ["neural-operator-specialist", "benchmark-engineer"],
     "skills": [
       "add-experiment-configs",
       "add-reference-comparison",
       "write-benchmark-report",
-      "audit-rollout-stability"
+      "audit-rollout-stability",
+      "design-path-dependent-splits"
     ],
     "rules": ["reproducibility", "numerical-methods", "experiment-logging"],
     "commands": ["sciml-add-benchmark", "sciml-review"],

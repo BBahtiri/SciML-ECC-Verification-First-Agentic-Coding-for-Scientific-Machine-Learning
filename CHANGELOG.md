@@ -35,6 +35,9 @@
 - Add the `claim-audit` profile with three skills that test a claim before it is published, each with a checker, a documented file format and a reference case: `audit-speedup-claim` (matched accuracy, strong baseline, break-even, runtime share), `audit-residual-claim` (conditions checked separately, ranking by error instead of residual, checked error bounds) and `audit-rollout-stability` (error growth, invariants, spectrum, persistence).
 - Give `neural-operators`, `pinn`, `hpc` and `molecular-graph-modeling` the claim audits that apply to them, and add four verified sources.
 - Add a `reporting` category for mutation cases, grow the cases from 38 to 53, and add the `claim-audits` example.
+- Give `add-manufactured-solution-test` scripts that derive the source term and boundary data of a chosen solution, reject solutions that would hide a bug, and measure the observed order, with a transport solver and six planted bugs as the reference case.
+- Give `design-path-dependent-splits` a checker for groups that cross splits, windows labelled as their own groups, copied trajectories, forecast splits without a gap and scalers fitted on test data, with a reference case of five planted mistakes and measured error rates.
+- Give `neural-operators` and `molecular-graph-modeling` the split checks, add one verified source, grow the mutation cases from 53 to 62 with a runnable defect for two older ones, and add the `verification-scripts` example.
 
 ## 0.3.0
 

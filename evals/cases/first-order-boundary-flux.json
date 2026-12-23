@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "first-order-boundary-flux",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a flux boundary condition that is only first-order accurate.",
+  "mutation": "Replace the ghost-point flux by a one-sided difference.",
+  "expectedFindings": [
+    "The observed order is 1 although the interior scheme is second order."
+  ],
+  "verificationSignals": [
+    "Observed order in the maximum norm",
+    "Position of the largest error"
+  ],
+  "fixture": {
+    "skill": "add-manufactured-solution-test",
+    "script": "scripts/reference_case.py",
+    "defect": "first-order-boundary-flux"
+  }
+}
