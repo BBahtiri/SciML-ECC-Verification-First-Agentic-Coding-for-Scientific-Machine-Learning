@@ -4,7 +4,7 @@
 
 - Skill routing, physics problem specs with contracts, method choice and framework mapping
 - Physics audits that run the contracts against any model, conformal uncertainty, and solver data with convergence checks
-- Claim audits for speedups, residuals, long rollouts and models that learned the error of their solver
+- Claim audits for speedups, residuals, long rollouts, models that learned the error of their solver, and fine-tuned foundation models
 - A triage for PINNs that do not train, tested on networks whose failure is known
 - A gate for finished solver runs and a ledger that ties every reported number to its runs
 - Scripts that derive manufactured solutions, measure the order of convergence and find split leakage in trajectories

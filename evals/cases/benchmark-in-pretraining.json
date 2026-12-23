@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "benchmark-in-pretraining",
+  "profile": "claim-audit",
+  "category": "data-leakage",
+  "description": "Detect a benchmark that was part of the pretraining data.",
+  "mutation": "Pretrain on a mix that contains the benchmark, then report the gain on this benchmark.",
+  "expectedFindings": [
+    "All test cases come from a dataset in the pretraining mix.",
+    "The gain is several times larger than without the benchmark in the mix."
+  ],
+  "verificationSignals": [
+    "Comparison of the test dataset with the list of pretraining datasets"
+  ],
+  "fixture": {
+    "skill": "audit-fine-tuning",
+    "script": "scripts/reference_case.py",
+    "defect": "benchmark-in-pretraining"
+  }
+}

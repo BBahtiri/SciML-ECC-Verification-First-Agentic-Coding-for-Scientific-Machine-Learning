@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "claim-audit",
-  "description": "Try to break a physics AI claim before it is published: speedup at matched accuracy, accuracy that rests on a residual, stability over long rollouts, physics that is only the error of the training solver, and printed numbers that no run supports.",
+  "description": "Try to break a physics AI claim before it is published: speedup at matched accuracy, accuracy that rests on a residual, stability over long rollouts, physics that is only the error of the training solver, pretraining that does not help, and printed numbers that no run supports.",
   "extends": ["physics-ai-core"],
   "provenance": [
     "source-weak-baselines",
@@ -11,7 +11,10 @@
     "source-ai-scientist-evaluation",
     "source-neural-pde-truncation-error",
     "source-continuous-model-convergence",
-    "source-neural-ode-solver-dependence"
+    "source-neural-ode-solver-dependence",
+    "source-pde-foundation-model-transfer",
+    "source-pde-foundation-model-mars",
+    "source-pde-foundation-model-rollouts"
   ],
   "assets": {
     "agents": [
@@ -24,6 +27,7 @@
       "audit-residual-claim",
       "audit-rollout-stability",
       "audit-scheme-dependence",
+      "audit-fine-tuning",
       "add-reference-comparison",
       "write-benchmark-report",
       "keep-claim-ledger"

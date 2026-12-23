@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "small-model-left-behind",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a problem that does not need the large model.",
+  "mutation": "Compare the fine-tuned model only with the same network trained from scratch, on smooth fields.",
+  "expectedFindings": [
+    "A model with three weights is as accurate as the fine-tuned network."
+  ],
+  "verificationSignals": ["Error of a small model trained on the same samples"],
+  "fixture": {
+    "skill": "audit-fine-tuning",
+    "script": "scripts/reference_case.py",
+    "defect": "small-model-left-behind"
+  }
+}

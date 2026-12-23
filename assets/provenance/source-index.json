@@ -598,6 +598,42 @@
       "evidence": [
         "A neural ODE trained with a coarse solver loses accuracy when it is run with a solver of equal or smaller error."
       ]
+    },
+    {
+      "id": "source-pde-foundation-model-transfer",
+      "type": "publication",
+      "title": "Out-of-distribution transfer of PDE foundation models to material dynamics under extreme loading",
+      "url": "https://arxiv.org/abs/2603.04354",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators", "fracture"],
+      "evidence": [
+        "For shocks and fracture, the gain from pretraining shrinks with more training data, and on the fracture data one of two foundation models is worse after fine-tuning than the same network trained from scratch."
+      ]
+    },
+    {
+      "id": "source-pde-foundation-model-mars",
+      "type": "publication",
+      "title": "PDE foundation models are skillful AI weather emulators for the Martian atmosphere",
+      "url": "https://arxiv.org/abs/2602.15004",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators"],
+      "evidence": [
+        "Poseidon was pretrained on periodic two-dimensional data; fine-tuned for the atmosphere of Mars and compared with persistence and random initialization, it still gains from pretraining."
+      ]
+    },
+    {
+      "id": "source-pde-foundation-model-rollouts",
+      "type": "publication",
+      "title": "Beyond Local Accuracy: Benchmarking the Rollout Reliability of PDE Foundation Models",
+      "url": "https://arxiv.org/abs/2610.31935",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators", "time-integration"],
+      "evidence": [
+        "Fine-tuned foundation models mostly beat small models trained from scratch over short rollouts, but over the full horizon the error of the trained models typically doubles and some rollouts fail."
+      ]
     }
   ]
 }
