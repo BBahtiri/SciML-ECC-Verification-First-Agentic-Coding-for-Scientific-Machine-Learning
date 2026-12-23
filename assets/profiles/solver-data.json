@@ -6,7 +6,9 @@
   "provenance": [
     "source-grid-convergence-index",
     "source-fenicsx-docs",
-    "source-cfd-agent-benchmark"
+    "source-cfd-agent-benchmark",
+    "source-neural-pde-truncation-error",
+    "source-continuous-model-convergence"
   ],
   "assets": {
     "agents": [
@@ -16,6 +18,7 @@
     "skills": [
       "generate-solver-data",
       "verify-solver-data",
+      "audit-scheme-dependence",
       "add-manufactured-solution-test",
       "design-path-dependent-splits",
       "run-moose-solver",

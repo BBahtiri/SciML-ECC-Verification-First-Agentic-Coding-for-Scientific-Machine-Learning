@@ -42,6 +42,7 @@ sciml-ecc install-profile fluid-structure
 | `audit-speedup-claim`            | Speedup at matched accuracy against a strong baseline, break-even queries, limit from the runtime share               | `check_speedup.py`, claim format, reference case with five planted mistakes                           |
 | `audit-residual-claim`           | Residual per condition, ranking by error instead of residual, checked error bounds                                    | `check_residual.py`, candidate format, reference case with four planted mistakes                      |
 | `audit-rollout-stability`        | Error growth, blow-up, invariants, spectrum and persistence over long rollouts                                        | `check_rollout.py`, rollout format, reference case with six planted mistakes                          |
+| `audit-scheme-dependence`        | Whether a model learned the physics or the numerical error of its training solver; second scheme, finer step and grid | `check_scheme.py`, comparison format, reference case with five planted mistakes                       |
 | `diagnose-training-collapse`     | Names the cause of a failed PINN training from measurements and the one change that removes it                        | `triage.py`, measurement format with PyTorch and JAX code, reference case with seven failing networks |
 | `keep-claim-ledger`              | Recomputes every printed number from run records; left-out seeds, failed or edited runs, sweeps that did nothing      | `record_run.py`, `check_ledger.py`, ledger format, reference case with eight planted mistakes         |
 | `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases, fluid-structure waves | Four worked specs, coupled solvers, self-test with 15 coupling defects                                |
@@ -81,13 +82,14 @@ The self-test is the gate for the audit: 15 seeded defects, from a boundary offs
 
 ## Claim Audits
 
-The physics audit asks whether a model respects the physics. The `claim-audit` profile asks whether a sentence about the model survives. Each of its three audits takes a small JSON file with your measurements, so it works with any framework, and answers with issues that carry a code and a fix.
+The physics audit asks whether a model respects the physics. The `claim-audit` profile asks whether a sentence about the model survives. Each of its four audits takes a small JSON file with your measurements, so it works with any framework, and answers with issues that carry a code and a fix.
 
 ```bash
 sciml-ecc install-profile claim-audit
 python .sciml-ecc/skills/audit-speedup-claim/scripts/check_speedup.py claim.json
 python .sciml-ecc/skills/audit-residual-claim/scripts/check_residual.py candidates.json
 python .sciml-ecc/skills/audit-rollout-stability/scripts/check_rollout.py rollouts.json
+python .sciml-ecc/skills/audit-scheme-dependence/scripts/check_scheme.py comparison.json
 ```
 
 The reference cases show why each one exists:
@@ -95,6 +97,7 @@ The reference cases show why each one exists:
 - **Speedup:** a surrogate for heat conduction looks 827 times faster than a fine explicit Euler run, counted in arithmetic operations. Against Crank-Nicolson at the same error it is 2.2 times faster, and it repays its training after 93 queries.
 - **Residual:** of three small models trained on a boundary-layer problem, the one with the lowest residual has twelve times the error of the best one, and ranking by residual reverses the whole order.
 - **Rollout:** a learned stepper with the lower one-step error blows up after 176 steps, while the one with the higher one-step error stays stable.
+- **Scheme:** a model trained on data of a coarse upwind solver agrees with that solver to eight digits and is 23% off the exact solution. The same model trained on converged data is off by 0.3%, and a test on a second upwind scheme ranks the two the wrong way round.
 
 Two more skills guard the way from a run to a sentence. `verify-solver-run` decides whether a finished simulation is a result: seven broken runs of a heated wall all end with exit code 0, and its gates catch each one. `keep-claim-ledger` marks every number in a report with its claim and recomputes it from the run records, so a dropped seed, an edited record or a sweep that never reached the code fails like a test.
 

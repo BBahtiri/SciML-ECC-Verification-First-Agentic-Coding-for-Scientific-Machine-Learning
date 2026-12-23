@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "grid-spacing-baked-in",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a learned flux that holds for one grid only.",
+  "mutation": "Leave the grid spacing out of the gradient features and run on a finer grid.",
+  "expectedFindings": [
+    "On a grid twice as fine the error grows a hundredfold."
+  ],
+  "verificationSignals": ["Error on a finer grid"],
+  "fixture": {
+    "skill": "audit-scheme-dependence",
+    "script": "scripts/reference_case.py",
+    "defect": "grid-spacing-baked-in"
+  }
+}

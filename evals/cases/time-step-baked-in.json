@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "time-step-baked-in",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a learned rate of change that holds for one time step only.",
+  "mutation": "Fit the model to steps of the explicit Euler method and then halve the step.",
+  "expectedFindings": [
+    "With half the time step the error grows a hundredfold."
+  ],
+  "verificationSignals": ["Error with a finer time step"],
+  "fixture": {
+    "skill": "audit-scheme-dependence",
+    "script": "scripts/reference_case.py",
+    "defect": "time-step-baked-in"
+  }
+}

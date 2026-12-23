@@ -6,7 +6,9 @@
   "provenance": [
     "source-neural-operator-docs",
     "source-mesh-graph-networks",
-    "source-leakage-survey"
+    "source-leakage-survey",
+    "source-neural-pde-truncation-error",
+    "source-continuous-model-convergence"
   ],
   "assets": {
     "agents": [
@@ -21,6 +23,7 @@
       "write-benchmark-report",
       "implement-mesh-graph-surrogate",
       "audit-rollout-stability",
+      "audit-scheme-dependence",
       "audit-speedup-claim",
       "design-path-dependent-splits"
     ],

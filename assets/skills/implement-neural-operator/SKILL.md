@@ -15,6 +15,7 @@ description: Implement operator-learning models with explicit function-space con
 6. Evaluate unseen parameters and resolutions separately.
 7. Compare with a simple interpolation or reduced-order baseline.
 8. If the model feeds its own output back, audit the long rollout with `audit-rollout-stability`.
+9. If the training data come from a solver, find out with `audit-scheme-dependence` whether the model learned the equation or the error of that solver.
 
 ## Required Evidence
 
