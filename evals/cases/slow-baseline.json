@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "slow-baseline",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a speedup measured only against a slowly converging solver.",
+  "mutation": "Leave out Crank-Nicolson and compare with explicit Euler alone.",
+  "expectedFindings": [
+    "The baseline's error falls more slowly with time than for a second-order method with linear cost."
+  ],
+  "verificationSignals": [
+    "Slope of error against time on logarithmic axes",
+    "A second, higher-order or implicit baseline"
+  ],
+  "fixture": {
+    "skill": "audit-speedup-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "slow-baseline"
+  }
+}

@@ -9,7 +9,8 @@
     "skills": [
       "add-experiment-configs",
       "add-reference-comparison",
-      "write-benchmark-report"
+      "write-benchmark-report",
+      "audit-rollout-stability"
     ],
     "rules": ["reproducibility", "numerical-methods", "experiment-logging"],
     "commands": ["sciml-add-benchmark", "sciml-review"],

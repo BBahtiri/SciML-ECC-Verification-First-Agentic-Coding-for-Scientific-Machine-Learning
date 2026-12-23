@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "mismatched-hardware",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a surrogate timed on a GPU against a solver timed on one CPU core.",
+  "mutation": "Record the surrogate's hardware as a GPU and keep the solver on a CPU core.",
+  "expectedFindings": ["The two timings come from different hardware."],
+  "verificationSignals": [
+    "Hardware recorded for every timing",
+    "Both sides timed on the same device"
+  ],
+  "fixture": {
+    "skill": "audit-speedup-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "mismatched-hardware"
+  }
+}

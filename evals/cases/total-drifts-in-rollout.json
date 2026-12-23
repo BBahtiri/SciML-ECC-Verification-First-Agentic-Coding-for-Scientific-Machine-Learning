@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "total-drifts-in-rollout",
+  "profile": "claim-audit",
+  "category": "conservation",
+  "description": "Detect a rollout that slowly gains mass.",
+  "mutation": "Scale the learned kernel by 1.0002.",
+  "expectedFindings": [
+    "The conserved total drifts by several percent over 200 steps."
+  ],
+  "verificationSignals": [
+    "Drift of the total next to the reference's own drift"
+  ],
+  "fixture": {
+    "skill": "audit-rollout-stability",
+    "script": "scripts/reference_case.py",
+    "defect": "total-drifts-in-rollout"
+  }
+}

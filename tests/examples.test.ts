@@ -10,6 +10,7 @@ const examples = [
   'physics-ai-explainers',
   'physics-audit',
   'multiphysics-coupling',
+  'claim-audits',
 ]
 
 describe('expanded examples', () => {

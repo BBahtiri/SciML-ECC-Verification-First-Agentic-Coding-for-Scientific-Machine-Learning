@@ -14,6 +14,7 @@ description: Implement operator-learning models with explicit function-space con
 5. Test shape behavior on supported discretizations.
 6. Evaluate unseen parameters and resolutions separately.
 7. Compare with a simple interpolation or reduced-order baseline.
+8. If the model feeds its own output back, audit the long rollout with `audit-rollout-stability`.
 
 ## Required Evidence
 

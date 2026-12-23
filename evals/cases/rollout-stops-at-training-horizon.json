@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "rollout-stops-at-training-horizon",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a stability claim that rests on a rollout no longer than the training horizon.",
+  "mutation": "Show ten steps of a model that blows up after 93.",
+  "expectedFindings": ["The horizon is too short to show an instability."],
+  "verificationSignals": [
+    "Number of steps against the training horizon and the steps needed in use"
+  ],
+  "fixture": {
+    "skill": "audit-rollout-stability",
+    "script": "scripts/reference_case.py",
+    "defect": "rollout-stops-at-training-horizon"
+  }
+}

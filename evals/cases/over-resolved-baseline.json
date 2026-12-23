@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "over-resolved-baseline",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a speedup measured against a solver that was run far more accurately than the surrogate.",
+  "mutation": "Time Crank-Nicolson only on grids whose error is below the surrogate's.",
+  "expectedFindings": [
+    "Every baseline run is more accurate than the surrogate.",
+    "The quoted speedup is only an upper bound."
+  ],
+  "verificationSignals": [
+    "Error against time for the baseline at several resolutions",
+    "Speedup interpolated at the surrogate's error"
+  ],
+  "fixture": {
+    "skill": "audit-speedup-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "over-resolved-baseline"
+  }
+}

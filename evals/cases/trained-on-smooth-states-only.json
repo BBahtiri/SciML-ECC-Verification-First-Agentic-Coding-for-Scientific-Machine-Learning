@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "trained-on-smooth-states-only",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a stepper that amplifies small scales it never saw in training.",
+  "mutation": "Train on states without small scales.",
+  "expectedFindings": [
+    "Energy piles up at high wavenumbers late in the rollout.",
+    "The one-step error is lower than that of the stable model."
+  ],
+  "verificationSignals": [
+    "Energy per octave of wavenumbers against the reference",
+    "Growth of each wavenumber in one step"
+  ],
+  "fixture": {
+    "skill": "audit-rollout-stability",
+    "script": "scripts/reference_case.py",
+    "defect": "trained-on-smooth-states-only"
+  }
+}

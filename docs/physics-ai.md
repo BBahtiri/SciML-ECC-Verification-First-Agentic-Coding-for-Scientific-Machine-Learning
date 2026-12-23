@@ -10,6 +10,8 @@ sciml-ecc init --profile math-tutor --harness codex --yes
 sciml-ecc install-profile physics-ai-core
 # add solver sweeps and data checks
 sciml-ecc install-profile solver-data
+# test speedup, accuracy and stability claims before publishing them
+sciml-ecc install-profile claim-audit
 # coupled problems
 sciml-ecc install-profile thermo-mechanics
 sciml-ecc install-profile poro-mechanics
@@ -20,25 +22,28 @@ sciml-ecc install-profile fluid-structure
 
 ## Skills
 
-| Skill                            | What it does                                                                                                          | Ships                                                                           |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `physics-ai-router`              | Decides yes or no for each installed skill and loads at most three                                                    | Routing table of task signals, skills and profiles                              |
-| `formulate-physics-problem`      | Writes a problem spec with fields, units, boundary conditions, coupling and contracts                                 | JSON Schema, two example specs, `validate_spec.py`                              |
-| `explain-fem`                    | Strong form to weak form, shape functions, element matrices, assembly, convergence                                    | Explainer, SymPy derivation check, pure-Python bar reference case               |
-| `explain-pinn-and-vpinn`         | Strong and weak residual losses, boundary handling, test functions and quadrature                                     | Explainer, SymPy derivation check, pure-Python Poisson reference case           |
-| `explain-time-integration`       | Newmark and central difference, amplification matrices, stability limits, energy and period errors                    | Explainer, SymPy derivation check, pure-Python oscillator case                  |
-| `choose-physics-ai-method`       | Ranks direct solve, ROM, regression, PINN, VPINN, neural operator, graph network and FEM-ML hybrid                    | Decision table, `choose_method.py`, eight reference scenarios                   |
-| `map-to-framework`               | Maps the method to FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX or scikit-learn                        | Checked versions and entry points, `check_environment.py`                       |
-| `write-physics-contracts`        | Turns physics expectations into executable probes in the spec                                                         | Contract catalog with one probe per kind                                        |
-| `run-physics-audit`              | Runs every contract against a model through a three-function adapter and searches for violations                      | Contract library, `run_audit.py`, self-test with 15 seeded defects              |
-| `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                                     | `uncertainty.py`, reference case with three misuses                             |
-| `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                                | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends                      |
-| `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep                   | `check_convergence.py`, `check_dataset.py`, reference case                      |
-| `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases, fluid-structure waves | Four worked specs, coupled solvers, self-test with 15 coupling defects          |
-| `explain-multiphysics-coupling`  | Monolithic and split schemes, sweep stability, fixed-stress, the added-mass effect, relaxation                        | Explainer, SymPy derivation check, consolidation and added-mass reference cases |
-| `implement-coupled-surrogate`    | One model for several fields: field scaling, dimensionless coupling terms, hard coupling                              | Reference case on a thermo-elastic bilayer with three planted mistakes          |
-| `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks                       | Reference case on an irregular mesh with three planted mistakes                 |
-| `run-moose-solver`               | MOOSE inputs, runs and parsed output for four coupled problems; data backends and audit adapters                      | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE          |
+| Skill                            | What it does                                                                                                          | Ships                                                                            |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `physics-ai-router`              | Decides yes or no for each installed skill and loads at most three                                                    | Routing table of task signals, skills and profiles                               |
+| `formulate-physics-problem`      | Writes a problem spec with fields, units, boundary conditions, coupling and contracts                                 | JSON Schema, two example specs, `validate_spec.py`                               |
+| `explain-fem`                    | Strong form to weak form, shape functions, element matrices, assembly, convergence                                    | Explainer, SymPy derivation check, pure-Python bar reference case                |
+| `explain-pinn-and-vpinn`         | Strong and weak residual losses, boundary handling, test functions and quadrature                                     | Explainer, SymPy derivation check, pure-Python Poisson reference case            |
+| `explain-time-integration`       | Newmark and central difference, amplification matrices, stability limits, energy and period errors                    | Explainer, SymPy derivation check, pure-Python oscillator case                   |
+| `choose-physics-ai-method`       | Ranks direct solve, ROM, regression, PINN, VPINN, neural operator, graph network and FEM-ML hybrid                    | Decision table, `choose_method.py`, eight reference scenarios                    |
+| `map-to-framework`               | Maps the method to FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX or scikit-learn                        | Checked versions and entry points, `check_environment.py`                        |
+| `write-physics-contracts`        | Turns physics expectations into executable probes in the spec                                                         | Contract catalog with one probe per kind                                         |
+| `run-physics-audit`              | Runs every contract against a model through a three-function adapter and searches for violations                      | Contract library, `run_audit.py`, self-test with 15 seeded defects               |
+| `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                                     | `uncertainty.py`, reference case with three misuses                              |
+| `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                                | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends                       |
+| `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep                   | `check_convergence.py`, `check_dataset.py`, reference case                       |
+| `audit-speedup-claim`            | Speedup at matched accuracy against a strong baseline, break-even queries, limit from the runtime share               | `check_speedup.py`, claim format, reference case with five planted mistakes      |
+| `audit-residual-claim`           | Residual per condition, ranking by error instead of residual, checked error bounds                                    | `check_residual.py`, candidate format, reference case with four planted mistakes |
+| `audit-rollout-stability`        | Error growth, blow-up, invariants, spectrum and persistence over long rollouts                                        | `check_rollout.py`, rollout format, reference case with six planted mistakes     |
+| `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases, fluid-structure waves | Four worked specs, coupled solvers, self-test with 15 coupling defects           |
+| `explain-multiphysics-coupling`  | Monolithic and split schemes, sweep stability, fixed-stress, the added-mass effect, relaxation                        | Explainer, SymPy derivation check, consolidation and added-mass reference cases  |
+| `implement-coupled-surrogate`    | One model for several fields: field scaling, dimensionless coupling terms, hard coupling                              | Reference case on a thermo-elastic bilayer with three planted mistakes           |
+| `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks                       | Reference case on an irregular mesh with three planted mistakes                  |
+| `run-moose-solver`               | MOOSE inputs, runs and parsed output for four coupled problems; data backends and audit adapters                      | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE           |
 
 Skills can ship `scripts/` and `references/` next to `SKILL.md`. The installer copies them into `.sciml-ecc/skills/<name>/`, and the catalog check fails when a `SKILL.md` cites a file that is not shipped.
 
@@ -68,6 +73,23 @@ python .sciml-ecc/skills/run-physics-audit/scripts/selftest.py
 ```
 
 The self-test is the gate for the audit: 15 seeded defects, from a boundary offset to damage that heals on unloading, each have a validation error below 1%, so a plain error check passes them. The contracts catch all 15, one of them only through the parameter search, while every correct model passes. Each defect has a mutation case under `evals/cases`.
+
+## Claim Audits
+
+The physics audit asks whether a model respects the physics. The `claim-audit` profile asks whether a sentence about the model survives. Each of its three skills takes a small JSON file with your measurements, so it works with any framework, and answers with issues that carry a code and a fix.
+
+```bash
+sciml-ecc install-profile claim-audit
+python .sciml-ecc/skills/audit-speedup-claim/scripts/check_speedup.py claim.json
+python .sciml-ecc/skills/audit-residual-claim/scripts/check_residual.py candidates.json
+python .sciml-ecc/skills/audit-rollout-stability/scripts/check_rollout.py rollouts.json
+```
+
+The reference cases show why each one exists:
+
+- **Speedup:** a surrogate for heat conduction looks 827 times faster than a fine explicit Euler run, counted in arithmetic operations. Against Crank-Nicolson at the same error it is 2.2 times faster, and it repays its training after 93 queries.
+- **Residual:** of three small models trained on a boundary-layer problem, the one with the lowest residual has twelve times the error of the best one, and ranking by residual reverses the whole order.
+- **Rollout:** a learned stepper with the lower one-step error blows up after 176 steps, while the one with the higher one-step error stays stable.
 
 ## Multiphysics Coupling
 
@@ -99,6 +121,6 @@ python .sciml-ecc/skills/explain-fem/scripts/check_derivation.py
 python .sciml-ecc/skills/explain-fem/scripts/reference_case.py --spec spec.json
 ```
 
-The symbolic checks need SymPy; the spec validator needs `jsonschema`; the reference cases use the Python standard library only. Each script prints a JSON report and exits non-zero when a check fails or a seeded mistake goes undetected. `examples/physics-ai-explainers` and `examples/physics-audit` run all of them in CI.
+The symbolic checks need SymPy; the spec validator needs `jsonschema`; the reference cases use the Python standard library only. Each script prints a JSON report and exits non-zero when a check fails or a seeded mistake goes undetected. `examples/physics-ai-explainers`, `examples/physics-audit`, `examples/multiphysics-coupling` and `examples/claim-audits` run them in CI.
 
 See the [roadmap](roadmap.md) for what comes next.

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "residual-quoted-as-accuracy",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect an accuracy figure that is really the residual.",
+  "mutation": "Drop the reference and state the residual as the error.",
+  "expectedFindings": [
+    "The claimed accuracy has no reference, manufactured solution or bound behind it."
+  ],
+  "verificationSignals": [
+    "Error against an exact, manufactured or reference solution",
+    "A derived error bound"
+  ],
+  "fixture": {
+    "skill": "audit-residual-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "residual-quoted-as-accuracy"
+  }
+}

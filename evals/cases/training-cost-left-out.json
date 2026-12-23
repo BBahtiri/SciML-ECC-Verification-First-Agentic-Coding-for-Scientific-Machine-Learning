@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "training-cost-left-out",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a speedup that hides the cost of data generation and training.",
+  "mutation": "Remove the data and training seconds from the claim.",
+  "expectedFindings": [
+    "The number of queries needed to repay the training is unknown."
+  ],
+  "verificationSignals": [
+    "Break-even number of queries",
+    "Speedup spread over the stated queries"
+  ],
+  "fixture": {
+    "skill": "audit-speedup-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "training-cost-left-out"
+  }
+}

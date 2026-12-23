@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "fine-scales-smoothed-away",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a stepper that damps fine structure a little in every step.",
+  "mutation": "Add a weak three-point average to the learned kernel.",
+  "expectedFindings": [
+    "Energy at the finest scales falls below a third of the reference."
+  ],
+  "verificationSignals": [
+    "Energy per octave of wavenumbers against the reference"
+  ],
+  "fixture": {
+    "skill": "audit-rollout-stability",
+    "script": "scripts/reference_case.py",
+    "defect": "fine-scales-smoothed-away"
+  }
+}

@@ -18,6 +18,7 @@ Profiles are validated, composable selections of agents, canonical skills, rules
 | `atomistic-multiscale`     | Sampling, timescales, cross-scale evidence                              |
 | `molecular-graph-modeling` | Symmetry, leakage, forces, rollout stability                            |
 | `physics-ai-core`          | Skill routing, problem specs, method choice, physics audit, uncertainty |
+| `claim-audit`              | Speedup, residual and rollout claims tested before they are published   |
 | `solver-data`              | Solver sweeps with provenance, convergence and dataset checks           |
 | `math-tutor`               | Checked explainers for FEM, PINN and VPINN, time integration, coupling  |
 | `thermo-mechanics`         | Coupled heat and deformation: contracts, schemes, surrogates, MOOSE     |

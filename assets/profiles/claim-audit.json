@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "name": "claim-audit",
+  "description": "Try to break a physics AI claim before it is published: speedup at matched accuracy, accuracy that rests on a residual, and stability over long rollouts.",
+  "extends": ["physics-ai-core"],
+  "provenance": [
+    "source-weak-baselines",
+    "source-surrogate-runtime-share",
+    "source-inverted-model-selection",
+    "source-semigroup-rollout"
+  ],
+  "assets": {
+    "agents": [
+      "benchmark-engineer",
+      "numerical-verification-engineer",
+      "scientific-code-reviewer"
+    ],
+    "skills": [
+      "audit-speedup-claim",
+      "audit-residual-claim",
+      "audit-rollout-stability",
+      "add-reference-comparison",
+      "write-benchmark-report"
+    ],
+    "rules": [
+      "verification-first",
+      "plotting-and-reporting",
+      "experiment-logging"
+    ],
+    "commands": ["sciml-verify", "sciml-add-benchmark"],
+    "hooks": ["pre-report-require-verification"]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "boundary-hidden-in-total-loss",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a loss report that does not separate the boundary term.",
+  "mutation": "Remove the boundary residual from every candidate.",
+  "expectedFindings": [
+    "No candidate shows whether the boundary condition holds."
+  ],
+  "verificationSignals": ["Unweighted residual per term, with its maximum"],
+  "fixture": {
+    "skill": "audit-residual-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "boundary-hidden-in-total-loss"
+  }
+}

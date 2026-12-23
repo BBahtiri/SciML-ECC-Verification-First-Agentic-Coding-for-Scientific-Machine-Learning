@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "kernel-shorter-than-the-step",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a learned stepper whose receptive field is shorter than the distance information travels in one step.",
+  "mutation": "Train a three-weight kernel for a field that moves 1.1 cells per step.",
+  "expectedFindings": [
+    "The rollout blows up although the one-step error is about 0.1%."
+  ],
+  "verificationSignals": [
+    "Rollout of at least ten training horizons",
+    "Growth of each wavenumber in one step"
+  ],
+  "fixture": {
+    "skill": "audit-rollout-stability",
+    "script": "scripts/reference_case.py",
+    "defect": "kernel-shorter-than-the-step"
+  }
+}

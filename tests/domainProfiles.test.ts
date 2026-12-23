@@ -7,6 +7,7 @@ import { ProvenanceIndexSchema } from '../src/schemas/provenanceSchema.js'
 const assetsPath = path.resolve('assets')
 const expectedProfiles = [
   'atomistic-multiscale',
+  'claim-audit',
   'computational-mechanics',
   'constitutive-modeling',
   'fem-ml',
@@ -98,6 +99,21 @@ describe('expanded domain profiles', () => {
       )
     },
   )
+
+  it('builds claim-audit on physics-ai-core with the three claim audits', async () => {
+    const selection = await resolveProfiles(['claim-audit'], assetsPath)
+    const profileNames = selection.profiles.map(({ name }) => name)
+
+    expect(profileNames).toEqual(['core', 'physics-ai-core', 'claim-audit'])
+    expect(selection.assets.skills).toEqual(
+      expect.arrayContaining([
+        'audit-speedup-claim',
+        'audit-residual-claim',
+        'audit-rollout-stability',
+        'run-physics-audit',
+      ]),
+    )
+  })
 
   it('gives fluid-structure the coupling audit and the MOOSE reference solver', async () => {
     const selection = await resolveProfiles(['fluid-structure'], assetsPath)

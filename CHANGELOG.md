@@ -32,6 +32,9 @@
 - Extend `run-moose-solver` to the acoustic-elastic bar (fsi module) and the phase-field bar (phase_field module), with adapters, data backends and checks against the exact solutions; history load steps are sub-stepped so the monolithic solve stays on the homogeneous solution.
 - Make the phase-field bar's causality contract lower the path after the split, so every history stays below the bar's strength.
 - Add the `fluid-structure` profile and two verified sources; give `multiphysics-fracture` the MOOSE skill; grow the mutation cases from 33 to 38.
+- Add the `claim-audit` profile with three skills that test a claim before it is published, each with a checker, a documented file format and a reference case: `audit-speedup-claim` (matched accuracy, strong baseline, break-even, runtime share), `audit-residual-claim` (conditions checked separately, ranking by error instead of residual, checked error bounds) and `audit-rollout-stability` (error growth, invariants, spectrum, persistence).
+- Give `neural-operators`, `pinn`, `hpc` and `molecular-graph-modeling` the claim audits that apply to them, and add four verified sources.
+- Add a `reporting` category for mutation cases, grow the cases from 38 to 53, and add the `claim-audits` example.
 
 ## 0.3.0
 

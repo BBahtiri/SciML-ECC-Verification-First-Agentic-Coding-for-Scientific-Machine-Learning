@@ -26,6 +26,7 @@ export const EvalCaseSchema = z.object({
     'conservation',
     'symmetry',
     'causality',
+    'reporting',
   ]),
   description: z.string().min(1),
   mutation: z.string().min(1),

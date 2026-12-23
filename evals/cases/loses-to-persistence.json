@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "loses-to-persistence",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a model of a slow process that is worse than assuming no change.",
+  "mutation": "Add a small smoothing bias to a stepper for a field that moves 0.0005 cells per step.",
+  "expectedFindings": [
+    "The mean rollout error is larger than that of persistence.",
+    "The one-step error is below 0.1%."
+  ],
+  "verificationSignals": ["Mean error of persistence next to the model's"],
+  "fixture": {
+    "skill": "audit-rollout-stability",
+    "script": "scripts/reference_case.py",
+    "defect": "loses-to-persistence"
+  }
+}

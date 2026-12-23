@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "model-chosen-by-residual",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a model selected because its equation residual is lowest.",
+  "mutation": "Select the candidate with the weakest boundary penalty.",
+  "expectedFindings": [
+    "The selected model has the largest error of all candidates.",
+    "It violates the boundary condition."
+  ],
+  "verificationSignals": [
+    "Ranking by independent error next to ranking by residual",
+    "Boundary violation against its tolerance"
+  ],
+  "fixture": {
+    "skill": "audit-residual-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "model-chosen-by-residual"
+  }
+}
