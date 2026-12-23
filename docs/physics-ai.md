@@ -22,32 +22,33 @@ sciml-ecc install-profile fluid-structure
 
 ## Skills
 
-| Skill                            | What it does                                                                                                          | Ships                                                                                         |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `physics-ai-router`              | Decides yes or no for each installed skill and loads at most three                                                    | Routing table of task signals, skills and profiles                                            |
-| `formulate-physics-problem`      | Writes a problem spec with fields, units, boundary conditions, coupling and contracts                                 | JSON Schema, two example specs, `validate_spec.py`                                            |
-| `explain-fem`                    | Strong form to weak form, shape functions, element matrices, assembly, convergence                                    | Explainer, SymPy derivation check, pure-Python bar reference case                             |
-| `explain-pinn-and-vpinn`         | Strong and weak residual losses, boundary handling, test functions and quadrature                                     | Explainer, SymPy derivation check, pure-Python Poisson reference case                         |
-| `explain-time-integration`       | Newmark and central difference, amplification matrices, stability limits, energy and period errors                    | Explainer, SymPy derivation check, pure-Python oscillator case                                |
-| `choose-physics-ai-method`       | Ranks direct solve, ROM, regression, PINN, VPINN, neural operator, graph network and FEM-ML hybrid                    | Decision table, `choose_method.py`, eight reference scenarios                                 |
-| `map-to-framework`               | Maps the method to FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX or scikit-learn                        | Checked versions and entry points, `check_environment.py`                                     |
-| `write-physics-contracts`        | Turns physics expectations into executable probes in the spec                                                         | Contract catalog with one probe per kind                                                      |
-| `run-physics-audit`              | Runs every contract against a model through a three-function adapter and searches for violations                      | Contract library, `run_audit.py`, self-test with 15 seeded defects                            |
-| `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                                     | `uncertainty.py`, reference case with three misuses                                           |
-| `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                                | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends                                    |
-| `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep                   | `check_convergence.py`, `check_dataset.py`, reference case                                    |
-| `verify-solver-run`              | Eight gates between "the run finished" and "this is a result": inputs, convergence, balances, mesh error, reference   | `check_run.py`, run format, reference case with seven planted mistakes                        |
-| `add-manufactured-solution-test` | Source terms and boundary data of a chosen exact solution, observed order of convergence                              | `manufacture.py`, `check_order.py`, reference case with six planted bugs                      |
-| `design-path-dependent-splits`   | Leakage between training and test trajectories: groups, windows, gaps, copies, scalers                                | `check_splits.py`, splits format, reference case with five planted mistakes                   |
-| `audit-speedup-claim`            | Speedup at matched accuracy against a strong baseline, break-even queries, limit from the runtime share               | `check_speedup.py`, claim format, reference case with five planted mistakes                   |
-| `audit-residual-claim`           | Residual per condition, ranking by error instead of residual, checked error bounds                                    | `check_residual.py`, candidate format, reference case with four planted mistakes              |
-| `audit-rollout-stability`        | Error growth, blow-up, invariants, spectrum and persistence over long rollouts                                        | `check_rollout.py`, rollout format, reference case with six planted mistakes                  |
-| `keep-claim-ledger`              | Recomputes every printed number from run records; left-out seeds, failed or edited runs, sweeps that did nothing      | `record_run.py`, `check_ledger.py`, ledger format, reference case with eight planted mistakes |
-| `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases, fluid-structure waves | Four worked specs, coupled solvers, self-test with 15 coupling defects                        |
-| `explain-multiphysics-coupling`  | Monolithic and split schemes, sweep stability, fixed-stress, the added-mass effect, relaxation                        | Explainer, SymPy derivation check, consolidation and added-mass reference cases               |
-| `implement-coupled-surrogate`    | One model for several fields: field scaling, dimensionless coupling terms, hard coupling                              | Reference case on a thermo-elastic bilayer with three planted mistakes                        |
-| `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks                       | Reference case on an irregular mesh with three planted mistakes                               |
-| `run-moose-solver`               | MOOSE inputs, runs and parsed output for four coupled problems; data backends and audit adapters                      | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE                        |
+| Skill                            | What it does                                                                                                          | Ships                                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `physics-ai-router`              | Decides yes or no for each installed skill and loads at most three                                                    | Routing table of task signals, skills and profiles                                                    |
+| `formulate-physics-problem`      | Writes a problem spec with fields, units, boundary conditions, coupling and contracts                                 | JSON Schema, two example specs, `validate_spec.py`                                                    |
+| `explain-fem`                    | Strong form to weak form, shape functions, element matrices, assembly, convergence                                    | Explainer, SymPy derivation check, pure-Python bar reference case                                     |
+| `explain-pinn-and-vpinn`         | Strong and weak residual losses, boundary handling, test functions and quadrature                                     | Explainer, SymPy derivation check, pure-Python Poisson reference case                                 |
+| `explain-time-integration`       | Newmark and central difference, amplification matrices, stability limits, energy and period errors                    | Explainer, SymPy derivation check, pure-Python oscillator case                                        |
+| `choose-physics-ai-method`       | Ranks direct solve, ROM, regression, PINN, VPINN, neural operator, graph network and FEM-ML hybrid                    | Decision table, `choose_method.py`, eight reference scenarios                                         |
+| `map-to-framework`               | Maps the method to FEniCSx, PhysicsNeMo, neuraloperator, DeepXDE, PyTorch, JAX or scikit-learn                        | Checked versions and entry points, `check_environment.py`                                             |
+| `write-physics-contracts`        | Turns physics expectations into executable probes in the spec                                                         | Contract catalog with one probe per kind                                                              |
+| `run-physics-audit`              | Runs every contract against a model through a three-function adapter and searches for violations                      | Contract library, `run_audit.py`, self-test with 15 seeded defects                                    |
+| `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                                     | `uncertainty.py`, reference case with three misuses                                                   |
+| `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                                | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends                                            |
+| `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep                   | `check_convergence.py`, `check_dataset.py`, reference case                                            |
+| `verify-solver-run`              | Eight gates between "the run finished" and "this is a result": inputs, convergence, balances, mesh error, reference   | `check_run.py`, run format, reference case with seven planted mistakes                                |
+| `add-manufactured-solution-test` | Source terms and boundary data of a chosen exact solution, observed order of convergence                              | `manufacture.py`, `check_order.py`, reference case with six planted bugs                              |
+| `design-path-dependent-splits`   | Leakage between training and test trajectories: groups, windows, gaps, copies, scalers                                | `check_splits.py`, splits format, reference case with five planted mistakes                           |
+| `audit-speedup-claim`            | Speedup at matched accuracy against a strong baseline, break-even queries, limit from the runtime share               | `check_speedup.py`, claim format, reference case with five planted mistakes                           |
+| `audit-residual-claim`           | Residual per condition, ranking by error instead of residual, checked error bounds                                    | `check_residual.py`, candidate format, reference case with four planted mistakes                      |
+| `audit-rollout-stability`        | Error growth, blow-up, invariants, spectrum and persistence over long rollouts                                        | `check_rollout.py`, rollout format, reference case with six planted mistakes                          |
+| `diagnose-training-collapse`     | Names the cause of a failed PINN training from measurements and the one change that removes it                        | `triage.py`, measurement format with PyTorch and JAX code, reference case with seven failing networks |
+| `keep-claim-ledger`              | Recomputes every printed number from run records; left-out seeds, failed or edited runs, sweeps that did nothing      | `record_run.py`, `check_ledger.py`, ledger format, reference case with eight planted mistakes         |
+| `audit-multiphysics-coupling`    | Interface continuity, energy exchange balance, coupled balance laws, uncoupled and limit cases, fluid-structure waves | Four worked specs, coupled solvers, self-test with 15 coupling defects                                |
+| `explain-multiphysics-coupling`  | Monolithic and split schemes, sweep stability, fixed-stress, the added-mass effect, relaxation                        | Explainer, SymPy derivation check, consolidation and added-mass reference cases                       |
+| `implement-coupled-surrogate`    | One model for several fields: field scaling, dimensionless coupling terms, hard coupling                              | Reference case on a thermo-elastic bilayer with three planted mistakes                                |
+| `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks                       | Reference case on an irregular mesh with three planted mistakes                                       |
+| `run-moose-solver`               | MOOSE inputs, runs and parsed output for four coupled problems; data backends and audit adapters                      | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE                                |
 
 Skills can ship `scripts/` and `references/` next to `SKILL.md`. The installer copies them into `.sciml-ecc/skills/<name>/`, and the catalog check fails when a `SKILL.md` cites a file that is not shipped.
 
@@ -101,6 +102,17 @@ Two more skills guard the way from a run to a sentence. `verify-solver-run` deci
 python .sciml-ecc/skills/verify-solver-run/scripts/check_run.py run.json --log solver.log
 python .sciml-ecc/skills/keep-claim-ledger/scripts/check_ledger.py ledger.json
 ```
+
+## When a PINN Does Not Train
+
+`diagnose-training-collapse` measures before it changes anything: a known field in the residual code, the residual on fresh points, the gradient norm of every loss term from step 0 on, and the residual in time and per frequency. Its script names the first cause and the one change that removes it.
+
+```bash
+python .sciml-ecc/skills/diagnose-training-collapse/scripts/triage.py measurements.json
+python .sciml-ecc/skills/diagnose-training-collapse/scripts/reference_case.py --table 8
+```
+
+The table trains seven failing networks with the proposed change, with four times the points and with four times the steps. More points, the usual first guess, help one of the seven.
 
 ## Multiphysics Coupling
 

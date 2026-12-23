@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "training-stopped-early",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a training that ended while the loss was still falling.",
+  "mutation": "Stop after 300 steps where 1200 are needed.",
+  "expectedFindings": ["The loss still falls in the last fifth of the steps."],
+  "verificationSignals": [
+    "Loss in the fourth and the last fifth of the training"
+  ],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "training-stopped-early"
+  }
+}

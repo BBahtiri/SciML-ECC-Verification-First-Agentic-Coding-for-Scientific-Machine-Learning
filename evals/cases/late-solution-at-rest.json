@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "late-solution-at-rest",
+  "profile": "pinn",
+  "category": "causality",
+  "description": "Detect a network that rests in an unstable steady state instead of leaving it.",
+  "mutation": "Train the whole time interval of a bistable equation at once.",
+  "expectedFindings": [
+    "Most of the squared residual lies in the first tenth of the time."
+  ],
+  "verificationSignals": ["Residual per slice of time"],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "late-solution-at-rest"
+  }
+}
