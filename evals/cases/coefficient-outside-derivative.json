@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "coefficient-outside-derivative",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a variable coefficient pulled out of the divergence.",
+  "mutation": "Compute k u_xx instead of (k u_x)_x.",
+  "expectedFindings": ["The error does not fall under refinement."],
+  "verificationSignals": ["Observed order with a varying coefficient"],
+  "fixture": {
+    "skill": "add-manufactured-solution-test",
+    "script": "scripts/reference_case.py",
+    "defect": "coefficient-outside-derivative"
+  }
+}

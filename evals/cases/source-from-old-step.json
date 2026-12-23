@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "source-from-old-step",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a source term taken from the wrong time level.",
+  "mutation": "Evaluate the source at the old step in a Crank-Nicolson scheme.",
+  "expectedFindings": ["The observed order in time is 1 instead of 2."],
+  "verificationSignals": [
+    "Observed order when space and time are refined together"
+  ],
+  "fixture": {
+    "skill": "add-manufactured-solution-test",
+    "script": "scripts/reference_case.py",
+    "defect": "source-from-old-step"
+  }
+}

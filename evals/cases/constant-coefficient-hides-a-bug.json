@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "constant-coefficient-hides-a-bug",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a manufactured problem whose data leave a term of the equation untested.",
+  "mutation": "Use a constant coefficient, so that its derivative term vanishes.",
+  "expectedFindings": [
+    "One term is zero everywhere, so a bug in it cannot show."
+  ],
+  "verificationSignals": ["Largest value of each term of the equation"],
+  "fixture": {
+    "skill": "add-manufactured-solution-test",
+    "script": "scripts/reference_case.py",
+    "defect": "constant-coefficient-hides-a-bug"
+  }
+}

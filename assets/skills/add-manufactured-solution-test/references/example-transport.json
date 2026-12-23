@@ -1,0 +1,19 @@
+{
+  "domain": { "x": [0, 1], "t": [0, 1] },
+  "parameters": { "a": 1.0, "c": 2.0 },
+  "coefficients": { "k": "1 + x**2/2" },
+  "fields": { "u": "exp(-t)*sin(2*x + 0.3) + 0.4*x*cos(3*t)" },
+  "equations": {
+    "transport": [
+      "diff(u, t)",
+      "-k*diff(u, x, 2)",
+      "-diff(k, x)*diff(u, x)",
+      "a*diff(u, x)",
+      "c*u"
+    ]
+  },
+  "boundaries": {
+    "left_value": { "at": { "x": 0 }, "operator": "u" },
+    "right_flux": { "at": { "x": 1 }, "operator": "k*diff(u, x)" }
+  }
+}

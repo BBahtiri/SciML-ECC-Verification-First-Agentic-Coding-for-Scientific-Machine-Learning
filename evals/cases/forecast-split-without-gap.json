@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "forecast-split-without-gap",
+  "profile": "constitutive-modeling",
+  "category": "data-leakage",
+  "description": "Detect a split in time without a gap between training and test.",
+  "mutation": "Start the validation block one step after the training block.",
+  "expectedFindings": ["The gap is shorter than the memory of the data."],
+  "verificationSignals": ["Gap against the autocorrelation time of the inputs"],
+  "fixture": {
+    "skill": "design-path-dependent-splits",
+    "script": "scripts/reference_case.py",
+    "defect": "forecast-split-without-gap"
+  }
+}

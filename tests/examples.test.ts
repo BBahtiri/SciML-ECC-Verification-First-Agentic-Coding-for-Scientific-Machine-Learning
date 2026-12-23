@@ -11,6 +11,7 @@ const examples = [
   'physics-audit',
   'multiphysics-coupling',
   'claim-audits',
+  'verification-scripts',
 ]
 
 describe('expanded examples', () => {

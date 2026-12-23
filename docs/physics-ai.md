@@ -36,6 +36,8 @@ sciml-ecc install-profile fluid-structure
 | `quantify-uncertainty`           | Split and normalised conformal intervals, coverage per regime, out-of-range flags                                     | `uncertainty.py`, reference case with three misuses                              |
 | `generate-solver-data`           | Latin hypercube, Halton or grid sweeps through a solver backend with provenance hashes                                | `design.py`, `run_sweep.py`, bar and FEniCSx heat backends                       |
 | `verify-solver-data`             | Observed order, Richardson extrapolation and GCI; split leakage, duplicates and edits after a sweep                   | `check_convergence.py`, `check_dataset.py`, reference case                       |
+| `add-manufactured-solution-test` | Source terms and boundary data of a chosen exact solution, observed order of convergence                              | `manufacture.py`, `check_order.py`, reference case with six planted bugs         |
+| `design-path-dependent-splits`   | Leakage between training and test trajectories: groups, windows, gaps, copies, scalers                                | `check_splits.py`, splits format, reference case with five planted mistakes      |
 | `audit-speedup-claim`            | Speedup at matched accuracy against a strong baseline, break-even queries, limit from the runtime share               | `check_speedup.py`, claim format, reference case with five planted mistakes      |
 | `audit-residual-claim`           | Residual per condition, ranking by error instead of residual, checked error bounds                                    | `check_residual.py`, candidate format, reference case with four planted mistakes |
 | `audit-rollout-stability`        | Error growth, blow-up, invariants, spectrum and persistence over long rollouts                                        | `check_rollout.py`, rollout format, reference case with six planted mistakes     |
@@ -121,6 +123,6 @@ python .sciml-ecc/skills/explain-fem/scripts/check_derivation.py
 python .sciml-ecc/skills/explain-fem/scripts/reference_case.py --spec spec.json
 ```
 
-The symbolic checks need SymPy; the spec validator needs `jsonschema`; the reference cases use the Python standard library only. Each script prints a JSON report and exits non-zero when a check fails or a seeded mistake goes undetected. `examples/physics-ai-explainers`, `examples/physics-audit`, `examples/multiphysics-coupling` and `examples/claim-audits` run them in CI.
+The symbolic checks need SymPy; the spec validator needs `jsonschema`; the reference cases use the Python standard library only. Each script prints a JSON report and exits non-zero when a check fails or a seeded mistake goes undetected. `examples/physics-ai-explainers`, `examples/physics-audit`, `examples/multiphysics-coupling`, `examples/claim-audits` and `examples/verification-scripts` run them in CI.
 
 See the [roadmap](roadmap.md) for what comes next.

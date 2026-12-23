@@ -7,7 +7,8 @@
     "source-thermodynamic-constitutive",
     "source-ml-constitutive-fem",
     "source-anisotropic-constitutive",
-    "source-physics-audited-agents"
+    "source-physics-audited-agents",
+    "source-leakage-survey"
   ],
   "assets": {
     "agents": ["constitutive-modeling-specialist", "fem-ml-specialist"],
