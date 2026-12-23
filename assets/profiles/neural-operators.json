@@ -15,7 +15,9 @@
       "add-reference-comparison",
       "add-experiment-configs",
       "write-benchmark-report",
-      "implement-mesh-graph-surrogate"
+      "implement-mesh-graph-surrogate",
+      "audit-rollout-stability",
+      "audit-speedup-claim"
     ],
     "rules": [
       "reproducibility",

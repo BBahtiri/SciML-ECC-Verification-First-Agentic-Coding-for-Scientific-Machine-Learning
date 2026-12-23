@@ -426,6 +426,57 @@
         "Relaxing the interface update of a partitioned fixed-point iteration restores convergence when the added mass is large.",
         "A relaxation factor updated from the last two iterates (Aitken's method) converges in far fewer iterations than a fixed factor."
       ]
+    },
+    {
+      "id": "source-weak-baselines",
+      "type": "publication",
+      "title": "Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations",
+      "url": "https://arxiv.org/abs/2407.07218",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["benchmarking", "surrogate-modeling", "fluids"],
+      "evidence": [
+        "Of 76 articles that claim to beat a standard numerical method on a fluid-related PDE, 60 compare against a weak baseline.",
+        "A speedup claim needs a strong classical baseline before it says anything about the learned model."
+      ]
+    },
+    {
+      "id": "source-surrogate-runtime-share",
+      "type": "publication",
+      "title": "When a neural surrogate cannot accelerate a solver: runtime share, closed-loop drift, and the economics of uncertainty gating in a stiff coupled simulation",
+      "url": "https://arxiv.org/abs/2608.23075",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["benchmarking", "surrogate-modeling", "multiphysics"],
+      "evidence": [
+        "The replaced part's share of the runtime limits the speedup of the whole simulation: a share of 16.9% allows about 1.2x.",
+        "Offline accuracy did not rank surrogates by how long they survived inside the solver, and a gate that defers most calls made the run slower."
+      ]
+    },
+    {
+      "id": "source-inverted-model-selection",
+      "type": "publication",
+      "title": "Inverted model selection in physics-informed neural networks: when a lower residual selects a worse solution",
+      "url": "https://arxiv.org/abs/2608.21683",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "model-selection"],
+      "evidence": [
+        "Penalised variants often reached a lower equation residual than variants with the constraint built in, while violating the constraint.",
+        "Constraints should be checked separately and first, before any residual is compared."
+      ]
+    },
+    {
+      "id": "source-semigroup-rollout",
+      "type": "publication",
+      "title": "Semigroup-Consistent Neural Operators for Long-Horizon Prediction",
+      "url": "https://arxiv.org/abs/2612.15344",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators", "rollout-stability"],
+      "evidence": [
+        "Low one-step error does not prevent drift over long autoregressive rollouts, across architectures and datasets."
+      ]
     }
   ]
 }

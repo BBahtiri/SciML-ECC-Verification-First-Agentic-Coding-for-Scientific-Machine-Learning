@@ -14,7 +14,7 @@ Use when a learned simulator steps a field forward on an unstructured mesh, such
 3. Use relative geometry only (edge offsets and lengths, never absolute coordinates), so the model is translation invariant. Add rotation-invariant features or augmentation for rotations.
 4. Write the update in flux form: an antisymmetric message per edge, divided by the receiving node's volume. Then the conserved total holds exactly, not only on average.
 5. Make the time step an input or fix it per mesh, and gate every rollout on stability: estimate the stiffest mode of the learned step (power iteration on the linearised step) and keep its amplification below one. Refined meshes shrink the stable step.
-6. Evaluate rollouts, not only single steps: error over the horizon, conserved-quantity drift, energy growth, on the training mesh, on unseen meshes and on a refined mesh.
+6. Evaluate rollouts, not only single steps: error over the horizon, conserved-quantity drift, energy growth, on the training mesh, on unseen meshes and on a refined mesh. `audit-rollout-stability` checks recorded rollouts against persistence, invariants and the spectrum.
 7. Audit the rollout with `run-physics-audit` and its conservation, causality and bound contracts.
 8. Run `python scripts/reference_case.py` when a feature or update choice is in doubt; it shows each failure on a one-dimensional heat equation in seconds.
 

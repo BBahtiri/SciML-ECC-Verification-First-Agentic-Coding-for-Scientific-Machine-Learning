@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "bound-used-near-resonance",
+  "profile": "claim-audit",
+  "category": "mathematics",
+  "description": "Detect an error bound carried over to an operator that is close to resonance.",
+  "mutation": "Use the bound constants of a reaction-diffusion problem for a Helmholtz problem with k^2 at 99% of an eigenvalue.",
+  "expectedFindings": ["The measured error is ten times the bound."],
+  "verificationSignals": [
+    "Measured error against the bound",
+    "Derivation of the stability constant for this operator"
+  ],
+  "fixture": {
+    "skill": "audit-residual-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "bound-used-near-resonance"
+  }
+}

@@ -6,7 +6,11 @@
   "provenance": ["source-fem-ml-integration"],
   "assets": {
     "agents": ["hpc-performance-engineer", "benchmark-engineer"],
-    "skills": ["write-benchmark-report", "add-experiment-configs"],
+    "skills": [
+      "write-benchmark-report",
+      "add-experiment-configs",
+      "audit-speedup-claim"
+    ],
     "rules": ["hpc-performance", "experiment-logging", "reproducibility"],
     "commands": ["sciml-add-benchmark", "sciml-prepare-release"],
     "hooks": ["pre-commit-sciml-checks"]

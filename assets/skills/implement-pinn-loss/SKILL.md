@@ -21,6 +21,7 @@ Residual functions, boundary/initial/data constraints, samplers, weighting polic
 8. Keep validation points independent from optimization collocation points.
 9. Test that each term responds to a controlled violation of its constraint.
 10. Compare total loss against the explicit weighted sum in a unit test.
+11. Choose checkpoints and architectures by error, not by loss: see `audit-residual-claim`.
 
 ## Verification Requirements
 

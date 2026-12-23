@@ -12,6 +12,7 @@ They work with Claude Code, Codex, Cursor, Continue, OpenCode, Windsurf, Gemini 
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Start a physics AI task     | `physics-ai-router`, `formulate-physics-problem`, `write-physics-contracts`, `choose-physics-ai-method`, `map-to-framework`                                                                                                                                       |
 | Audit and verify a model    | `run-physics-audit`, `audit-multiphysics-coupling`, `quantify-uncertainty`, `audit-autodiff-gradients`, `add-manufactured-solution-test`, `add-reference-comparison`, `verify-consistent-tangent`, `verify-thermodynamic-consistency`, `verify-fem-ml-deployment` |
+| Check a claim               | `audit-speedup-claim`, `audit-residual-claim`, `audit-rollout-stability`                                                                                                                                                                                          |
 | Get training data           | `generate-solver-data`, `verify-solver-data`, `run-moose-solver`                                                                                                                                                                                                  |
 | Build a model               | `implement-pde-residual`, `implement-boundary-conditions`, `implement-pinn-loss`, `implement-vpinn-weak-form`, `implement-neural-operator`, `implement-coupled-surrogate`, `implement-mesh-graph-surrogate`, `design-path-dependent-splits`                       |
 | Understand the math         | `explain-fem`, `explain-pinn-and-vpinn`, `explain-time-integration`, `explain-multiphysics-coupling`                                                                                                                                                              |
@@ -63,6 +64,7 @@ A profile is a set of skills for one kind of work. Install as many as you need w
 | Area               | Profiles                                                                         |
 | ------------------ | -------------------------------------------------------------------------------- |
 | Start here         | `core`, `physics-ai-core`, `math-tutor`, `solver-data`                           |
+| Check claims       | `claim-audit`                                                                    |
 | Multiphysics       | `thermo-mechanics`, `poro-mechanics`, `fluid-structure`, `multiphysics-fracture` |
 | Methods            | `pinn`, `vpinn`, `neural-operators`, `fem-ml`, `inverse-problems`                |
 | Mechanics          | `computational-mechanics`, `constitutive-modeling`                               |

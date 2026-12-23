@@ -12,7 +12,8 @@
       "implement-boundary-conditions",
       "implement-pinn-loss",
       "diagnose-training-collapse",
-      "add-manufactured-solution-test"
+      "add-manufactured-solution-test",
+      "audit-residual-claim"
     ],
     "rules": ["verification-first", "pytorch-jax-autodiff", "reproducibility"],
     "commands": ["sciml-plan", "sciml-review", "sciml-verify"],

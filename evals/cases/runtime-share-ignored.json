@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "runtime-share-ignored",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a per-call speedup quoted for a whole simulation.",
+  "mutation": "Quote the per-query speedup for a run in which the replaced part takes 16.9% of the time.",
+  "expectedFindings": ["The whole run cannot get more than 1.2 times faster."],
+  "verificationSignals": [
+    "Runtime profile of the original simulation",
+    "Measured runtime of the coupled run"
+  ],
+  "fixture": {
+    "skill": "audit-speedup-claim",
+    "script": "scripts/reference_case.py",
+    "defect": "runtime-share-ignored"
+  }
+}
