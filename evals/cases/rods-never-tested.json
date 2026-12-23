@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "rods-never-tested",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a new boundary condition that no test case has.",
+  "mutation": "Leave the cases with walls out of the test set of a model that is meant for walls.",
+  "expectedFindings": [
+    "The target contains a boundary condition without a test case, and the pretraining data do not contain it either."
+  ],
+  "verificationSignals": ["Coverage of the target by the test cases"],
+  "fixture": {
+    "skill": "audit-fine-tuning",
+    "script": "scripts/reference_case.py",
+    "defect": "rods-never-tested"
+  }
+}

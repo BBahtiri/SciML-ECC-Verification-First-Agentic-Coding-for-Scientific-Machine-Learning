@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "error-above-persistence",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a small error that is larger than the one of predicting no change.",
+  "mutation": "Fine-tune for a time step fifty times shorter than in the pretraining data and report the error of one step.",
+  "expectedFindings": [
+    "Persistence has a smaller error than the fine-tuned model."
+  ],
+  "verificationSignals": ["Error of persistence on the same cases"],
+  "fixture": {
+    "skill": "audit-fine-tuning",
+    "script": "scripts/reference_case.py",
+    "defect": "error-above-persistence"
+  }
+}

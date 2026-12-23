@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "pretrained-on-other-physics",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect pretraining that does not help.",
+  "mutation": "Pretrain on fields that are carried by a flow and fine-tune for a problem without flow.",
+  "expectedFindings": [
+    "The runs of the fine-tuned model overlap with those of the same network trained from scratch."
+  ],
+  "verificationSignals": ["Rank test over repeated runs with equal budgets"],
+  "fixture": {
+    "skill": "audit-fine-tuning",
+    "script": "scripts/reference_case.py",
+    "defect": "pretrained-on-other-physics"
+  }
+}

@@ -21,6 +21,7 @@ CHECKERS = {
     "audit-residual-claim": ("check_residual.py", "candidate-format.md"),
     "audit-rollout-stability": ("check_rollout.py", "rollout-format.md"),
     "audit-scheme-dependence": ("check_scheme.py", "comparison-format.md"),
+    "audit-fine-tuning": ("check_fine_tuning.py", "study-format.md"),
 }
 
 

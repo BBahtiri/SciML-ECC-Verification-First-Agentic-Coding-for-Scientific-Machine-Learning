@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "scratch-stopped-early",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a baseline that was trained with less effort than the fine-tuned model.",
+  "mutation": "Train the network from scratch for a tenth of the steps that the fine-tuned model gets.",
+  "expectedFindings": [
+    "The baseline had fewer steps.",
+    "With equal steps the gain from pretraining is gone."
+  ],
+  "verificationSignals": ["Samples, steps and tried settings of every model"],
+  "fixture": {
+    "skill": "audit-fine-tuning",
+    "script": "scripts/reference_case.py",
+    "defect": "scratch-stopped-early"
+  }
+}
