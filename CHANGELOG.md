@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix the globally installed `sciml-ecc` command on Linux and macOS, where it printed nothing and did nothing.
+- Rename the project to Physics AI Skills and the repository to `physics-ai-skills`. The `sciml-ecc` command, the package name and the `.sciml-ecc/` folder stay the same.
+- Rewrite the README, list every skill in `docs/skills.md`, and document installation from source, since the package is not on npm yet.
+- Remove the copy of the toolkit that was installed into this repository, and the finished v0.2-v0.3 plan. `AGENTS.md` now describes how to work on this repository.
 - Remove the agent benchmark: the `benchmark` command, the comparison pilot, the paper-model comparison and their docs. The mutation cases, and the skill, agent and command for benchmarking your own models, stay.
 - Add the `physics-ai-core` profile with the `physics-ai-router` and `formulate-physics-problem` skills.
 - Add a physics problem spec schema with thirteen kinds of physics contracts, two example specs and a validator.

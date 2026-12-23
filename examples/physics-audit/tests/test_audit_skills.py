@@ -1,4 +1,4 @@
-"""Run the scripts shipped with the Phase 2 physics AI skills and check their reports."""
+"""Run the scripts shipped with the physics audit, uncertainty, solver data and method skills and check their reports."""
 
 from __future__ import annotations
 

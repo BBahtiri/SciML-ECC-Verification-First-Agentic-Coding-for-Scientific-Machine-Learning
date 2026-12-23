@@ -4,8 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const repositoryUrl =
-  'https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning'
+const repositoryUrl = 'https://github.com/BBahtiri/physics-ai-skills'
 
 describe('release readiness', () => {
   it('publishes repository metadata for package consumers', async () => {

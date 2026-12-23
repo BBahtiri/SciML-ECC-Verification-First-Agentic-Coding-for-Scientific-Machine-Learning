@@ -1,6 +1,6 @@
 # Declarative Content Packs
 
-Packs extend SciML-ECC with agents, canonical skills, rules, command shims, hooks, and custom profile declarations.
+Packs extend the library with agents, canonical skills, rules, command shims, hooks, and custom profile declarations.
 
 ```text
 my-pack/

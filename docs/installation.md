@@ -1,60 +1,48 @@
 # Installation
 
-## npm / npx
+The `sciml-ecc` command-line tool installs the skills into your repositories. It needs Node.js 20 or newer. Your own project can use Python, Julia, C++ or any ML framework.
 
-The distribution is a Node.js 20+ CLI. After it is published to npm, initialize
-a project without a permanent installation:
+## From Source
 
-```bash
-npx sciml-ecc init --profile core --harness codex --yes
-```
-
-To install globally:
+The package is not on npm yet, so build it from a clone:
 
 ```bash
-npm install --global sciml-ecc
-sciml-ecc init --profile core --harness codex --yes
-sciml-ecc doctor --strict
-```
-
-On Windows PowerShell, use `sciml-ecc.cmd` if the execution policy blocks the
-npm-generated PowerShell launcher.
-
-## Install from Source
-
-```bash
-git clone https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning.git sciml-ecc
-cd sciml-ecc
+git clone https://github.com/BBahtiri/physics-ai-skills.git
+cd physics-ai-skills
 npm install
-npm run build
-node ./dist/cli.js --help
-```
-
-To install a source build globally, create and install a package tarball:
-
-```bash
 npm pack
 npm install --global ./sciml-ecc-0.3.0.tgz
 sciml-ecc --version
 ```
 
-The package includes compiled CLI code and the `assets/` directory. Target
-repositories may use Python, Julia, C++, or any ML framework.
+`npm pack` builds the tool first, and installing the packed file gives you a real copy instead of a link into the clone.
 
-## Harnesses
-
-Pass `--harness` repeatedly:
+To run it without a global installation, build it and call it by path:
 
 ```bash
-sciml-ecc init --profile pinn \
-  --harness generic \
-  --harness claude \
-  --harness cursor \
-  --harness codex \
-  --harness continue \
-  --harness opencode \
-  --harness windsurf \
-  --harness gemini
+npm run build
+node /path/to/physics-ai-skills/dist/cli.js --help
 ```
 
-Generic installation is always present. See `docs/harness-compatibility.md` for generated locations.
+## Windows PowerShell
+
+PowerShell may block the launcher scripts that npm creates. Use the `.cmd` versions instead of changing the execution policy:
+
+```powershell
+git clone https://github.com/BBahtiri/physics-ai-skills.git
+cd physics-ai-skills
+npm.cmd install
+npm.cmd pack
+npm.cmd install --global .\sciml-ecc-0.3.0.tgz
+sciml-ecc.cmd --version
+```
+
+## Choosing Agents
+
+Pass `--harness` once for each coding agent you use:
+
+```bash
+sciml-ecc init --profile physics-ai-core --harness claude --harness codex --yes
+```
+
+The choices are `generic`, `claude`, `cursor`, `codex`, `continue`, `opencode`, `windsurf` and `gemini`. The generic files, `AGENTS.md` and `.sciml-ecc/`, are always installed. See [`harness-compatibility.md`](harness-compatibility.md) for what each one adds.

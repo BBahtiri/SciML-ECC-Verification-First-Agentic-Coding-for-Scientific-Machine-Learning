@@ -2,20 +2,20 @@
 
 ## Prerequisites
 
-Install Node.js 20 or newer. SciML-ECC does not require a Python or ML framework.
+Install the `sciml-ecc` tool as described in [`installation.md`](installation.md). It needs Node.js 20 or newer. Some skills ship Python scripts; each one says what it needs.
 
 ## Initialize a Repository
 
 From the target repository:
 
 ```bash
-npx sciml-ecc init
+sciml-ecc init
 ```
 
 Interactive use asks for a profile and harnesses. CI and scripts can use explicit non-interactive options:
 
 ```bash
-npx sciml-ecc init --profile pinn --harness generic --yes
+sciml-ecc init --profile pinn --harness generic --yes
 ```
 
 The PINN profile includes core assets. Generic support is always installed through `AGENTS.md` and `.sciml-ecc/`.
@@ -23,7 +23,7 @@ The PINN profile includes core assets. Generic support is always installed throu
 ## Validate
 
 ```bash
-npx sciml-ecc doctor --strict
+sciml-ecc doctor --strict
 ```
 
 Doctor validates the manifest, installed profiles, tracked assets, hashes, `AGENTS.md`, catalog, and unresolved update conflicts.

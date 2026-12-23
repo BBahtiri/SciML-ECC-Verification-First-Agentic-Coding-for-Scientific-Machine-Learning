@@ -1,6 +1,6 @@
 # Declarative Hooks
 
-Hooks are opt-in agent instructions. SciML-ECC never executes hook commands.
+Hooks are opt-in agent instructions. The installer never executes hook commands.
 
 ```bash
 sciml-ecc hooks list

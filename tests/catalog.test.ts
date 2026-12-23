@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -16,6 +16,18 @@ describe('asset catalog', () => {
 
     expect(report.ok).toBe(true)
     expect(report.issues).toEqual([])
+  })
+
+  it.each([
+    ['skills', 'docs/skills.md'],
+    ['profiles', 'docs/profiles.md'],
+  ])('documents all %s in %s', async (kind, document) => {
+    const names = (await readdir(path.join(assetsPath, kind))).map((name) =>
+      name.replace(/\.json$/u, ''),
+    )
+    const content = await readFile(path.resolve(document), 'utf8')
+
+    expect(names.filter((name) => !content.includes(`\`${name}\``))).toEqual([])
   })
 
   it('supports profile composition, hooks, and provenance references', () => {

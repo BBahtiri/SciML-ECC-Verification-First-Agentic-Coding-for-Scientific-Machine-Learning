@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { existsSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { Command, Option } from 'commander'
@@ -216,11 +217,18 @@ function printInstallResult(
   log('Next: run /sciml:onboard, then use /sciml:verify before claims.')
 }
 
-const isDirectExecution =
-  process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+// npm links the installed command to this file, so compare the resolved path.
+export function isDirectExecution(
+  moduleUrl: string,
+  entryPath: string | undefined,
+): boolean {
+  if (entryPath === undefined || !existsSync(entryPath)) {
+    return false
+  }
+  return moduleUrl === pathToFileURL(realpathSync(entryPath)).href
+}
 
-if (isDirectExecution) {
+if (isDirectExecution(import.meta.url, process.argv[1])) {
   try {
     await createProgram().parseAsync()
   } catch (error) {

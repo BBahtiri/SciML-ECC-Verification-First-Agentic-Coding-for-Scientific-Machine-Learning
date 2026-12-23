@@ -1,6 +1,6 @@
 # Physics Audit Checks
 
-This fixture runs the scripts that ship with the Phase 2 physics AI skills, as an agent runs them after installing the `physics-ai-core` and `solver-data` profiles.
+This fixture runs the scripts that ship with the physics audit, uncertainty, solver data and method choice skills, as an agent runs them after installing the `physics-ai-core` and `solver-data` profiles.
 
 - `run-physics-audit`: the self-test seeds 15 defects whose validation error stays below 1%, so a plain error check passes them, and shows that the physics contracts catch every one while all correct models pass. Each seeded defect has a mutation case under `evals/cases`.
 - `adapters/`: five black-box models for the two example specs of `formulate-physics-problem`. The exact ones pass the audit; a bar surrogate with an output bias, one that drops the end force and a thermoelastic surrogate that leaks stress through the coupling fail it.
