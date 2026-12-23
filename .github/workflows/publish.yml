@@ -1,0 +1,36 @@
+name: publish
+
+# Publishing a GitHub release puts that version on npm. npm trusts this workflow
+# through the package's trusted publisher setting, so no token is stored here.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          test "$TAG" = "v$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: Publish, unless this version is already on npm
+        run: |
+          if [ -n "$(npm view "sciml-ecc@$VERSION" version)" ]; then
+            echo "sciml-ecc $VERSION is already on npm."
+          else
+            npm publish
+          fi

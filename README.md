@@ -25,17 +25,13 @@ The newer skills ship runnable scripts. For example, the physics audit runs a mo
 
 ## Install
 
-You need Node.js 20 or newer. The package is not on npm yet, so build it from source. The command-line tool is called `sciml-ecc`:
+You need Node.js 20 or newer. The npm package and its command are called `sciml-ecc`:
 
 ```bash
-git clone https://github.com/BBahtiri/physics-ai-skills.git
-cd physics-ai-skills
-npm install
-npm pack
-npm install --global ./sciml-ecc-0.3.0.tgz
+npm install --global sciml-ecc
 ```
 
-On Windows PowerShell, type `npm.cmd` and `sciml-ecc.cmd` if the execution policy blocks the plain names. [`docs/installation.md`](docs/installation.md) has more options.
+On Windows PowerShell, type `npm.cmd` and `sciml-ecc.cmd` if the execution policy blocks the plain names. [`docs/installation.md`](docs/installation.md) shows how to run it without installing and how to build it from source.
 
 ## Use It in Your Project
 
@@ -46,7 +42,7 @@ sciml-ecc init --profile physics-ai-core --harness claude --yes
 sciml-ecc doctor --strict
 ```
 
-This writes `AGENTS.md`, a `.sciml-ecc/` folder with the skills, and the files your agent reads, such as `CLAUDE.md`. Text you already have in `AGENTS.md` is kept, and files you edited are not overwritten.
+This writes `AGENTS.md`, a `.sciml-ecc/` folder with the skills, and the files your agent loads, such as `CLAUDE.md` and `.claude/skills/`. Text you already have in `AGENTS.md` is kept, and files you edited are not overwritten.
 
 Open a new agent session and ask for what you need in plain words:
 
@@ -55,7 +51,7 @@ Use the physics-ai-router skill. I have 200 FEM runs of a clamped beam and need
 a fast surrogate for the tip displacement. Which method fits, and how do we check it?
 ```
 
-Commands such as `/sciml:onboard`, `/sciml:plan` and `/sciml:verify` start the common workflows. Some agents don't show slash commands; ask for the workflow by name there.
+In Claude Code, commands such as `/sciml:onboard`, `/sciml:plan` and `/sciml:verify` start the common workflows. In other agents, ask for the workflow by name; `AGENTS.md` tells them where to find it.
 
 ## Profiles
 

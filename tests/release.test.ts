@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { TOOLKIT_VERSION } from '../src/core/version.js'
 
 const repositoryUrl = 'https://github.com/BBahtiri/physics-ai-skills'
 
@@ -24,14 +25,28 @@ describe('release readiness', () => {
     expect(packageJson.bugs).toEqual({ url: `${repositoryUrl}/issues` })
   })
 
+  it('uses one version everywhere', async () => {
+    const [packageJson, changelog, installation] = await Promise.all([
+      readFile(path.resolve('package.json'), 'utf8'),
+      readFile(path.resolve('CHANGELOG.md'), 'utf8'),
+      readFile(path.resolve('docs/installation.md'), 'utf8'),
+    ])
+    const { version } = JSON.parse(packageJson) as { version: string }
+
+    expect(TOOLKIT_VERSION).toBe(version)
+    expect(changelog).toContain(`\n## ${version}\n`)
+    expect(installation).toContain(`sciml-ecc-${version}.tgz`)
+  })
+
   it('keeps public installation documentation portable', async () => {
     const [readme, installation] = await Promise.all([
       readFile(path.resolve('README.md'), 'utf8'),
       readFile(path.resolve('docs/installation.md'), 'utf8'),
     ])
 
-    expect(readme).toContain(`git clone ${repositoryUrl}.git`)
+    expect(readme).toContain('npm install --global sciml-ecc\n')
     expect(readme).not.toContain('<owner>')
+    expect(installation).toContain(`git clone ${repositoryUrl}.git`)
     expect(installation).not.toContain('npm link')
   })
 
