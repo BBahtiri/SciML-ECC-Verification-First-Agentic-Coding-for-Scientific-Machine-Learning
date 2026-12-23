@@ -1,4 +1,4 @@
-# Extending SciML-ECC
+# Adding Your Own Skills
 
 ## Repository-Local Assets
 

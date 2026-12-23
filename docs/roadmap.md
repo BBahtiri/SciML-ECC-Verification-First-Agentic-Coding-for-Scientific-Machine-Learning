@@ -1,26 +1,27 @@
 # Roadmap
 
+## Unreleased, on `main`
+
+- Skill routing, physics problem specs with contracts, method choice and framework mapping
+- Physics audits that run the contracts against any model, conformal uncertainty, and solver data with convergence checks
+- Explainers for FEM, PINN and VPINN, time integration and multiphysics coupling, each checked symbolically
+- Multiphysics coupling for thermo-mechanics, poro-mechanics, phase-field fracture and fluid-structure interaction, with coupled and mesh graph surrogates and MOOSE as a reference solver
+
+## Next
+
+- First release under the name Physics AI Skills, and publication on npm
+- Optional derivations and certificates checked in Lean 4
+- Additional climate, fluids, biology and differentiable-simulation profiles
+- Pack removal and version-to-version migration
+- Signed remote pack registries with transparent trust metadata
+- Stable v1 manifest and pack compatibility guarantees
+
 ## Delivered in v0.3
 
 - Safe manifest migration and managed updates
 - Expanded scientific domain profiles
-- Neutral provenance records and evaluation cases
+- Provenance records and evaluation cases
 - Declarative community packs and custom profiles
 - Disabled-by-default instruction hooks
-- Eight harness adapters
+- Adapters for eight coding agents
 - Lightweight verification examples
-
-## In Progress: Physics AI Layer
-
-- Delivered: skill routing, physics problem specs with contracts, and checked explainers for FEM, PINN and VPINN, and time integration
-- Delivered: executable physics contracts and black-box audits, conformal uncertainty, solver-generated data with convergence checks, method choice and framework mapping
-- Delivered: multiphysics coupling for thermo-mechanics, poro-mechanics and phase-field fracture, with coupled contracts, a coupling-scheme explainer, coupled and mesh graph surrogates, and MOOSE as a reference solver
-- Delivered: fluid-structure interaction with exact interface contracts and the added-mass effect, and phase-field fracture and fluid-structure waves in MOOSE
-- Optional derivations and certificates checked in Lean 4
-
-## Next
-
-- Signed remote pack registries with transparent trust metadata
-- Pack removal and version-to-version migration
-- Additional climate, fluids, biology, and differentiable-simulation profiles
-- Stable v1 manifest and pack compatibility guarantees

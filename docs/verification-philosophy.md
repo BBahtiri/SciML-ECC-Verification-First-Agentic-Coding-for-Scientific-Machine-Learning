@@ -4,7 +4,7 @@
 
 Code execution establishes only that one path executed. Training loss measures an optimization objective, not necessarily physical or predictive error. Smooth plots can hide sign, shape, sampling, scaling, and boundary mistakes.
 
-SciML-ECC distinguishes:
+The skills distinguish:
 
 - **code verification:** was the mathematical model implemented correctly?
 - **solution verification:** was the numerical problem solved accurately?

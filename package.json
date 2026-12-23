@@ -1,7 +1,7 @@
 {
   "name": "sciml-ecc",
   "version": "0.3.0",
-  "description": "Agentic coding workflows for scientific machine learning.",
+  "description": "Skills that teach coding agents to build, check and explain physics AI models.",
   "type": "module",
   "bin": {
     "sciml-ecc": "dist/cli.js"
@@ -35,18 +35,24 @@
     "node": ">=20"
   },
   "keywords": [
-    "sciml",
-    "scientific-machine-learning",
+    "physics-ai",
+    "agent-skills",
     "coding-agents",
+    "scientific-machine-learning",
+    "sciml",
+    "pinn",
+    "neural-operators",
+    "finite-element-method",
+    "multiphysics",
     "cli"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning.git"
+    "url": "git+https://github.com/BBahtiri/physics-ai-skills.git"
   },
-  "homepage": "https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning#readme",
+  "homepage": "https://github.com/BBahtiri/physics-ai-skills#readme",
   "bugs": {
-    "url": "https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning/issues"
+    "url": "https://github.com/BBahtiri/physics-ai-skills/issues"
   },
   "license": "MIT",
   "dependencies": {

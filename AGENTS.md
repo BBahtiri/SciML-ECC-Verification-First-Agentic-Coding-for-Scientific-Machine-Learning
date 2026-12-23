@@ -1,40 +1,28 @@
-<!-- BEGIN SCIML-ECC -->
-# SciML-ECC Agent Instructions
+# Working on This Repository
 
-This repository uses SciML-ECC: agentic coding workflows for scientific machine learning.
+This repository holds a library of agent skills for physics AI and the `sciml-ecc` command-line tool that installs them.
 
-## Core Principle
+## Layout
 
-Do not treat code execution, decreasing loss, or plausible plots as proof of correctness. Scientific machine learning changes require independent verification.
+- `assets/`: the library. `skills/` is the source of truth; `agents/`, `rules/`, `commands/`, `hooks/` and `profiles/` build on it.
+- `src/`: the TypeScript CLI. `tests/`: its tests.
+- `examples/`: small Python projects whose tests run the scripts that the skills ship.
+- `evals/cases/`: mutation cases, each one a scientific mistake an agent should catch.
+- `docs/`: user documentation.
 
-## Installed Profiles
+## Checks
 
-- Core
+```bash
+npm ci
+npm run check
+```
 
-## Available Agents
+`npm run check` runs formatting, lint, build, catalog validation and the CLI tests. The example tests need Python 3.12 with `pytest`, `sympy` and `jsonschema`; run `python -m pytest` inside each `examples/` directory that you affect.
 
-- Sciml Architect
-- Numerical Verification Engineer
-- Scientific Code Reviewer
+## Rules
 
-## Standard Workflow
-
-1. Map the physics, data, model, training, evaluation, and reporting flow.
-2. State mathematical and numerical assumptions.
-3. Make small, testable changes.
-4. Add or update an independent verification check.
-5. Report evidence, limitations, and unresolved risks.
-
-## Verification Requirements
-
-Use at least one relevant signal: analytical or manufactured solution, trusted numerical reference, boundary-condition error, residual norm, conservation check, gradient check, convergence study, or repeated-seed evidence.
-
-## Commands
-
-- /sciml:Onboard
-- /sciml:Plan
-- /sciml:Review
-- /sciml:Verify
-
-Project-specific rules belong in `.sciml-ecc/local-rules.md`. Detailed assets are under `.sciml-ecc/`.
-<!-- END SCIML-ECC -->
+- A running script, a falling loss or a plausible plot is not evidence. Back every scientific claim with an independent check: an exact or manufactured solution, a trusted reference, a conservation law, a gradient check or a convergence study.
+- A skill that ships a script also ships a planted mistake that the script must catch.
+- Every new skill goes into at least one profile and into `docs/skills.md`; every new profile goes into `docs/profiles.md`. The tests check both lists.
+- Keep skills independent of any one AI provider, solver or framework.
+- Record user-visible changes in `CHANGELOG.md`.

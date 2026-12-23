@@ -1,6 +1,6 @@
 # Research Foundations
 
-SciML-ECC converts recurring scientific-software lessons into neutral, reusable agent workflows. It does not copy solver code, datasets, paper text, or project-specific implementations.
+This library converts recurring scientific-software lessons into neutral, reusable agent workflows. It does not copy solver code, datasets, paper text, or project-specific implementations.
 
 ## Evidence Policy
 

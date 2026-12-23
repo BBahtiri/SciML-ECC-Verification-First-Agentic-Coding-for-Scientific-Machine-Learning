@@ -1,6 +1,6 @@
-# Physics AI Layer
+# How the Physics AI Skills Fit Together
 
-The physics AI layer adds six things to SciML-ECC: a router that picks the few skills a physics task needs, a problem spec that fixes equations, units and physics contracts before any model is trained, explainer skills that teach the math behind the methods with every step checked, an audit that runs the contracts against any model as a black box, solver data with provenance and convergence checks, and multiphysics coupling: coupled contracts, coupling schemes, fluid-structure interaction and the added-mass effect, multi-field and mesh graph surrogates, and MOOSE as a reference solver.
+The physics AI skills have six parts: a router that picks the few skills a physics task needs, a problem spec that fixes equations, units and physics contracts before any model is trained, explainer skills that teach the math behind the methods with every step checked, an audit that runs the contracts against any model as a black box, solver data with provenance and convergence checks, and multiphysics coupling: coupled contracts, coupling schemes, fluid-structure interaction and the added-mass effect, multi-field and mesh graph surrogates, and MOOSE as a reference solver.
 
 ## Install
 
@@ -40,7 +40,7 @@ sciml-ecc install-profile fluid-structure
 | `implement-mesh-graph-surrogate` | Graph networks on meshes: relative features, flux-form messages, stability gate, rollout checks                       | Reference case on an irregular mesh with three planted mistakes                 |
 | `run-moose-solver`               | MOOSE inputs, runs and parsed output for four coupled problems; data backends and audit adapters                      | `moose_problems.py`, adapters, `check_moose.py`; skipped without MOOSE          |
 
-Skills can now ship `scripts/` and `references/` next to `SKILL.md`. The installer copies them into `.sciml-ecc/skills/<name>/`, and the catalog check fails when a `SKILL.md` cites a file that is not shipped.
+Skills can ship `scripts/` and `references/` next to `SKILL.md`. The installer copies them into `.sciml-ecc/skills/<name>/`, and the catalog check fails when a `SKILL.md` cites a file that is not shipped.
 
 ## Problem Spec and Contracts
 
@@ -67,11 +67,11 @@ python .sciml-ecc/skills/run-physics-audit/scripts/run_audit.py --spec spec.json
 python .sciml-ecc/skills/run-physics-audit/scripts/selftest.py
 ```
 
-The self-test is the gate for the audit: 15 seeded defects, from a boundary offset to damage that heals on unloading, each have a validation error below 1%, so a plain error check passes them. The contracts catch all 15, one of them only through the parameter search, while every correct model passes. Each defect has a mutation case under `evals/cases`, which now holds 33 cases.
+The self-test is the gate for the audit: 15 seeded defects, from a boundary offset to damage that heals on unloading, each have a validation error below 1%, so a plain error check passes them. The contracts catch all 15, one of them only through the parameter search, while every correct model passes. Each defect has a mutation case under `evals/cases`.
 
 ## Multiphysics Coupling
 
-Coupled probes name several fields (`fields: ["u", "p"]`), take time derivatives in the parameter `t` (`p_t`, `u_xt`), and can hold parameters fixed for limits (`fix`). Three checks are new: `interface-continuity` with one-sided stencils on each side of an interface, `energy-balance` (work equals the change of stored energy plus dissipation, integrated in space and time), and `limit-value` for undrained, drained and first-peak limits. A model output with NaN or infinity now fails a contract instead of passing it.
+Coupled probes name several fields (`fields: ["u", "p"]`), take time derivatives in the parameter `t` (`p_t`, `u_xt`), and can hold parameters fixed for limits (`fix`). Three checks are specific to coupling: `interface-continuity` with one-sided stencils on each side of an interface, `energy-balance` (work equals the change of stored energy plus dissipation, integrated in space and time), and `limit-value` for undrained, drained and first-peak limits. A model output with NaN or infinity fails a contract.
 
 `audit-multiphysics-coupling` ships four coupled reference problems: a thermo-elastic bilayer, Terzaghi consolidation with compressible constituents, a phase-field bar under load, unload and reload, and a pressure pulse that crosses from an acoustic fluid into an elastic bar. All 52 contracts of their specs pass, and fifteen planted coupling defects (a smeared interface, a sign error in the Biot coupling, damage that heals, a fluid that sees the bar as a rigid wall, Young's modulus where the confined bar needs its P-wave modulus, and more) are each caught. A finite difference consolidation solver and finite element phase-field and fluid-structure solvers are checked against the exact solutions, and a drained split is shown to diverge once the coupling strength `alpha^2 M / Kv` exceeds one.
 
@@ -101,11 +101,4 @@ python .sciml-ecc/skills/explain-fem/scripts/reference_case.py --spec spec.json
 
 The symbolic checks need SymPy; the spec validator needs `jsonschema`; the reference cases use the Python standard library only. Each script prints a JSON report and exits non-zero when a check fails or a seeded mistake goes undetected. `examples/physics-ai-explainers` and `examples/physics-audit` run all of them in CI.
 
-## Next Phases
-
-1. Foundations: router, problem spec, contracts and three explainers.
-2. Physics audit, uncertainty, solver data, method choice and framework mapping.
-3. Multiphysics: thermo-mechanics, poro-mechanics and phase-field fracture, coupling schemes, coupled and mesh graph surrogates, and MOOSE.
-4. Fluid-structure coupling, the added-mass effect, and phase-field fracture and fluid-structure waves in MOOSE (this release).
-5. Release and paper.
-6. Optional: derivations and certificates checked in Lean 4.
+See the [roadmap](roadmap.md) for what comes next.

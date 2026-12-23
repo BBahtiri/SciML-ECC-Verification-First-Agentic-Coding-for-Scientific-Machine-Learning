@@ -1,246 +1,89 @@
-# SciML-ECC
+# Physics AI Skills
 
-Agentic coding workflows for scientific machine learning.
+Skills that teach coding agents to build, check and explain physics AI models: PINNs, neural operators, mesh graph networks, FEM-ML hybrids and multiphysics surrogates.
 
-## What is SciML-ECC?
+A running script is not validation, and a falling loss is not proof. These skills make the agent write down the physics first, choose a method for stated reasons, and test the result against conservation laws, boundary conditions, exact solutions and convergence studies before it claims anything.
 
-SciML-ECC is an installable operating layer for coding agents working in scientific machine learning repositories. It provides procedure-oriented agents, skills, persistent rules, commands, profiles, and harness exports.
+They work with Claude Code, Codex, Cursor, Continue, OpenCode, Windsurf, Gemini CLI and any agent that reads `AGENTS.md`, and with the framework you already use. This is not a solver or a PINN library.
 
-ECC supplies general agentic coding infrastructure. SciML-ECC specializes that infrastructure for equations, numerical methods, experiments, reproducibility, and scientific verification.
+## What Is Inside
 
-**SciML-ECC is not a solver library. It is an agentic coding layer that works with your existing stack.**
+| You want to                 | Skills                                                                                                                                                                                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Start a physics AI task     | `physics-ai-router`, `formulate-physics-problem`, `write-physics-contracts`, `choose-physics-ai-method`, `map-to-framework`                                                                                                                                       |
+| Audit and verify a model    | `run-physics-audit`, `audit-multiphysics-coupling`, `quantify-uncertainty`, `audit-autodiff-gradients`, `add-manufactured-solution-test`, `add-reference-comparison`, `verify-consistent-tangent`, `verify-thermodynamic-consistency`, `verify-fem-ml-deployment` |
+| Get training data           | `generate-solver-data`, `verify-solver-data`, `run-moose-solver`                                                                                                                                                                                                  |
+| Build a model               | `implement-pde-residual`, `implement-boundary-conditions`, `implement-pinn-loss`, `implement-vpinn-weak-form`, `implement-neural-operator`, `implement-coupled-surrogate`, `implement-mesh-graph-surrogate`, `design-path-dependent-splits`                       |
+| Understand the math         | `explain-fem`, `explain-pinn-and-vpinn`, `explain-time-integration`, `explain-multiphysics-coupling`                                                                                                                                                              |
+| Find out why training fails | `diagnose-training-collapse`, `diagnose-coupled-loss-scaling`                                                                                                                                                                                                     |
+| Work on research code       | `sciml-repo-onboarding`, `paper-to-implementation`, `refactor-research-code`, `package-notebook-as-library`, `add-experiment-configs`, `review-sciml-pr`, `write-benchmark-report`                                                                                |
 
-## Foundation and Attribution
+[`docs/skills.md`](docs/skills.md) says what each skill does. The library also has [agent roles](docs/agents.md), [rules](docs/rules.md), [commands](docs/commands.md) and opt-in [hooks](docs/hooks.md).
 
-SciML-ECC is based on the agent-first workflow concepts established by [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC). It adapts ECC's approach to agents, skills, persistent instructions, quality gates, and verification workflows for the specialized requirements of scientific machine learning.
+The newer skills ship runnable scripts. For example, the physics audit runs a model as a black box against the contracts in its problem spec. Its self-test plants 15 defects that all keep the validation error below 1%, so an ordinary error check passes them, and the audit catches every one.
 
-ECC provides the general coding-agent foundation; SciML-ECC extends the approach with equation-aware workflows, numerical verification, reproducibility controls, scientific failure-mode evaluations, and domain profiles for computational science. ECC is distributed under the MIT License.
+## Install
 
-## Why SciML-ECC?
-
-A running script is not validation. A decreasing loss is not proof. SciML-ECC makes independent verification part of normal agent workflows, using analytical or manufactured solutions, trusted numerical references, boundary errors, conservation checks, gradient checks, convergence studies, or repeated-seed evidence.
-
-## Who is it for?
-
-Researchers, PhD students, scientific software engineers, industry teams, and coding-agent power users working on PINNs, neural operators, inverse problems, differentiable simulators, FEM-ML hybrids, computational mechanics, fluids, climate, biology, molecular simulation, materials, or surrogate models.
-
-## What it helps with
-
-- Mapping unfamiliar SciML repositories.
-- Translating papers and PDEs into implementation plans.
-- Implementing residuals, boundary conditions, and PINN losses.
-- Diagnosing training collapse and autodiff failures.
-- Reviewing scientific correctness and reproducibility.
-- Designing manufactured-solution and reference-comparison tests.
-
-It is provider- and framework-neutral. Compatible ecosystems include PyTorch, JAX, TensorFlow, NumPy, SciPy, DeepXDE, NVIDIA Modulus, NeuralOperator, FEniCSx, deal.II, Hydra, MLflow, Weights & Biases, and pytest; none is mandatory.
-
-## What it is not
-
-SciML-ECC is not a PINN framework, PDE solver, replacement for established numerical software, notebook collection, or autonomous scientist. It does not treat agent output as scientific evidence.
-
-## Installation
-
-### Requirements
-
-- Node.js 20 or newer
-- npm
-- Git
-- A supported coding-agent harness such as Codex, Claude Code, Cursor, Continue, OpenCode, Windsurf, or Gemini CLI
-
-### Install from source
-
-This path works directly from a Git checkout:
+You need Node.js 20 or newer. The package is not on npm yet, so build it from source. The command-line tool is called `sciml-ecc`:
 
 ```bash
-git clone https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning.git sciml-ecc
-cd sciml-ecc
+git clone https://github.com/BBahtiri/physics-ai-skills.git
+cd physics-ai-skills
 npm install
-npm run build
+npm pack
+npm install --global ./sciml-ecc-0.3.0.tgz
 ```
 
-Run the CLI directly without a global installation:
+On Windows PowerShell, type `npm.cmd` and `sciml-ecc.cmd` if the execution policy blocks the plain names. [`docs/installation.md`](docs/installation.md) has more options.
+
+## Use It in Your Project
+
+Run this once in the repository you want to work on:
 
 ```bash
-node /path/to/sciml-ecc/dist/cli.js --help
-```
-
-On Windows PowerShell:
-
-```powershell
-git clone https://github.com/BBahtiri/SciML-ECC-Verification-First-Agentic-Coding-for-Scientific-Machine-Learning.git sciml-ecc
-cd sciml-ecc
-npm.cmd install
-npm.cmd run build
-node .\dist\cli.js --help
-```
-
-To install the source build globally, package it first so npm installs a real copy rather than a development link:
-
-```powershell
-npm.cmd pack
-npm.cmd install --global .\sciml-ecc-0.3.0.tgz
-sciml-ecc.cmd --version
-```
-
-PowerShell may block npm-generated `.ps1` launchers. Use `sciml-ecc.cmd` on Windows instead of changing the system execution policy.
-
-### Install from npm
-
-After the package is published to npm:
-
-```bash
-npm install --global sciml-ecc
-sciml-ecc --version
-```
-
-Alternatively, run it without a permanent installation:
-
-```bash
-npx sciml-ecc init --profile core --harness codex --yes
-```
-
-## Use SciML-ECC in a Project
-
-The CLI is installed once per computer. Each repository is initialized once so it can use the appropriate scientific profile.
-
-From the target repository:
-
-```bash
-sciml-ecc list profiles
-sciml-ecc init --profile core --harness codex --yes
+sciml-ecc init --profile physics-ai-core --harness claude --yes
 sciml-ecc doctor --strict
 ```
 
-Windows PowerShell:
+This writes `AGENTS.md`, a `.sciml-ecc/` folder with the skills, and the files your agent reads, such as `CLAUDE.md`. Text you already have in `AGENTS.md` is kept, and files you edited are not overwritten.
 
-```powershell
-cd C:\path\to\your-project
-sciml-ecc.cmd list profiles
-sciml-ecc.cmd init --profile core --harness codex --yes
-sciml-ecc.cmd doctor --strict
-```
-
-Replace `core` with a domain profile when appropriate:
-
-```bash
-sciml-ecc init --profile pinn --harness codex --yes
-sciml-ecc init --profile constitutive-modeling --harness codex --yes
-sciml-ecc init --profile neural-operators --harness codex --yes
-```
-
-Multiple harnesses may be installed into the same repository:
-
-```bash
-sciml-ecc init \
-  --profile inverse-problems \
-  --harness codex \
-  --harness claude \
-  --yes
-```
-
-Initialization creates:
-
-- `AGENTS.md`: durable repository instructions loaded by Codex and compatible agents;
-- `.sciml-ecc/`: selected agents, skills, rules, commands, hooks, and the installation manifest;
-- harness-specific files such as `.codex/instructions.md` when requested.
-
-Existing text outside the managed `AGENTS.md` section is preserved. Locally modified managed assets are not silently overwritten; proposed replacements receive a `.new` suffix unless `--force` is explicit.
-
-Restart or open a new coding-agent session in the target repository after initialization so the harness loads the generated instructions.
-
-## Recommended Agent Workflow
-
-Start by asking the coding agent to run the SciML-ECC onboarding workflow:
+Open a new agent session and ask for what you need in plain words:
 
 ```text
-Use the SciML-ECC onboarding workflow to map this repository, its equations,
-data flow, numerical methods, verification signals, and unresolved risks.
+Use the physics-ai-router skill. I have 200 FEM runs of a clamped beam and need
+a fast surrogate for the tip displacement. Which method fits, and how do we check it?
 ```
 
-Then use the installed workflows as needed:
-
-- `/sciml:onboard`: map an unfamiliar scientific repository;
-- `/sciml:plan`: produce an equation-aware implementation plan;
-- `/sciml:verify`: run independent scientific verification;
-- `/sciml:review`: review numerical and scientific correctness;
-- `/sciml:implement-paper`: translate a paper into a tested implementation;
-- `/sciml:diagnose-training`: investigate optimization or autodiff failures.
-
-These are agent workflow names rather than operating-system shell commands. If a harness does not expose slash commands, request the workflow in natural language.
-
-## Add Profiles and Update
-
-Add another profile to an initialized repository:
-
-```bash
-sciml-ecc install-profile fem-ml
-sciml-ecc doctor --strict
-```
-
-Preview and apply toolkit updates:
-
-```bash
-sciml-ecc update --dry-run
-sciml-ecc update
-sciml-ecc doctor --strict
-```
-
-See [`docs/installation.md`](docs/installation.md), [`docs/getting-started.md`](docs/getting-started.md), and [`docs/harness-compatibility.md`](docs/harness-compatibility.md) for additional details.
+Commands such as `/sciml:onboard`, `/sciml:plan` and `/sciml:verify` start the common workflows. Some agents don't show slash commands; ask for the workflow by name there.
 
 ## Profiles
 
-- `core`: repository architecture, verification, review, and reproducibility.
-- `pinn`: PDE residuals, boundary conditions, loss construction, and training diagnosis; includes `core`.
-- `vpinn`: weak forms, quadrature, test functions, and boundary terms.
-- `neural-operators`: function-space contracts and resolution generalization.
-- `fem-ml`, `constitutive-modeling`, and `computational-mechanics`: learned components inside numerical mechanics workflows.
-- `inverse-problems`, `multiphysics-fracture`, `hpc`, `paper-reproduction`, `atomistic-multiscale`, and `molecular-graph-modeling`: focused domain workflows.
-- `physics-ai-core`: skill routing, physics problem specs with executable contracts fixed before training, method choice, framework mapping, a black-box physics audit and conformal uncertainty.
-- `solver-data`: solver sweeps with provenance, and convergence and dataset checks before training.
-- `math-tutor`: explainers for FEM, PINN and VPINN, and time integration, each with a symbolic check and a reference case. See [`docs/physics-ai.md`](docs/physics-ai.md).
+A profile is a set of skills for one kind of work. Install as many as you need with `sciml-ecc install-profile <name>`.
 
-Use `sciml-ecc list profiles` or add a profile with `sciml-ecc install-profile pinn`.
+| Area               | Profiles                                                                         |
+| ------------------ | -------------------------------------------------------------------------------- |
+| Start here         | `core`, `physics-ai-core`, `math-tutor`, `solver-data`                           |
+| Multiphysics       | `thermo-mechanics`, `poro-mechanics`, `fluid-structure`, `multiphysics-fracture` |
+| Methods            | `pinn`, `vpinn`, `neural-operators`, `fem-ml`, `inverse-problems`                |
+| Mechanics          | `computational-mechanics`, `constitutive-modeling`                               |
+| Molecules          | `atomistic-multiscale`, `molecular-graph-modeling`                               |
+| Research and speed | `paper-reproduction`, `hpc`                                                      |
 
-## Agents
+[`docs/profiles.md`](docs/profiles.md) describes each one.
 
-Fourteen agents cover architecture, equations, PINNs, operators, FEM-ML, inverse problems, constitutive response, multiphysics fracture, reproducibility, paper translation, benchmarks, HPC, verification, and scientific review. Each defines inputs, outputs, procedures, failure modes, checks, and escalation criteria.
+## Documentation
 
-## Skills
-
-Thirty-eight canonical skills cover onboarding, implementation, numerical verification, experiment design, deployment, benchmarking, review, physics problem specs, checked math explainers, method choice and framework mapping, black-box physics audits, conformal uncertainty, solver-generated data, multiphysics coupling audits and schemes, coupled and mesh graph surrogates, and MOOSE as a reference solver. Commands remain compatibility shims around skill-first workflows.
-
-## Commands
-
-- `/sciml:onboard`
-- `/sciml:plan`
-- `/sciml:review`
-- `/sciml:verify`
-- `/sciml:implement-paper`
-- `/sciml:diagnose-training`
-- `/sciml:add-benchmark`
-- `/sciml:refactor-notebook`
-- `/sciml:write-docs`
-- `/sciml:prepare-release`
-
-These are agent workflows, not shell commands.
-
-## Example Workflows
-
-Inexpensive examples cover generic onboarding, Poisson residuals, VPINN weak forms, FEM-ML tangents, constitutive dissipation, operator split leakage, the physics AI explainers and the physics audit. Twenty-three mutation cases under [`evals/cases`](evals/cases) encode scientific failures agents should detect; fifteen of them come with a runnable defect that the physics audit must catch.
-
-## Extending SciML-ECC
-
-Repository-local instructions belong under `.sciml-ecc/`. Declarative packs contribute validated agents, skills, rules, hooks, and custom profiles without executing code. Put persistent project overrides in `.sciml-ecc/local-rules.md`; the installer never overwrites it. See [`docs/packs.md`](docs/packs.md) and [`docs/extending-sciml-ecc.md`](docs/extending-sciml-ecc.md).
-
-## Roadmap
-
-v0.3 includes managed updates, domain profiles, provenance, declarative packs, opt-in hooks, eight harnesses, and evaluation fixtures. See [`docs/roadmap.md`](docs/roadmap.md).
+- [Getting started](docs/getting-started.md) and [updating](docs/update.md)
+- [How the physics AI skills fit together](docs/physics-ai.md)
+- [Verification philosophy](docs/verification-philosophy.md) and [research foundations](docs/research-foundations.md)
+- [Supported agents](docs/harness-compatibility.md)
+- [Adding your own skills](docs/extending.md) and [sharing them as packs](docs/packs.md)
+- [Roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md)
 
 ## Contributing
 
-Contributions should be procedure-oriented, provider-neutral, and verification-first. Add focused tests for CLI behavior and validate every referenced asset.
+Issues and pull requests are welcome. [`AGENTS.md`](AGENTS.md) has the layout, the checks to run and the rules for new skills.
 
-## License
+## Credits and License
 
-MIT
+The agent, skill, rule and command structure follows [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), which is where the `sciml-ecc` name comes from. Both projects use the MIT License; see [`LICENSE`](LICENSE).
