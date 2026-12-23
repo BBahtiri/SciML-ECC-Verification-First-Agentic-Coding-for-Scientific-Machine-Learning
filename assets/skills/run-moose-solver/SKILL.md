@@ -16,7 +16,7 @@ A MOOSE executable with the heat_transfer, solid_mechanics, porous_flow, fsi and
 1. Run `python scripts/check_moose.py --require` once per environment and MOOSE version (about 12 minutes; `--problems` runs a subset). It compares MOOSE with the exact solutions and audits all four problems on the contracts of `audit-multiphysics-coupling`. Stop if it fails.
 2. For training data, use `generate-solver-data` with `--backend moose-bilayer`, `moose-consolidation`, `moose-acoustic` or `moose-phase-field`, after a mesh study with `verify-solver-data`'s `check_convergence.py --backend ...`.
 3. For an audit with MOOSE as the model, or as the reference beside a surrogate, run `run_audit.py` with `scripts/adapter_bilayer.py`, `scripts/adapter_consolidation.py`, `scripts/adapter_acoustic.py` or `scripts/adapter_phase_field.py` and the matching spec in `audit-multiphysics-coupling/references/`.
-4. For another coupled problem, add an input writer to `scripts/moose_problems.py` in the same style (`references/moose-inputs.md`): parameters from the spec, nodal outputs to CSV (value samplers for transient runs), and an exact or manufactured solution to compare with before any sweep.
+4. For another coupled problem, add an input writer to `scripts/moose_problems.py` in the same style (`references/moose-inputs.md`): parameters from the spec, nodal outputs to CSV (value samplers for transient runs), and an exact or manufactured solution to compare with before any sweep. Then pass a representative run through `verify-solver-run`.
 5. Record the MOOSE version from the report with every dataset and audit. The pack was checked end to end with the conda package `moose` 2026.12.14.
 
 ## Required Evidence

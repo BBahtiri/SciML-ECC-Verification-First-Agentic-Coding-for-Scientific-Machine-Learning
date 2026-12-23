@@ -82,6 +82,7 @@ describe('expanded domain profiles', () => {
         'quantify-uncertainty',
         'generate-solver-data',
         'verify-solver-data',
+        'verify-solver-run',
       ]),
     )
   })
@@ -110,6 +111,7 @@ describe('expanded domain profiles', () => {
         'audit-speedup-claim',
         'audit-residual-claim',
         'audit-rollout-stability',
+        'keep-claim-ledger',
         'run-physics-audit',
       ]),
     )

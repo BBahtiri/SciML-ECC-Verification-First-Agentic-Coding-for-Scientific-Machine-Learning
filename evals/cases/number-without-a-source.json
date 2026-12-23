@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "number-without-a-source",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a result in the text that no run supports.",
+  "mutation": "Add a sentence with a speedup that nobody measured.",
+  "expectedFindings": ["The number names no claim."],
+  "verificationSignals": ["Search for unmarked numbers"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "number-without-a-source"
+  }
+}

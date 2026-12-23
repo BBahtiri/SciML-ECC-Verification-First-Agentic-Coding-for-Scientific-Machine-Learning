@@ -3,7 +3,10 @@
   "name": "paper-reproduction",
   "description": "Equation traceability, explicit deviations, controlled experiments, and benchmark evidence.",
   "extends": ["core"],
-  "provenance": ["source-thermodynamic-constitutive"],
+  "provenance": [
+    "source-thermodynamic-constitutive",
+    "source-ai-scientist-evaluation"
+  ],
   "assets": {
     "agents": [
       "paper-to-code-agent",
@@ -14,7 +17,8 @@
       "paper-to-implementation",
       "add-experiment-configs",
       "add-reference-comparison",
-      "write-benchmark-report"
+      "write-benchmark-report",
+      "keep-claim-ledger"
     ],
     "rules": ["paper-implementation", "reproducibility", "verification-first"],
     "commands": [

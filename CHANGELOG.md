@@ -38,6 +38,9 @@
 - Give `add-manufactured-solution-test` scripts that derive the source term and boundary data of a chosen solution, reject solutions that would hide a bug, and measure the observed order, with a transport solver and six planted bugs as the reference case.
 - Give `design-path-dependent-splits` a checker for groups that cross splits, windows labelled as their own groups, copied trajectories, forecast splits without a gap and scalers fitted on test data, with a reference case of five planted mistakes and measured error rates.
 - Give `neural-operators` and `molecular-graph-modeling` the split checks, add one verified source, grow the mutation cases from 53 to 62 with a runnable defect for two older ones, and add the `verification-scripts` example.
+- Add `verify-solver-run`, eight gates between a finished solver run and a result: completion, inputs used, solver convergence, steady state, balances, mesh and time step error, bounds and an outside reference. Its reference case is a two-layer wall with seven planted mistakes that all end with exit code 0.
+- Add `keep-claim-ledger`, which recomputes every number printed in a Markdown or LaTeX report from run records and finds left-out seeds, failed or edited runs, uncommitted code and sweeps that never reached the code, with eight planted mistakes.
+- Ship them with `solver-data`, the multiphysics profiles, `claim-audit` and `paper-reproduction`, add two verified sources, and grow the mutation cases from 62 to 77.
 
 ## 0.3.0
 

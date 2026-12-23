@@ -20,7 +20,8 @@
       "diagnose-coupled-loss-scaling",
       "run-moose-solver",
       "generate-solver-data",
-      "verify-solver-data"
+      "verify-solver-data",
+      "verify-solver-run"
     ],
     "rules": [
       "multiphysics-coupling",

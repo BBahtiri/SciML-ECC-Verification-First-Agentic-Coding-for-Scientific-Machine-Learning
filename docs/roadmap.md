@@ -5,6 +5,7 @@
 - Skill routing, physics problem specs with contracts, method choice and framework mapping
 - Physics audits that run the contracts against any model, conformal uncertainty, and solver data with convergence checks
 - Claim audits for speedups, residuals and long rollouts
+- A gate for finished solver runs and a ledger that ties every reported number to its runs
 - Scripts that derive manufactured solutions, measure the order of convergence and find split leakage in trajectories
 - Explainers for FEM, PINN and VPINN, time integration and multiphysics coupling, each checked symbolically
 - Multiphysics coupling for thermo-mechanics, poro-mechanics, phase-field fracture and fluid-structure interaction, with coupled and mesh graph surrogates and MOOSE as a reference solver
@@ -12,7 +13,6 @@
 ## Next
 
 - First release under the name Physics AI Skills, and publication on npm
-- A ledger that ties every reported number to a run, and a gate for solver runs an agent calls finished
 - Optional derivations and certificates checked in Lean 4
 - Additional climate, fluids, biology and differentiable-simulation profiles
 - Pack removal and version-to-version migration

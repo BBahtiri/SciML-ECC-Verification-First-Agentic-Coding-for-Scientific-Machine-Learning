@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "record-edited-afterwards",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a run record that changed after the fact.",
+  "mutation": "Halve one error in the record and update the text to match.",
+  "expectedFindings": ["The record no longer matches its stored hash."],
+  "verificationSignals": ["Hash of every run record"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "record-edited-afterwards"
+  }
+}

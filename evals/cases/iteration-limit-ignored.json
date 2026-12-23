@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "iteration-limit-ignored",
+  "profile": "solver-data",
+  "category": "mathematics",
+  "description": "Detect solves that hit the iteration limit and were accepted.",
+  "mutation": "Allow 20 iterations per step where hundreds are needed.",
+  "expectedFindings": ["Final residuals lie above the tolerance."],
+  "verificationSignals": ["Final residual of every solve", "Global balance"],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "iteration-limit-ignored"
+  }
+}

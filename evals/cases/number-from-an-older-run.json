@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "number-from-an-older-run",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a printed number that the runs no longer give.",
+  "mutation": "Leave the error of an earlier version in the text.",
+  "expectedFindings": ["The recomputed value differs from the printed one."],
+  "verificationSignals": ["Value recomputed from the run records"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "number-from-an-older-run"
+  }
+}

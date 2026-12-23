@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "end-time-before-steady-state",
+  "profile": "solver-data",
+  "category": "reporting",
+  "description": "Detect a steady answer taken from a run that was still changing.",
+  "mutation": "End the warm-up of a wall after two days instead of eight.",
+  "expectedFindings": [
+    "The monitored quantity still changes in the last fifth of the run."
+  ],
+  "verificationSignals": [
+    "Change of the monitored quantity over the last fifth"
+  ],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "end-time-before-steady-state"
+  }
+}

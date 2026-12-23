@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "step-limit-ends-the-run",
+  "profile": "solver-data",
+  "category": "reporting",
+  "description": "Detect a run that a step limit ended before its end time.",
+  "mutation": "Stop after 18 of 96 time steps, with exit code 0.",
+  "expectedFindings": ["The reached time is less than the end time."],
+  "verificationSignals": ["Reached time against end time"],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "step-limit-ends-the-run"
+  }
+}
