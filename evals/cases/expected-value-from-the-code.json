@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "expected-value-from-the-code",
+  "profile": "core",
+  "category": "mathematics",
+  "description": "Detect a test that computes its expected values with the code under test.",
+  "mutation": "Compare the solver with a loop over its own time step, and the energy with a copy of its formula.",
+  "expectedFindings": [
+    "Mistakes in the flux and in the step are on both sides of the comparison and cancel."
+  ],
+  "verificationSignals": ["Mistakes that go unnoticed, listed by function"],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "expected-value-from-the-code"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "constant-state-only",
+  "profile": "core",
+  "category": "mathematics",
+  "description": "Detect a test problem in which most terms vanish.",
+  "mutation": "Test only that a constant state stays constant.",
+  "expectedFindings": [
+    "Diffusion, source, slope and time dependence can all be wrong without a failing test."
+  ],
+  "verificationSignals": ["Mistakes that go unnoticed, listed by function"],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "constant-state-only"
+  }
+}

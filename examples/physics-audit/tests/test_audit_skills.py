@@ -232,6 +232,23 @@ def test_bar_backend_converges_at_second_order() -> None:
     assert code == 0 and report["observed_order"] == pytest.approx(2.0, abs=0.05)
 
 
+def test_bar_backend_agrees_with_the_exact_solution() -> None:
+    bar = load_module(DATA / "backend_bar.py", "backend_bar_under_test")
+    L, EA, q, P, elements = 2.0, 3.0, 1.5, 0.7, 6
+    result = bar.solve({"L": L, "EA": EA, "q": q, "P": P}, elements)
+    h = L / elements
+    points = [i * h for i in range(elements + 1)]
+    # The energy that linear elements miss: the strain varies linearly by q h / EA inside each one.
+    missed = q**2 * h**2 * L / (24.0 * EA)
+    truth = bar.exact({"L": L, "EA": EA, "q": q, "P": P})
+
+    assert result["x"] == pytest.approx(points)
+    assert result["u"] == pytest.approx([((q * L + P) * x - q * x**2 / 2.0) / EA for x in points])
+    assert result["tip_displacement"] == pytest.approx(truth["tip_displacement"])
+    assert result["reaction"] == pytest.approx(q * L + P) and truth["reaction"] == pytest.approx(q * L + P)
+    assert result["strain_energy"] == pytest.approx(truth["strain_energy"] - missed)
+
+
 def test_verify_reference_case_detects_every_mutation() -> None:
     code, report = run(VERIFY / "reference_case.py")
 

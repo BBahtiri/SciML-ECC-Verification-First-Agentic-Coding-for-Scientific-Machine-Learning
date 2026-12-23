@@ -11,6 +11,7 @@
       "sciml-repo-onboarding",
       "paper-to-implementation",
       "add-manufactured-solution-test",
+      "audit-test-suite",
       "review-sciml-pr"
     ],
     "rules": [

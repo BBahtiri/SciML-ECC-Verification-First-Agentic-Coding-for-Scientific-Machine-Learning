@@ -28,6 +28,7 @@ An evidence statement is a maintainers' generalized interpretation, not a claim 
 | Failed training                    | Measure gradients, times, frequencies and fresh points, and tell the causes apart before changing anything    | `pinn`, `diagnose-training-collapse`                                                                                                    |
 | Split leakage                      | Test groups, windows, gaps, copies and scalers separately before a score is reported                          | `design-path-dependent-splits`, `constitutive-modeling`, `neural-operators`, `molecular-graph-modeling`                                 |
 | Finished runs and reported numbers | Separate a completed run from a result, and recompute printed numbers from run records                        | `verify-solver-run`, `keep-claim-ledger`                                                                                                |
+| Tests of scientific code           | Put one mistake at a time into a copy of the code, and see which ones change the results while all tests pass | `core`, `audit-test-suite`                                                                                                              |
 
 ## Product Boundary
 

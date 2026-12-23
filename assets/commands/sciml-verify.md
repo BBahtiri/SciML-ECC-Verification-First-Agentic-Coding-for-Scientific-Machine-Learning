@@ -9,7 +9,7 @@ Design, implement, or run independent verification for a SciML claim.
 3. Use the Numerical Verification Engineer to choose analytical, manufactured, trusted numerical, conservation, gradient, refinement, or seed-repeat checks.
 4. Define metrics, sampling regions, tolerances, dtype, and expected behavior.
 5. Implement the smallest useful automated check when requested.
-6. Run affordable checks and preserve raw evidence.
+6. Run affordable checks and preserve raw evidence. Use `audit-test-suite` to see which mistakes the automated checks would miss.
 7. Classify the result and document limitations.
 
 ## Output

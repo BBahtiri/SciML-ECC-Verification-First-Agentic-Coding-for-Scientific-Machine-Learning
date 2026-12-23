@@ -20,7 +20,7 @@ PDE or residual form, domain, coefficients, boundary operators, implementation f
 5. For a pointwise residual (PINN, strong form), evaluate it on the exact field. It must vanish to within the precision of the derivatives, in a maximum norm, term by term and at the boundary.
 6. For a discretisation, run at least three levels, each refined by a constant factor. Refine space and time together so that both errors fall at the same rate, or one at a time with the other held far finer.
 7. Record at least the mean square and the maximum error, then run `python scripts/check_order.py ERRORS.json`. The maximum norm finds errors at a boundary that an average hides.
-8. Prove that the test bites: plant one sign error and one lower-order stencil, and see it fail.
+8. Prove that the test bites: plant one sign error and one lower-order stencil, and see it fail. `audit-test-suite` does this for every term, neighbour and boundary value, and lists what goes unnoticed.
 9. Set tolerances from dtype, derivative order and point scale, not from the result. Add the coarsest levels to the automated tests.
 10. Run `python scripts/reference_case.py` when the method is in doubt. It shows a second-order solver passing, five bugs caught by the order, and a sixth that a constant coefficient hides.
 

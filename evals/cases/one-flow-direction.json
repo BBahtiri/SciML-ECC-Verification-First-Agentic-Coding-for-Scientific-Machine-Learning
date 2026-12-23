@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "one-flow-direction",
+  "profile": "core",
+  "category": "mathematics",
+  "description": "Detect a branch that no test enters.",
+  "mutation": "Verify the order of convergence for flow to the right only.",
+  "expectedFindings": [
+    "The upwind value for flow to the left is never tested."
+  ],
+  "verificationSignals": ["Results of the solver for both flow directions"],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "one-flow-direction"
+  }
+}

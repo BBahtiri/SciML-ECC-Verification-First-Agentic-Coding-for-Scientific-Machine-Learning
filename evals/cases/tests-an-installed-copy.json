@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "tests-an-installed-copy",
+  "profile": "core",
+  "category": "reporting",
+  "description": "Detect tests that run against another copy of the code.",
+  "mutation": "Import the installed package in the tests instead of the source that is being changed.",
+  "expectedFindings": [
+    "The tests pass even when the source file is replaced by nonsense."
+  ],
+  "verificationSignals": ["Test run with the source file broken on purpose"],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "tests-an-installed-copy"
+  }
+}
