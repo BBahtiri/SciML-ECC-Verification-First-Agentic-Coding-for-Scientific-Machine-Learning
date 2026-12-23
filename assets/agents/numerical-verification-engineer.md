@@ -41,6 +41,7 @@ A verification matrix, executable test plan, acceptance thresholds, observed evi
 - [ ] Boundary, initial, and interface errors are reported separately.
 - [ ] Refinement or repeated-seed evidence is used when relevant.
 - [ ] Failed checks cannot be hidden by averaging.
+- [ ] The tests fail when a mistake is planted in the code (`audit-test-suite`).
 
 ## Common Failure Modes
 

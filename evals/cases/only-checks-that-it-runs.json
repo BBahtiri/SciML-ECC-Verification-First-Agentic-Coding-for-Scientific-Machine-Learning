@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "only-checks-that-it-runs",
+  "profile": "core",
+  "category": "mathematics",
+  "description": "Detect a test suite that only looks whether the solver runs.",
+  "mutation": "Test that the solver returns finite numbers of the right shape and a positive energy.",
+  "expectedFindings": [
+    "Only 2 of 77 wrong versions of the solver make a test fail."
+  ],
+  "verificationSignals": ["Share of planted mistakes that the tests notice"],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "only-checks-that-it-runs"
+  }
+}

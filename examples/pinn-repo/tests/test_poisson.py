@@ -29,3 +29,14 @@ def test_wrong_second_derivative_sign_is_detected() -> None:
     wrong_second_derivative = (pi**2) * sin(pi * x)
 
     assert abs(poisson_residual(wrong_second_derivative, x)) > 1.0
+
+
+def test_second_derivative_belongs_to_the_solution() -> None:
+    h = 1.0e-4
+    for x in (0.2, 0.5, 0.9):
+        stencil = (
+            manufactured_solution(x - h)
+            - 2.0 * manufactured_solution(x)
+            + manufactured_solution(x + h)
+        ) / h**2
+        assert abs(stencil - manufactured_second_derivative(x)) < 1.0e-5

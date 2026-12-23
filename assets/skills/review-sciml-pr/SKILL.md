@@ -22,7 +22,7 @@ Change request, complete diff, relevant equations or paper, test output, configs
    - loss reductions and metric definitions;
    - seed/config/artifact reproducibility;
    - checkpoint and public-interface compatibility.
-5. Evaluate tests by asking which plausible scientific mistakes they would catch.
+5. Evaluate tests by asking which plausible scientific mistakes they would catch. For changed solvers, residuals and losses, let `audit-test-suite` answer it.
 6. Require independent verification for changed scientific behavior.
 7. Run the narrowest applicable checks and distinguish observed output from inference.
 8. Report findings by severity with file/line evidence and a concrete correction.

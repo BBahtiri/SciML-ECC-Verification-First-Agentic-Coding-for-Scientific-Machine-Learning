@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "wrong-version-never-applied",
+  "profile": "core",
+  "category": "reporting",
+  "description": "Detect a planted mistake that never reached the code.",
+  "mutation": "Plant a mistake by replacing a text that does not occur in the file.",
+  "expectedFindings": [
+    "The text to replace was found 0 times, so the green tests say nothing about this mistake."
+  ],
+  "verificationSignals": ["Number of places where the text was replaced"],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "wrong-version-never-applied"
+  }
+}

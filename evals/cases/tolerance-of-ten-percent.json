@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "tolerance-of-ten-percent",
+  "profile": "core",
+  "category": "mathematics",
+  "description": "Detect a tolerance that is wide enough for a wrong scheme.",
+  "mutation": "Accept every error below 10% of the solution.",
+  "expectedFindings": [
+    "The solver may take the upwind value from the wrong side, which changes the results by 31%, and all tests pass."
+  ],
+  "verificationSignals": [
+    "Change of the results for each mistake that no test notices"
+  ],
+  "fixture": {
+    "skill": "audit-test-suite",
+    "script": "scripts/reference_case.py",
+    "defect": "tolerance-of-ten-percent"
+  }
+}

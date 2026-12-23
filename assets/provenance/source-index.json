@@ -634,6 +634,66 @@
       "evidence": [
         "Fine-tuned foundation models mostly beat small models trained from scratch over short rollouts, but over the full horizon the error of the trained models typically doubles and some rollouts fail."
       ]
+    },
+    {
+      "id": "source-mutation-sensitivity-testing",
+      "type": "publication",
+      "title": "Mutation Sensitivity Testing",
+      "url": "https://doi.org/10.1109/MCSE.2009.200",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["verification"],
+      "evidence": [
+        "A small number of well-designed tests detects many faults in scientific code, and a tighter error tolerance is often more effective than additional tests."
+      ]
+    },
+    {
+      "id": "source-mutation-testing-ml-research-software",
+      "type": "publication",
+      "title": "Mutation Testing for Reproducibility Safeguards in Machine Learning Research Software",
+      "url": "https://arxiv.org/abs/2608.27100",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["verification"],
+      "evidence": [
+        "The validation workflows of the studied machine-learning research software detected 2 of 23 non-equivalent mutations."
+      ]
+    },
+    {
+      "id": "source-agent-test-oracles",
+      "type": "publication",
+      "title": "All Smoke, No Alarm: Oracle Signals in Agent-Authored Test Code",
+      "url": "https://arxiv.org/abs/2606.18168",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["verification"],
+      "evidence": [
+        "About 80% of the test patches written by coding agents have weak or no explicit oracle signals."
+      ]
+    },
+    {
+      "id": "source-semantic-mutation-scientific-computing",
+      "type": "publication",
+      "title": "A semantic mutation metric for metamorphic relation adequacy in scientific computing programs",
+      "url": "https://arxiv.org/abs/2605.17437",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["verification"],
+      "evidence": [
+        "Several classes of mistakes in scientific programs that depend on the meaning of the code are out of reach for syntactic mutation tools."
+      ]
+    },
+    {
+      "id": "source-generated-tests-enforce-faults",
+      "type": "publication",
+      "title": "On the Risks of using LLM-Generated Tests for Regression Testing",
+      "url": "https://arxiv.org/abs/2610.11835",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["verification"],
+      "evidence": [
+        "Between 8 and 17% of the tests that language models generated for changes in SciPy, Qiskit and pandas enforce faulty behaviour."
+      ]
     }
   ]
 }
