@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "tested-on-its-own-solver",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a model that is tested only on data from its training solver.",
+  "mutation": "Train on a first-order upwind scheme and take the test set from the same scheme.",
+  "expectedFindings": [
+    "The model contains all of its solver's error.",
+    "The error against a converged reference is far above the one on the test set."
+  ],
+  "verificationSignals": [
+    "Error against a converged reference",
+    "Projection of the model's error on the solver's error"
+  ],
+  "fixture": {
+    "skill": "audit-scheme-dependence",
+    "script": "scripts/reference_case.py",
+    "defect": "tested-on-its-own-solver"
+  }
+}

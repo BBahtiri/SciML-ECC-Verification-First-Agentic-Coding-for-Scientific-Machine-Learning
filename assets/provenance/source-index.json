@@ -562,6 +562,42 @@
       "evidence": [
         "PINNs fail on convection and reaction problems although the network could represent the solution, because the loss is hard to optimize."
       ]
+    },
+    {
+      "id": "source-neural-pde-truncation-error",
+      "type": "publication",
+      "title": "What You See is Not What You Get: Neural Partial Differential Equations and The Illusion of Learning",
+      "url": "https://arxiv.org/abs/2411.15101",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators", "numerical-methods"],
+      "evidence": [
+        "Neural networks embedded in PDE solvers learn the truncation error of the spatial derivatives in their simulated training data."
+      ]
+    },
+    {
+      "id": "source-continuous-model-convergence",
+      "type": "publication",
+      "title": "Learning continuous models for continuous physics",
+      "url": "https://arxiv.org/abs/2202.08494",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["neural-operators", "time-integration"],
+      "evidence": [
+        "Models trained on discrete data often capture no continuous dynamics; a convergence test from numerical analysis shows whether they do."
+      ]
+    },
+    {
+      "id": "source-neural-ode-solver-dependence",
+      "type": "publication",
+      "title": "ResNet After All? Neural ODEs and Their Numerical Solution",
+      "url": "https://arxiv.org/abs/2007.15386",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["time-integration"],
+      "evidence": [
+        "A neural ODE trained with a coarse solver loses accuracy when it is run with a solver of equal or smaller error."
+      ]
     }
   ]
 }

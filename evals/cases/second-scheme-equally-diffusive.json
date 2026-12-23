@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "second-scheme-equally-diffusive",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a second scheme that is wrong in the same way as the first.",
+  "mutation": "Confirm a model trained on upwind data with another upwind scheme.",
+  "expectedFindings": [
+    "The second scheme contains the training solver's error, so agreement proves nothing."
+  ],
+  "verificationSignals": [
+    "Projection of the second scheme's error on the first one's"
+  ],
+  "fixture": {
+    "skill": "audit-scheme-dependence",
+    "script": "scripts/reference_case.py",
+    "defect": "second-scheme-equally-diffusive"
+  }
+}

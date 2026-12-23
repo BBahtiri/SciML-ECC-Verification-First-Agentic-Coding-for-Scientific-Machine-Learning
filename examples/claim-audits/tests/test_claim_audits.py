@@ -20,6 +20,7 @@ CHECKERS = {
     "audit-speedup-claim": ("check_speedup.py", "claim-format.md"),
     "audit-residual-claim": ("check_residual.py", "candidate-format.md"),
     "audit-rollout-stability": ("check_rollout.py", "rollout-format.md"),
+    "audit-scheme-dependence": ("check_scheme.py", "comparison-format.md"),
 }
 
 

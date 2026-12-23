@@ -42,6 +42,7 @@
 - Add `keep-claim-ledger`, which recomputes every number printed in a Markdown or LaTeX report from run records and finds left-out seeds, failed or edited runs, uncommitted code and sweeps that never reached the code, with eight planted mistakes.
 - Ship them with `solver-data`, the multiphysics profiles, `claim-audit` and `paper-reproduction`, add two verified sources, and grow the mutation cases from 62 to 77.
 - Give `diagnose-training-collapse` a triage script that names the cause of a failed PINN training from measurements, a documented measurement format with logging code for PyTorch and JAX, and a reference case of seven small networks that fail for known reasons. Add four verified sources and grow the mutation cases from 77 to 84.
+- Add `audit-scheme-dependence`, which finds out whether a model learned the equation or the numerical error of its training solver. It projects the model's error on the solver's error, checks the reference and a second scheme, and repeats the run with a finer time step and grid. Ship it with `claim-audit`, `neural-operators` and `solver-data`, add three verified sources, and grow the mutation cases from 84 to 89.
 
 ## 0.3.0
 

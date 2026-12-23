@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "reference-one-grid-finer",
+  "profile": "claim-audit",
+  "category": "generalization",
+  "description": "Detect a reference that has not converged.",
+  "mutation": "Use the training solver on the next finer grid as the reference.",
+  "expectedFindings": [
+    "The error of the reference is as large as the error it has to judge."
+  ],
+  "verificationSignals": ["Difference between the reference and a coarser one"],
+  "fixture": {
+    "skill": "audit-scheme-dependence",
+    "script": "scripts/reference_case.py",
+    "defect": "reference-one-grid-finer"
+  }
+}
