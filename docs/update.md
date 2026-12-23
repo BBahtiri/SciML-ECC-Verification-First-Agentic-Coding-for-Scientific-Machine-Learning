@@ -14,4 +14,6 @@
 
 `sciml-ecc update --force` first copies locally modified files under `.sciml-ecc/backups/<timestamp>/`, then applies replacements. The manifest is written last. Local override files are never managed.
 
+Files reported as `orphaned` came from an older version and are no longer used. They stay on disk, so delete them yourself.
+
 Run `sciml-ecc doctor --strict` after resolving conflicts.

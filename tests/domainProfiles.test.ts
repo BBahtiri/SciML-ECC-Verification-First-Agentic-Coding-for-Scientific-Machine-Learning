@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { loadProfile, resolveProfiles } from '../src/core/profile.js'
@@ -32,6 +32,24 @@ describe('expanded domain profiles', () => {
     expect(profile.name).toBe(profileName)
     expect(totalAssets(profile.assets)).toBeGreaterThan(0)
   })
+
+  it.each(['agents', 'skills', 'rules', 'commands', 'hooks'] as const)(
+    'ships all %s through at least one profile',
+    async (category) => {
+      const names = await readdir(path.join(assetsPath, 'profiles'))
+      const profiles = await Promise.all(
+        names.map((name) => loadProfile(path.parse(name).name, assetsPath)),
+      )
+      const shipped = profiles.flatMap(({ assets }) => assets[category])
+      const assets = await readdir(path.join(assetsPath, category))
+
+      expect(
+        assets
+          .map((asset) => path.parse(asset).name)
+          .filter((asset) => !shipped.includes(asset)),
+      ).toEqual([])
+    },
+  )
 
   it('gives every expanded profile a provenance reference', async () => {
     const profiles = await Promise.all(

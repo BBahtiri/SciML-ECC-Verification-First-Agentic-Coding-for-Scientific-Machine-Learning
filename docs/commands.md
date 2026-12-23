@@ -1,6 +1,6 @@
 # Commands
 
-Commands are compatibility workflows invoked through coding-agent harnesses:
+Commands start a common workflow. Type them in Claude Code, or ask any other agent for the workflow by name:
 
 - `/sciml:onboard`
 - `/sciml:plan`

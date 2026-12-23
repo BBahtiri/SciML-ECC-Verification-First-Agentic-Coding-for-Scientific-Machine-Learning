@@ -41,6 +41,10 @@ export async function runInit(
               { name: 'Claude Code', value: 'claude' },
               { name: 'Cursor', value: 'cursor' },
               { name: 'OpenAI Codex', value: 'codex' },
+              { name: 'Continue', value: 'continue' },
+              { name: 'OpenCode', value: 'opencode' },
+              { name: 'Windsurf', value: 'windsurf' },
+              { name: 'Gemini CLI', value: 'gemini' },
             ],
             required: true,
           })

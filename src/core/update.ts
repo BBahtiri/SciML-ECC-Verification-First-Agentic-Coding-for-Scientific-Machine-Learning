@@ -3,7 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type { Manifest, ManifestFile } from '../schemas/manifestSchema.js'
 import { fileExists, hashFile, installFile, resolveInside } from './fileOps.js'
-import { install } from './installer.js'
+import { install, installAgentsFile } from './installer.js'
 import { readManifest, writeManifest } from './manifest.js'
 import { TOOLKIT_VERSION } from './version.js'
 
@@ -76,6 +76,11 @@ export async function runUpdate(options: UpdateOptions): Promise<UpdateResult> {
         )
       : undefined
   const applied = await applyEntries(options, plan.entries)
+  await installAgentsFile(
+    options.repoPath,
+    plan.desiredManifest.profiles,
+    plan.desiredManifest.assets,
+  )
   const now = (options.now ?? (() => new Date()))().toISOString()
 
   await writeManifest(options.repoPath, {
