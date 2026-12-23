@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "boundary-loss-outweighed",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect boundary values that lose against the equation in the total loss.",
+  "mutation": "Give the boundary loss weight 1 where the equation's gradient is 100 times larger.",
+  "expectedFindings": [
+    "The boundary values are missed while the residual is small."
+  ],
+  "verificationSignals": [
+    "Gradient norm of every loss term from step 0 on",
+    "Mismatch of every condition"
+  ],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "boundary-loss-outweighed"
+  }
+}

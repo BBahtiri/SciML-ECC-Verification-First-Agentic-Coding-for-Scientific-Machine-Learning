@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "high-frequencies-never-learnt",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a solution whose fast part is missing.",
+  "mutation": "Start with input weights that only reach low frequencies.",
+  "expectedFindings": [
+    "The slow part of the residual is gone, the fast part is untouched."
+  ],
+  "verificationSignals": [
+    "Residual per frequency band at the start and the end"
+  ],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "high-frequencies-never-learnt"
+  }
+}

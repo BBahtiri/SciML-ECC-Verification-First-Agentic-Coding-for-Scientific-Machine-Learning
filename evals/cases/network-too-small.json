@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "network-too-small",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a network without the capacity for the solution.",
+  "mutation": "Use 8 neurons where 28 are needed.",
+  "expectedFindings": [
+    "A large residual remains that more points and more steps do not reduce."
+  ],
+  "verificationSignals": [
+    "Residual per frequency band",
+    "Error after doubling the width"
+  ],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "network-too-small"
+  }
+}

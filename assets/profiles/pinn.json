@@ -1,6 +1,13 @@
 {
   "name": "pinn",
   "description": "PDE residual, boundary-condition, loss, autodiff, and training diagnostics for PINNs.",
+  "provenance": [
+    "source-causal-pinn-training",
+    "source-gradient-pathologies",
+    "source-fourier-feature-pinn",
+    "source-pinn-fixed-points",
+    "source-pinn-failure-modes"
+  ],
   "assets": {
     "agents": [
       "pde-coder",

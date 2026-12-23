@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "equation-with-wrong-sign",
+  "profile": "pinn",
+  "category": "mathematics",
+  "description": "Detect a residual whose source term has the wrong sign.",
+  "mutation": "Flip the sign of the source term.",
+  "expectedFindings": [
+    "The known solution leaves a residual of the size of the largest term."
+  ],
+  "verificationSignals": [
+    "Residual of a known field",
+    "Error against the known solution"
+  ],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "equation-with-wrong-sign"
+  }
+}

@@ -16,7 +16,7 @@ Residual functions, boundary/initial/data constraints, samplers, weighting polic
 3. Define each term's pointwise error, reduction, units, and sample count.
 4. Normalize residuals using documented physical or numerical scales; never rely on unexplained constants.
 5. Apply weights once, at the total-loss boundary.
-6. Log raw loss, weighted contribution, validation error, and optional parameter-gradient norm for every term.
+6. Log raw loss, weighted contribution, validation error, and parameter-gradient norm for every term, from step 0 on. `diagnose-training-collapse` needs them if the training fails.
 7. Ensure empty samples, wrong channels, and incompatible shapes fail clearly.
 8. Keep validation points independent from optimization collocation points.
 9. Test that each term responds to a controlled violation of its constraint.

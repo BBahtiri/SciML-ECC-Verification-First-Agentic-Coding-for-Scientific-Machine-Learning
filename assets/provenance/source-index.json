@@ -514,6 +514,54 @@
       "type": "publication",
       "accessedAt": "2026-12-23",
       "license": "Publication concepts and metadata only; no source text copied"
+    },
+    {
+      "id": "source-gradient-pathologies",
+      "type": "publication",
+      "title": "Understanding and mitigating gradient pathologies in physics-informed neural networks",
+      "url": "https://arxiv.org/abs/2001.04536",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "training"],
+      "evidence": [
+        "Unbalanced back-propagated gradients of the loss terms are a mode of failure of PINNs, and weights from gradient statistics during training mitigate it."
+      ]
+    },
+    {
+      "id": "source-fourier-feature-pinn",
+      "type": "publication",
+      "title": "On the eigenvector bias of Fourier feature networks: From regression to solving multi-scale PDEs with physics-informed neural networks",
+      "url": "https://arxiv.org/abs/2012.10047",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "training"],
+      "evidence": [
+        "PINNs struggle with high-frequency and multi-scale solutions, and random Fourier features of suitable scales help."
+      ]
+    },
+    {
+      "id": "source-pinn-fixed-points",
+      "type": "publication",
+      "title": "On the Role of Fixed Points of Dynamical Systems in Training Physics-Informed Neural Networks",
+      "url": "https://arxiv.org/abs/2203.13648",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "causality"],
+      "evidence": [
+        "Fixed points of a dynamical system shape local optima of the physics loss, which can become better than the desired solution for initial conditions close to them or long times."
+      ]
+    },
+    {
+      "id": "source-pinn-failure-modes",
+      "type": "publication",
+      "title": "Characterizing possible failure modes in physics-informed neural networks",
+      "url": "https://arxiv.org/abs/2109.01050",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied",
+      "domains": ["pinn", "training"],
+      "evidence": [
+        "PINNs fail on convection and reaction problems although the network could represent the solution, because the loss is hard to optimize."
+      ]
     }
   ]
 }

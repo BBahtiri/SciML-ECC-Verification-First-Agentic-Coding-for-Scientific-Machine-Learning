@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "collocation-points-too-sparse",
+  "profile": "pinn",
+  "category": "generalization",
+  "description": "Detect a network that satisfies the equation only on its collocation points.",
+  "mutation": "Use 10 fixed points for a solution with four waves.",
+  "expectedFindings": [
+    "The residual between the training points is far larger than on them."
+  ],
+  "verificationSignals": [
+    "Residual on evenly spaced points that were never used for training"
+  ],
+  "fixture": {
+    "skill": "diagnose-training-collapse",
+    "script": "scripts/reference_case.py",
+    "defect": "collocation-points-too-sparse"
+  }
+}

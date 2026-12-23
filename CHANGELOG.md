@@ -41,6 +41,7 @@
 - Add `verify-solver-run`, eight gates between a finished solver run and a result: completion, inputs used, solver convergence, steady state, balances, mesh and time step error, bounds and an outside reference. Its reference case is a two-layer wall with seven planted mistakes that all end with exit code 0.
 - Add `keep-claim-ledger`, which recomputes every number printed in a Markdown or LaTeX report from run records and finds left-out seeds, failed or edited runs, uncommitted code and sweeps that never reached the code, with eight planted mistakes.
 - Ship them with `solver-data`, the multiphysics profiles, `claim-audit` and `paper-reproduction`, add two verified sources, and grow the mutation cases from 62 to 77.
+- Give `diagnose-training-collapse` a triage script that names the cause of a failed PINN training from measurements, a documented measurement format with logging code for PyTorch and JAX, and a reference case of seven small networks that fail for known reasons. Add four verified sources and grow the mutation cases from 77 to 84.
 
 ## 0.3.0
 
