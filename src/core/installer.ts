@@ -228,7 +228,7 @@ async function installLocalRules(repoPath: string): Promise<void> {
   }
 }
 
-async function installAgentsFile(
+export async function installAgentsFile(
   repoPath: string,
   profiles: string[],
   assets: AssetSelection,
@@ -245,8 +245,11 @@ async function installAgentsFile(
 }
 
 function renderAgentsBlock(profiles: string[], assets: AssetSelection): string {
-  const list = (items: string[], prefix = '') =>
-    items.map((item) => `- ${prefix}${displayName(item)}`).join('\n')
+  const list = (items: string[]) =>
+    items.map((item) => `- \`${item}\``).join('\n')
+  const router = assets.skills.includes('physics-ai-router')
+    ? ' Start with `physics-ai-router` when you are not sure which one fits.'
+    : ''
 
   return `${MANAGED_START}
 # SciML-ECC Agent Instructions
@@ -261,7 +264,15 @@ Do not treat code execution, decreasing loss, or plausible plots as proof of cor
 
 ${list(profiles)}
 
-## Available Agents
+## Skills
+
+Before a task that one of these covers, read \`.sciml-ecc/skills/<name>/SKILL.md\` and follow it.${router}
+
+${list(assets.skills)}
+
+## Agent Roles
+
+Each role is described in \`.sciml-ecc/agents/<name>.md\`.
 
 ${list(assets.agents)}
 
@@ -279,10 +290,9 @@ Use at least one relevant signal: analytical or manufactured solution, trusted n
 
 ## Commands
 
-${list(
-  assets.commands.map((command) => command.replace('sciml-', '')),
-  '/sciml:',
-)}
+The steps of \`/sciml:<name>\` are in \`.sciml-ecc/commands/sciml-<name>.md\`.
+
+${list(assets.commands.map((command) => command.replace(/^sciml-/u, '/sciml:')))}
 
 Project-specific rules belong in \`.sciml-ecc/local-rules.md\`. Detailed assets are under \`.sciml-ecc/\`.
 ${MANAGED_END}`
@@ -315,13 +325,6 @@ async function readOptionalText(filePath: string): Promise<string> {
     }
     throw error
   }
-}
-
-function displayName(slug: string): string {
-  return slug
-    .split('-')
-    .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
-    .join(' ')
 }
 
 function unique<T>(values: T[]): T[] {

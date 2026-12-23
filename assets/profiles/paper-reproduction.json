@@ -18,11 +18,15 @@
       "add-experiment-configs",
       "add-reference-comparison",
       "write-benchmark-report",
+      "refactor-research-code",
+      "package-notebook-as-library",
       "keep-claim-ledger"
     ],
     "rules": ["paper-implementation", "reproducibility", "verification-first"],
     "commands": [
       "sciml-implement-paper",
+      "sciml-refactor-notebook",
+      "sciml-write-docs",
       "sciml-verify",
       "sciml-prepare-release"
     ],

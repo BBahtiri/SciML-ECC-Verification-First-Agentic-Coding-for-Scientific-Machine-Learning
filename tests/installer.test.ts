@@ -160,26 +160,70 @@ describe('installer', () => {
     expect(result.conflicts).toContain('.sciml-ecc/rules/verification-first.md')
   })
 
-  it('exports assets for Claude and Cursor harnesses', async () => {
+  it('writes roles, commands and rules in the form Claude Code and Cursor load', async () => {
     await install({
       repoPath,
       profileNames: ['core'],
       harnesses: ['generic', 'claude', 'cursor'],
       assetsPath,
     })
+    const read = (file: string) => readFile(path.join(repoPath, file), 'utf8')
 
-    await expect(
-      readFile(
-        path.join(repoPath, '.claude', 'agents', 'sciml-architect.md'),
+    await expect(read('.claude/agents/sciml-architect.md')).resolves.toMatch(
+      /^---\nname: sciml-architect\ndescription: "Design and review .+ Use for .+"\n---\n\n# SciML Architect\n/u,
+    )
+    await expect(read('.claude/commands/sciml/onboard.md')).resolves.toContain(
+      '# `/sciml:onboard`',
+    )
+    await expect(read('.cursor/rules/verification-first.mdc')).resolves.toMatch(
+      /^---\nalwaysApply: true\n---\n\n# Verification First\n/u,
+    )
+  })
+
+  it.each([
+    ['claude', '.claude/skills'],
+    ['codex', '.agents/skills'],
+    ['cursor', '.agents/skills'],
+    ['opencode', '.agents/skills'],
+    ['gemini', '.agents/skills'],
+    ['windsurf', '.agents/skills'],
+    ['continue', '.continue/skills'],
+  ] as const)('adds an entry for every skill for %s', async (harness, root) => {
+    const { manifest } = await install({
+      repoPath,
+      profileNames: ['core'],
+      harnesses: [harness],
+      assetsPath,
+    })
+
+    for (const skill of manifest.assets.skills) {
+      const entry = await readFile(
+        path.join(repoPath, root, skill, 'SKILL.md'),
         'utf8',
-      ),
-    ).resolves.toContain('# SciML Architect')
-    await expect(
-      readFile(
-        path.join(repoPath, '.cursor', 'rules', 'verification-first.md'),
-        'utf8',
-      ),
-    ).resolves.toContain('# Verification First')
+      )
+      expect(entry).toMatch(
+        new RegExp(`^---\\nname: ${skill}\\ndescription: .+\\n---\\n`, 'u'),
+      )
+      expect(entry).toContain(`.sciml-ecc/skills/${skill}/SKILL.md`)
+    }
+  })
+
+  it('lists skills, roles and commands in AGENTS.md by their real names', async () => {
+    const { manifest } = await install({
+      repoPath,
+      profileNames: ['physics-ai-core', 'paper-reproduction'],
+      harnesses: ['generic'],
+      assetsPath,
+    })
+    const agents = await readFile(path.join(repoPath, 'AGENTS.md'), 'utf8')
+
+    for (const name of [
+      ...manifest.assets.skills,
+      ...manifest.assets.agents,
+      '/sciml:implement-paper',
+    ]) {
+      expect(agents).toContain(`- \`${name}\``)
+    }
   })
 
   it('exports instructions for Continue, OpenCode, Windsurf, and Gemini', async () => {

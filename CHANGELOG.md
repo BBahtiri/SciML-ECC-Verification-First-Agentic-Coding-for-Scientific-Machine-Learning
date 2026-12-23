@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+The first release under the name Physics AI Skills and the first version on npm: `npm install --global physics-ai-skills`. It has 46 skills in 20 profiles.
+
+- Make the coding agents load what is installed. Until now Claude Code loaded none of the skills and roles, and its commands had other names than the documentation. Every `--harness` now adds skill entries where that agent looks for them, Claude Code gets its roles and the `/sciml:<name>` commands, and Cursor gets its rules as `.mdc` files.
+- List the installed skills in `AGENTS.md`, give commands and roles their real names there, and refresh it with `sciml-ecc update`.
+- Install `refactor-research-code`, `package-notebook-as-library` and their commands with `paper-reproduction`. No profile shipped them before.
+- Offer all eight harnesses when `sciml-ecc init` asks. If you set up a repository with 0.3.0, `update` reports the old `.claude/commands/sciml-*.md` and `.cursor/rules/*.md` files as orphaned, and you can delete them.
 - Fix the globally installed `sciml-ecc` command on Linux and macOS, where it printed nothing and did nothing.
-- Rename the project to Physics AI Skills and the repository to `physics-ai-skills`. The `sciml-ecc` command, the package name and the `.sciml-ecc/` folder stay the same.
-- Rewrite the README, list every skill in `docs/skills.md`, and document installation from source, since the package is not on npm yet.
+- Rename the project to Physics AI Skills, and the repository and the npm package to `physics-ai-skills`. The `sciml-ecc` command and the `.sciml-ecc/` folder keep their names. If you installed 0.3.0 from source, run `npm uninstall --global sciml-ecc` before you install the new package.
+- Rewrite the README and list every skill in `docs/skills.md`.
 - Remove the copy of the toolkit that was installed into this repository, and the finished v0.2-v0.3 plan. `AGENTS.md` now describes how to work on this repository.
 - Remove the agent benchmark: the `benchmark` command, the comparison pilot, the paper-model comparison and their docs. The mutation cases, and the skill, agent and command for benchmarking your own models, stay.
 - Add the `physics-ai-core` profile with the `physics-ai-router` and `formulate-physics-problem` skills.

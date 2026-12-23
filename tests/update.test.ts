@@ -76,6 +76,22 @@ describe('update engine', () => {
     expect(result.conflicts).toContain(relativeRule('verification-first'))
   })
 
+  it('refreshes the managed part of AGENTS.md', async () => {
+    const agentsPath = path.join(repoPath, 'AGENTS.md')
+    const current = await readFile(agentsPath, 'utf8')
+    await writeFile(
+      agentsPath,
+      `# Mine\n\n${current.replace('- `audit-test-suite`\n', '')}`,
+      'utf8',
+    )
+
+    await runUpdate({ repoPath, assetsPath, force: false })
+
+    await expect(readFile(agentsPath, 'utf8')).resolves.toBe(
+      `# Mine\n\n${current}`,
+    )
+  })
+
   it('backs up and replaces conflicts when forced', async () => {
     const conflictPath = installedRule('verification-first')
     await writeFile(conflictPath, 'local-conflict\n', 'utf8')

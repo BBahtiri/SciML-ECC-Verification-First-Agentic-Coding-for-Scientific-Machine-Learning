@@ -19,6 +19,11 @@ npm run check
 
 `npm run check` runs formatting, lint, build, catalog validation and the CLI tests. The example tests need Python 3.12 with `pytest`, `sympy` and `jsonschema`; run `python -m pytest` inside each `examples/` directory that you affect.
 
+## Release
+
+1. Set the new version in `package.json`, `package-lock.json`, `src/core/version.ts` and `docs/installation.md`, and give the changes a version heading in `CHANGELOG.md`. A test checks that they agree.
+2. Merge, then publish a GitHub release with the tag `v<version>`. The `publish` workflow puts it on npm.
+
 ## Rules
 
 - A running script, a falling loss or a plausible plot is not evidence. Back every scientific claim with an independent check: an exact or manufactured solution, a trusted reference, a conservation law, a gradient check or a convergence study.

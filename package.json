@@ -1,6 +1,6 @@
 {
-  "name": "sciml-ecc",
-  "version": "0.3.0",
+  "name": "physics-ai-skills",
+  "version": "0.4.0",
   "description": "Skills that teach coding agents to build, check and explain physics AI models.",
   "type": "module",
   "bin": {

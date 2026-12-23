@@ -29,3 +29,27 @@ jobs:
           done
       - run: npm audit --audit-level=high
       - run: npm pack --dry-run
+
+  package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm pack
+      - run: npm install --global ./physics-ai-skills-*.tgz
+      - name: Set up a project with the installed command
+        run: |
+          mkdir "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          sciml-ecc init --profile physics-ai-core --harness claude --harness codex --yes
+          sciml-ecc doctor --strict
