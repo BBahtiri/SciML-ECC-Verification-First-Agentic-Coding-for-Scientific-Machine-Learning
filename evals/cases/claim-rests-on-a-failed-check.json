@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "claim-rests-on-a-failed-check",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a claim whose verification report did not pass.",
+  "mutation": "Cite a split check that failed.",
+  "expectedFindings": ["The cited report says that it did not pass."],
+  "verificationSignals": ["Result field of every cited report"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "claim-rests-on-a-failed-check"
+  }
+}

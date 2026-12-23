@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "wrong-boundary-condition",
+  "profile": "solver-data",
+  "category": "mathematics",
+  "description": "Detect a boundary condition that converges to the wrong answer.",
+  "mutation": "Hold the surface at air temperature instead of applying convection.",
+  "expectedFindings": [
+    "Every internal check passes and the result misses the hand calculation."
+  ],
+  "verificationSignals": ["Comparison with a value from outside the solver"],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "wrong-boundary-condition"
+  }
+}

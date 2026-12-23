@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "swept-parameter-never-applied",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a sweep whose parameter never reached the code.",
+  "mutation": "Record 2 to 5 coefficients while every run uses 2.",
+  "expectedFindings": [
+    "Runs with different settings give the same result to the last digit."
+  ],
+  "verificationSignals": ["Exact comparison of results across settings"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "swept-parameter-never-applied"
+  }
+}

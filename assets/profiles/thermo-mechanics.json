@@ -17,7 +17,8 @@
       "explain-multiphysics-coupling",
       "implement-coupled-surrogate",
       "diagnose-coupled-loss-scaling",
-      "run-moose-solver"
+      "run-moose-solver",
+      "verify-solver-run"
     ],
     "rules": [
       "multiphysics-coupling",

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "failed-run-in-the-mean",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a failed run that counts as a result.",
+  "mutation": "Average the partial metric of a stopped run with the finished ones.",
+  "expectedFindings": ["A run behind the claim did not finish."],
+  "verificationSignals": ["Status of every run"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "failed-run-in-the-mean"
+  }
+}

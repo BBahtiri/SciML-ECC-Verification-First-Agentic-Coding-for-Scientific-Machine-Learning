@@ -10,7 +10,7 @@ Use after `generate-solver-data` and before training, and on any dataset whose o
 ## Procedure
 
 1. Check the solver first: run `add-manufactured-solution-test`, or the backend's manufactured mode, at three or more mesh sizes.
-2. Check the mesh of the sweep: `python scripts/check_convergence.py --backend NAME --parameters '{...}' --elements N1 N2 N3 --quantity Q --expected-order P`, or `--data SERIES.json` for results from another solver. Use a representative and a hardest case.
+2. Check the mesh of the sweep: `python scripts/check_convergence.py --backend NAME --parameters '{...}' --elements N1 N2 N3 --quantity Q --expected-order P`, or `--data SERIES.json` for results from another solver. Use a representative and a hardest case, and put both through `verify-solver-run`.
 3. Check the dataset: `python scripts/check_dataset.py --dataset DATASET_DIR --extrapolation PARAM` (declare every parameter the test set is meant to extrapolate in). When cases are histories cut into windows or split in time, also run the checker of `design-path-dependent-splits`.
 4. Fix every issue at its source: regenerate rather than edit data, and re-split by group rather than drop cases.
 5. Label the warnings: test cases outside the training range of an undeclared parameter are reported as extrapolation, not mixed into the interpolation error.

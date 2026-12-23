@@ -18,7 +18,8 @@
       "implement-coupled-surrogate",
       "run-moose-solver",
       "generate-solver-data",
-      "verify-solver-data"
+      "verify-solver-data",
+      "verify-solver-run"
     ],
     "rules": [
       "multiphysics-coupling",

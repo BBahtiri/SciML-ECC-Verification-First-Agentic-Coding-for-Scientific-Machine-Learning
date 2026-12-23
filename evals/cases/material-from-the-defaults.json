@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "material-from-the-defaults",
+  "profile": "solver-data",
+  "category": "reporting",
+  "description": "Detect an input that the solver replaced by a default.",
+  "mutation": "Run with a conductivity of 0.5 where 1.5 was asked for.",
+  "expectedFindings": [
+    "The echoed conductivity differs from the requested one."
+  ],
+  "verificationSignals": ["Requested against echoed inputs"],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "material-from-the-defaults"
+  }
+}

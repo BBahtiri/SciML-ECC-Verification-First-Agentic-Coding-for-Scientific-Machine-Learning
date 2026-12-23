@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "heat-lost-in-the-transfer",
+  "profile": "solver-data",
+  "category": "conservation",
+  "description": "Detect a source that loses part of its total when it moves between meshes.",
+  "mutation": "Take the absorbed radiation from three coarse cells by nearest value.",
+  "expectedFindings": [
+    "Absorbed heat does not equal released plus stored heat."
+  ],
+  "verificationSignals": ["Global energy balance over the run"],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "heat-lost-in-the-transfer"
+  }
+}

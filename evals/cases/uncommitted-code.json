@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "uncommitted-code",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect results from code that was never committed.",
+  "mutation": "Run with local changes on top of the recorded commit.",
+  "expectedFindings": [
+    "The run records say that the code differed from its commit."
+  ],
+  "verificationSignals": ["Commit and state of the working copy"],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "uncommitted-code"
+  }
+}

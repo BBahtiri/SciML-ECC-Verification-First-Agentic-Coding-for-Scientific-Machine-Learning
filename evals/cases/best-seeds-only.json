@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "best-seeds-only",
+  "profile": "claim-audit",
+  "category": "reporting",
+  "description": "Detect a mean over the best seeds.",
+  "mutation": "Report three of five seeds and say so as if there were three.",
+  "expectedFindings": ["Two runs with the same configuration are left out."],
+  "verificationSignals": [
+    "Runs with the same configuration as the claimed ones"
+  ],
+  "fixture": {
+    "skill": "keep-claim-ledger",
+    "script": "scripts/reference_case.py",
+    "defect": "best-seeds-only"
+  }
+}

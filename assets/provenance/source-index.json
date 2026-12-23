@@ -490,6 +490,30 @@
         "A survey across 17 fields found leakage errors that affect 329 papers, in some cases with wildly overoptimistic conclusions.",
         "Leakage takes several distinct forms, so each needs its own test."
       ]
+    },
+    {
+      "id": "source-cfd-agent-benchmark",
+      "title": "CFDLLMBench: A Benchmark Suite for Evaluating Large Language Models in Computational Fluid Dynamics",
+      "url": "https://arxiv.org/abs/2509.20374",
+      "domains": ["solver-data", "cfd"],
+      "evidence": [
+        "Whether generated solver code runs, whether its solution is accurate and whether it converges are separate questions and are scored separately."
+      ],
+      "type": "publication",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied"
+    },
+    {
+      "id": "source-ai-scientist-evaluation",
+      "title": "Evaluating Sakana's AI Scientist: Bold Claims, Mixed Results, and a Promising Future?",
+      "url": "https://arxiv.org/abs/2502.14297",
+      "domains": ["reporting", "reproducibility"],
+      "evidence": [
+        "In an independent evaluation of an automated research system, 42% of the experiments failed on coding errors, others gave flawed or misleading results, and some papers contained numbers that no experiment had produced."
+      ],
+      "type": "publication",
+      "accessedAt": "2026-12-23",
+      "license": "Publication concepts and metadata only; no source text copied"
     }
   ]
 }

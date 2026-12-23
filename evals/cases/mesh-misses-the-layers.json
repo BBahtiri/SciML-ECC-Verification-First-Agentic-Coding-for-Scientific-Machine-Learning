@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mesh-misses-the-layers",
+  "profile": "solver-data",
+  "category": "mathematics",
+  "description": "Detect a mesh that does not follow the material layers.",
+  "mutation": "Use four cells across a wall whose layers meet inside a cell.",
+  "expectedFindings": ["The result does not settle under refinement."],
+  "verificationSignals": ["Three or more mesh levels"],
+  "fixture": {
+    "skill": "verify-solver-run",
+    "script": "scripts/reference_case.py",
+    "defect": "mesh-misses-the-layers"
+  }
+}
