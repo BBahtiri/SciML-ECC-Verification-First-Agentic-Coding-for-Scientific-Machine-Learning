@@ -25,11 +25,13 @@ The newer skills ship runnable scripts. For example, the physics audit runs a mo
 
 ## Install
 
-You need Node.js 20 or newer. The npm package and its command are called `sciml-ecc`:
+You need Node.js 20 or newer. Install the npm package:
 
 ```bash
-npm install --global sciml-ecc
+npm install --global physics-ai-skills
 ```
+
+This gives you a command called `sciml-ecc`.
 
 On Windows PowerShell, type `npm.cmd` and `sciml-ecc.cmd` if the execution policy blocks the plain names. [`docs/installation.md`](docs/installation.md) shows how to run it without installing and how to build it from source.
 
@@ -84,4 +86,4 @@ Issues and pull requests are welcome. [`AGENTS.md`](AGENTS.md) has the layout, t
 
 ## Credits and License
 
-The agent, skill, rule and command structure follows [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), which is where the `sciml-ecc` name comes from. Both projects use the MIT License; see [`LICENSE`](LICENSE).
+The agent, skill, rule and command structure follows [Everything Claude Code (ECC)](https://github.com/affaan-m/ECC), which is where the name of the `sciml-ecc` command comes from. Both projects use the MIT License; see [`LICENSE`](LICENSE).

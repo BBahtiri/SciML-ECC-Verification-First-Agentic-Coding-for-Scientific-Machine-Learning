@@ -46,7 +46,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm pack
-      - run: npm install --global ./sciml-ecc-*.tgz
+      - run: npm install --global ./physics-ai-skills-*.tgz
       - name: Set up a project with the installed command
         run: |
           mkdir "$RUNNER_TEMP/project"

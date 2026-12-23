@@ -35,7 +35,7 @@ describe('release readiness', () => {
 
     expect(TOOLKIT_VERSION).toBe(version)
     expect(changelog).toContain(`\n## ${version}\n`)
-    expect(installation).toContain(`sciml-ecc-${version}.tgz`)
+    expect(installation).toContain(`physics-ai-skills-${version}.tgz`)
   })
 
   it('keeps public installation documentation portable', async () => {
@@ -44,7 +44,7 @@ describe('release readiness', () => {
       readFile(path.resolve('docs/installation.md'), 'utf8'),
     ])
 
-    expect(readme).toContain('npm install --global sciml-ecc\n')
+    expect(readme).toContain('npm install --global physics-ai-skills\n')
     expect(readme).not.toContain('<owner>')
     expect(installation).toContain(`git clone ${repositoryUrl}.git`)
     expect(installation).not.toContain('npm link')
